@@ -1,0 +1,15 @@
+node_modules
+session
+data
+tmp
+logs
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+*.md
+!README.md
+test
+package.json.bak
+package-lock.json.bak

@@ -1,0 +1,41 @@
+{
+  "name": "botcraft-legacy",
+  "version": "1.0.0",
+  "description": "BOTCRAFT LEGACY - Bot de WhatsApp multi-dispositivo con vinculación por Pairing Code de 8 dígitos",
+  "main": "index.js",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node index.js",
+    "pairing": "node index.js --pairing",
+    "qr": "node index.js --qr",
+    "reset": "node index.js --reset",
+    "test": "node test/smoke.js"
+  },
+  "keywords": [
+    "bot",
+    "whatsapp",
+    "baileys",
+    "pairing-code",
+    "botcraft"
+  ],
+  "author": "BOTCRAFT LEGACY",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.7.7",
+    "chalk": "^5.3.0",
+    "dotenv": "^16.4.5",
+    "ffmpeg-static": "^5.2.0",
+    "fluent-ffmpeg": "^2.1.3",
+    "fs-extra": "^11.2.0",
+    "node-webpmux": "^3.2.1",
+    "pino": "^9.5.0",
+    "qrcode": "^1.5.4",
+    "qrcode-terminal": "^0.12.0",
+    "sharp": "^0.33.5",
+    "yt-search": "^2.12.1",
+    "yo-soy-yo-baileys": "https://github.com/Andresv27728/baileys-beta/archive/adf27e0cc3b7a82938cd4ae4a6eb9232a8e698c0.tar.gz"
+  }
+}

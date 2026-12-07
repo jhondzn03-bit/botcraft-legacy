@@ -1,0 +1,16 @@
+node_modules/
+session/
+data/
+tmp/*
+!tmp/.gitkeep
+*.log
+.env
+.env.local
+.ref/
+ref/
+shadowbot-base/
+*-player-script.js
+.DS_Store
+npm-debug.log*
+backups/
+database/*.json

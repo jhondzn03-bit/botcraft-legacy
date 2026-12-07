@@ -1,0 +1,27 @@
+services:
+  botcraft:
+    build: .
+    image: botcraft-legacy:latest
+    container_name: botcraft
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      SESSION_DIR: /app/session
+      PORT: "3000"
+    ports:
+      - "3000:3000"
+    volumes:
+      - botcraft-session:/app/session
+      - botcraft-data:/app/data
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  botcraft-session:
+  botcraft-data:
