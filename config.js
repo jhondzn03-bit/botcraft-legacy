@@ -123,7 +123,9 @@ const config = {
   sticker: {
     packname: env.STICKER_PACK || 'BOTCRAFT LEGACY',
     author: env.STICKER_AUTHOR || 'BOTCRAFT',
-    maxVideoSeconds: 7
+    maxVideoSeconds: 7,
+    // Duración máxima del audio de un sticker con sonido.
+    maxAudioSeconds: Number(env.STICKER_AUDIO_SECONDS || 10)
   },
 
   // ─── Descargas ────────────────────────────────────────────────

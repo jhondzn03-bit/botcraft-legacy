@@ -1,75 +1,167 @@
 import config from '../../config.js'
-import { createSticker, toVoiceNote } from '../../lib/sticker.js'
+import { addExif } from '../../lib/sticker.js'
+import {
+  estimateSeconds,
+  imageToAnimatedWebp,
+  maxSeconds,
+  sendSoundSticker,
+  toStickerAudio,
+  videoToAnimatedWebp
+} from '../../lib/audio-sticker.js'
 
-// Pista de audio real (no silencio) suele superar los 3 KB en Ogg/Opus.
-const MIN_AUDIO_BYTES = 2500
+const SESSION_TTL = 90 * 1000
+const MAX_STICKER_BYTES = 1024 * 1024
 
-/**
- * Sticker animado + audio.
- *
- * WhatsApp no permite incrustar sonido dentro de un WebP en la mayoría de
- * clientes (el formato de "sound sticker" todavía se está desplegando), así
- * que el bot envía el sticker animado y su audio en un mismo paquete:
- * primero el sticker y luego la nota de voz respondiendo a ese sticker.
- */
+// Sesión por usuario: imagen o sticker esperando su audio.
+const sessions = new Map()
+
+const cleanup = () => {
+  const now = Date.now()
+  for (const [key, value] of sessions) {
+    if (now - value.at > SESSION_TTL) sessions.delete(key)
+  }
+}
+
+const help = () =>
+  [
+    '🛷 *GEN AUDIO STICKER*',
+    '',
+    'Crea *stickers* de *imágenes* o *videos* con *sonido*.',
+    '',
+    '✿ *Video*:',
+    '> envía o responde a un video con *#sa* y sale el sticker con su audio.',
+    '',
+    '✿ *Imagen*:',
+    `> responde a la imagen con *#sa* para abrir una sesión de ${SESSION_TTL / 1000} s`,
+    '> y luego responde al *audio* o *nota de voz* con *#sa* para unirlos.',
+    '',
+    '✿ *Extras*:',
+    `▸ *#sa Pack|Autor* cambia el nombre del paquete`,
+    '▸ *#sa cancel* cierra la sesión abierta',
+    '',
+    `_Duración máxima del audio: ${maxSeconds()} s · sticker menor a 1 MB._`
+  ].join('\n')
+
+const pickMedia = (m) => {
+  const quoted = m.quoted?.isMedia ? m.quoted : null
+  return quoted || (m.isMedia ? m : null)
+}
+
+const typeOf = (media) => String(media?.mtype || media?.mediaType || '')
+
 export default {
   name: 'sa',
-  alias: ['saudio', 'stickeraudio', 'audiostream'],
+  alias: ['saudio', 'audiotsticker', 'stickeraudio', 'audiostream'],
   category: 'stickers',
-  desc: 'Sticker animado de un video con su audio',
-  usage: 'sa (responde a un video con audio)',
-  cooldown: 8,
-  async run(m, { conn }) {
-    const quoted = m.quoted?.isMedia ? m.quoted : null
-    const source = quoted || (m.isMedia ? m : null)
+  desc: 'Sticker con sonido: video directo o imagen + audio en sesión',
+  usage: 'sa (responde a video, imagen o audio)',
+  cooldown: 10,
+  async run(m, { conn, args, text }) {
+    cleanup()
+    const option = String(args[0] || '').toLowerCase()
 
-    if (!source) {
+    if (option === 'cancel' || option === 'cancelar' || option === 'stop') {
+      if (!sessions.has(m.sender)) return m.reply('ℹ️ No tienes una sesión de audio sticker abierta.')
+      sessions.delete(m.sender)
+      return m.reply('🗑️ Sesión de audio sticker cerrada.')
+    }
+
+    const media = pickMedia(m)
+    if (!media) return m.reply(help())
+
+    // Nombre de paquete: .sa Mi Pack|Mi Autor
+    const packName = String(text || '').includes('|')
+      ? String(text).split('|')[0].trim()
+      : undefined
+    const packAuthor = String(text || '').includes('|')
+      ? String(text).split('|')[1]?.trim()
+      : undefined
+
+    const kind = typeOf(media)
+    const isVideo = kind.includes('video')
+    const isImage = kind.includes('image') || kind.includes('sticker')
+    const isAudio = kind.includes('audio')
+
+    // ── Video: sticker con su propio audio ───────────────────────
+    if (isVideo) {
+      await m.reply(config.messages.wait)
+      const buffer = await media.download()
+
+      const audio = await toStickerAudio(buffer)
+      if (!audio || audio.length < 2500) {
+        return m.reply('⚠️ Ese video no tiene audio. Usa *#sticker* para el sticker sin sonido.')
+      }
+
+      const seconds = estimateSeconds(audio)
+      const webp = await addExif(
+        await videoToAnimatedWebp(buffer, seconds),
+        packName || config.sticker.packname,
+        packAuthor || config.sticker.author,
+        ['🎵']
+      )
+
+      if (webp.length > MAX_STICKER_BYTES) {
+        return m.reply('⚠️ El sticker pasa de 1 MB y WhatsApp no lo reproduciría. Prueba con un video más corto.')
+      }
+
+      await sendSoundSticker(conn, m.chat, {
+        sticker: webp,
+        audio,
+        seconds,
+        quoted: m.raw
+      })
+      return
+    }
+
+    // ── Imagen: abrir sesión y esperar el audio ──────────────────
+    if (isImage) {
+      const buffer = await media.download()
+      sessions.set(m.sender, { buffer, kind, at: Date.now(), packName, packAuthor })
       return m.reply(
         [
-          `🎵 *${config.botName}* — Sticker con audio`,
+          '🖼️ *Imagen guardada*',
           '',
-          'Responde a un *video con sonido* con *#sa* y el bot te devuelve:',
-          '▸ el sticker animado',
-          '▸ el audio del video como nota de voz',
+          `Ahora responde a un *audio* o *nota de voz* con *#sa* en los próximos ${SESSION_TTL / 1000} s`,
+          'y te devuelvo el sticker con ese sonido.',
           '',
-          'También sirve con GIF y con stickers animados.',
-          '',
-          '_Nota: WhatsApp todavía no permite sonido dentro del sticker en todos_',
-          '_los clientes, por eso se envía el audio pegado al sticker._'
+          '▸ Para cancelar: *#sa cancel*'
         ].join('\n')
       )
     }
 
-    const isVideo = /video/.test(String(source.mtype || '')) || source.mtype === 'videoMessage'
-    if (!isVideo) {
-      return m.reply('🎵 Responde a un *video* (o GIF) con *#sa* para sacar el sticker con su audio.')
-    }
+    // ── Audio: unirlo a la imagen guardada ───────────────────────
+    if (isAudio) {
+      const session = sessions.get(m.sender)
+      if (!session) {
+        return m.reply('📷 Primero responde a una *imagen* con *#sa* y luego al audio, así se unen.')
+      }
 
-    await m.reply(config.messages.wait)
-    const buffer = await source.download()
+      await m.reply(config.messages.wait)
+      const audioBuffer = await media.download()
+      const audio = await toStickerAudio(audioBuffer)
+      const seconds = estimateSeconds(audio)
 
-    const sticker = await createSticker(buffer, { animated: true })
-    const stickerMessage = await conn.sendMessage(m.chat, { sticker }, { quoted: m.raw })
-
-    let voice = null
-    try {
-      voice = await toVoiceNote(buffer)
-    } catch {
-      voice = null
-    }
-
-    if (!voice || voice.length < MIN_AUDIO_BYTES) {
-      return m.reply('⚠️ Ese video no tiene audio (o es silencio), así que solo envié el sticker animado.')
-    }
-
-    try {
-      await conn.sendMessage(
-        m.chat,
-        { audio: voice, ptt: true, mimetype: 'audio/ogg; codecs=opus' },
-        { quoted: stickerMessage }
+      const webp = await addExif(
+        await imageToAnimatedWebp(session.buffer, seconds),
+        session.packName || packName || config.sticker.packname,
+        session.packAuthor || packAuthor || config.sticker.author,
+        ['🎵']
       )
-    } catch (error) {
-      return m.reply(`⚠️ No pude convertir el audio: ${error.message}`)
+
+      if (webp.length > MAX_STICKER_BYTES) {
+        return m.reply('⚠️ El sticker pasa de 1 MB. Prueba con una imagen más simple o un audio más corto.')
+      }
+
+      sessions.delete(m.sender)
+      await sendSoundSticker(conn, m.chat, {
+        sticker: webp,
+        audio,
+        seconds,
+        quoted: m.raw
+      })
+      return
     }
+
+    return m.reply(help())
   }
 }

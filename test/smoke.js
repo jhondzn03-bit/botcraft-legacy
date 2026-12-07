@@ -344,6 +344,38 @@ const main = async () => {
   check('El comando todos incluye el mensaje', tagTexto.includes('Hola a todos'))
   check('El comando todos es solo para admins', tagPlugin.admin === true && tagPlugin.group === true)
 
+  group('Sticker con audio')
+  const { encodeSoundStickerMessage } = await import('../lib/audio-sticker.js')
+  const soundPayload = encodeSoundStickerMessage({
+    stickerMessage: {
+      url: 'https://mmg.whatsapp.net/o1/v/sticker',
+      mimetype: 'image/webp',
+      fileSha256: Buffer.from('sha-sticker'),
+      fileEncSha256: Buffer.from('enc-sticker'),
+      mediaKey: Buffer.from('key-sticker'),
+      fileLength: 1200,
+      isAnimated: true
+    },
+    audioMessage: {
+      url: 'https://mmg.whatsapp.net/o1/v/audio',
+      mimetype: 'audio/ogg; codecs=opus',
+      fileSha256: Buffer.from('sha-audio'),
+      fileEncSha256: Buffer.from('enc-audio'),
+      mediaKey: Buffer.from('key-audio'),
+      fileLength: 500,
+      seconds: 5,
+      ptt: false
+    }
+  })
+  check('El sticker con audio usa el campo 134', soundPayload[0] === 0xb2 && soundPayload[1] === 0x08, soundPayload.subarray(0, 2).toString('hex'))
+  check('El sticker con audio incluye el audio Opus', soundPayload.includes(Buffer.from('audio/ogg; codecs=opus')))
+  check('El sticker con audio incluye el WebP animado', soundPayload.includes(Buffer.from('image/webp')))
+  const soundProto = (await import('yo-soy-yo-baileys')).proto
+  check(
+    'El parche del proto no rompe los mensajes normales',
+    soundProto.Message.decode(soundProto.Message.encode({ conversation: 'hola' }).finish()).conversation === 'hola'
+  )
+
   group('Imágenes HD')
   const tinyImage = await sharp({
     create: { width: 120, height: 80, channels: 3, background: { r: 200, g: 60, b: 30 } }
