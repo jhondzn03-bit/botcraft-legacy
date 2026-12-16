@@ -31,6 +31,7 @@ import { cleanTempMedia } from './lib/sticker.js'
 import { getUptime, sleep } from './lib/functions.js'
 import activity from './lib/activity.js'
 import { startWatchdog, stopWatchdog } from './lib/watchdog.js'
+import { startSubs, stopSubs } from './lib/subbots.js'
 
 let sock = null
 let connecting = false
@@ -564,6 +565,7 @@ const onConnectionUpdate = async (update) => {
     }
     log.success(`Sesión activa y guardada en ./${config.sessionDir}`)
     log.muted(`Comandos: ${db.data?.stats?.commands || 0} | Uptime: ${getUptime()}`)
+    startSubs(sock).catch((error) => log.warn(`Subbots: ${error.message}`))
     return
   }
 
@@ -744,6 +746,7 @@ const shutdown = async (signal) => {
   } catch {
     /* el socket ya estaba cerrado */
   }
+  stopSubs()
   process.exit(0)
 }
 
