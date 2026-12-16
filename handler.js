@@ -1,6 +1,6 @@
 import config from './config.js'
 import db from './lib/database.js'
-import serialize from './lib/serialize.js'
+import serialize, { downloadMessageMedia } from './lib/serialize.js'
 import { getPlugin, getByCategory, getCategoriesWithCount, CATEGORIES } from './lib/plugins.js'
 import {
   bareJid,
@@ -16,6 +16,16 @@ import {
   sleep
 } from './lib/functions.js'
 import { log } from './lib/print.js'
+import activity from './lib/activity.js'
+import { handleChannelMessage } from './lib/channel.js'
+import {
+  analyzeScreenshot,
+  answerQuestion,
+  cooldownLeft,
+  isIaOn,
+  markAnswered,
+  shouldAnswer
+} from './lib/ia.js'
 
 const cooldowns = new Map()
 const spamWindows = new Map()
@@ -41,6 +51,17 @@ export const parseCommand = (body, prefixes = config.prefix) => {
 }
 
 const senderKey = (m) => `${m.chat}:${m.senderNumber || bareJid(m.sender)}`
+
+const trackCommand = (m, parsed, status, extra = {}) =>
+  activity.command({
+    command: parsed?.command,
+    chat: m.chat,
+    isGroup: Boolean(m.isGroup),
+    sender: m.senderNumber || bareJid(m.sender),
+    fromMe: Boolean(m.fromMe),
+    status,
+    ...extra
+  })
 
 const warnUser = (chat, number) => {
   const key = String(number)
@@ -215,60 +236,134 @@ const handleCommand = async (conn, m, metadata) => {
     const cleaned = m.body.replace(/@\d+/g, '').trim()
     if (cleaned) parsed = parseCommand(`${prefixes[0]}${cleaned}`, prefixes)
   }
-  if (!parsed) return
+  // Botones reales de WhatsApp: el id del botón se trata como comando.
+  if (!parsed && m.buttonId) {
+    const buttonCommand = String(m.buttonId).replace(/^[!/.#]+/, '').trim()
+    if (buttonCommand) {
+      parsed = { command: buttonCommand, args: [], text: '', prefix: prefixes[0] }
+    }
+  }
+
+  if (!parsed) return false
 
   const plugin = getPlugin(parsed.command)
-  if (!plugin) return
+  if (!plugin) {
+    trackCommand(m, parsed, 'desconocido')
+    return true
+  }
 
   const chat = m.isGroup ? db.chat(m.chat) : null
   const user = db.user(m.sender)
   const context = buildContext({ conn, m, chat, user, metadata, parsed })
 
   if (chat?.disabled?.includes(plugin.name)) {
+    trackCommand(m, parsed, 'bloqueado', { reason: 'comando desactivado en el chat' })
     await m.reply(`🚫 El comando *${plugin.name}* está desactivado en este chat.`)
-    return
+    return true
   }
 
   if (db.data.settings.maintenance && !context.isOwner) {
+    trackCommand(m, parsed, 'bloqueado', { reason: 'mantenimiento' })
     await m.reply('🛠️ El bot está en mantenimiento. Intenta más tarde.')
-    return
+    return true
   }
 
   if (chat?.onlyAdmin && m.isGroup && !context.isAdmin && !context.isOwner) {
+    trackCommand(m, parsed, 'bloqueado', { reason: 'solo administradores' })
     await m.reply(config.messages.adminNeeded)
-    return
+    return true
   }
 
-  if (user.banned && !context.isOwner) return
+  if (user.banned && !context.isOwner) {
+    trackCommand(m, parsed, 'bloqueado', { reason: 'usuario baneado' })
+    return true
+  }
 
   const reason = checkPermissions(plugin, { m, context })
   if (reason) {
+    trackCommand(m, parsed, 'bloqueado', { reason })
     await m.reply(reason)
-    return
+    return true
   }
 
   const wait = checkCooldown(`${m.senderNumber}:${plugin.name}`, plugin.cooldown)
   if (wait) {
+    trackCommand(m, parsed, 'cooldown', { seconds: wait })
     await m.reply(config.messages.cooldown(wait))
-    return
+    return true
   }
 
+  const startedAt = Date.now()
   try {
     await plugin.run(m, context)
     db.data.stats.commands = Number(db.data.stats.commands || 0) + 1
     user.xp = Number(user.xp || 0) + Math.floor(Math.random() * 5) + 1
     db.scheduleSave()
+    trackCommand(m, parsed, 'ok', { ms: Date.now() - startedAt })
   } catch (error) {
     log.error(`Comando "${plugin.name}" falló: ${error.stack || error.message}`)
+    activity.error(`comando ${plugin.name}`, error)
+    trackCommand(m, parsed, 'error', {
+      ms: Date.now() - startedAt,
+      error: error.message || String(error)
+    })
     await m
       .reply(`❌ *Error en el comando*\n\n${error.message || 'Error desconocido'}\n\nIntenta de nuevo en unos segundos.`)
       .catch(() => {})
+  }
+  return true
+}
+
+/**
+ * BOTCRAFT IA: responde dudas en los chats donde se activó con #botcraftia on.
+ * Solo actúa si el mensaje no era un comando.
+ */
+const handleTutor = async (conn, m) => {
+  const isImage = m.mediaType === 'image' && !m.fromMe && isIaOn(m)
+  if (!isImage && !shouldAnswer(m)) return
+  if (cooldownLeft(m.chat)) return
+
+  try {
+    await conn.sendPresenceUpdate('composing', m.chat).catch(() => {})
+    const answer = isImage
+      ? await analyzeScreenshot({
+          buffer: await downloadMessageMedia(m.message, m.mtype),
+          caption: m.body,
+          jid: m.sender
+        })
+      : await answerQuestion({ chat: m.chat, question: m.body, jid: m.sender })
+    markAnswered(m.chat)
+    for (const part of answer.parts) {
+      await m.reply(part)
+    }
+    activity.record('ia', {
+      chat: m.chat,
+      isGroup: Boolean(m.isGroup),
+      sender: m.senderNumber || bareJid(m.sender),
+      source: answer.source,
+      kind: isImage ? 'imagen' : 'texto',
+      chars: answer.parts.join('').length
+    })
+  } catch (error) {
+    log.error(`BOTCRAFT IA falló: ${error.message}`)
+    activity.error('ia', error)
+    await m.reply('❌ No pude leer la imagen. Mándame el error escrito y te ayudo.').catch(() => {})
   }
 }
 
 const handleMessage = async (conn, raw) => {
   const m = serialize(conn, raw)
   if (!m) return
+
+  activity.message({
+    chat: m.chat,
+    isGroup: Boolean(m.isGroup),
+    sender: m.senderNumber || bareJid(m.sender),
+    fromMe: Boolean(m.fromMe),
+    kind: m.buttonId ? 'botón' : m.body ? 'texto' : m.type,
+    body: m.body,
+    bot: Boolean(m.buttonId)
+  })
 
   db.data.stats.messages = Number(db.data.stats.messages || 0) + 1
 
@@ -288,7 +383,8 @@ const handleMessage = async (conn, raw) => {
     if (await enforceAntiSpam({ conn, m, chat, metadata, admin, owner })) return
   }
 
-  await handleCommand(conn, m, metadata)
+  const handled = await handleCommand(conn, m, metadata)
+  if (!handled) await handleTutor(conn, m)
 }
 
 export const handler = async (conn, upsert) => {
@@ -298,16 +394,21 @@ export const handler = async (conn, upsert) => {
   for (const raw of upsert.messages) {
     try {
       if (!raw?.message) continue
+      if (String(raw.key?.remoteJid || '').endsWith('@newsletter')) {
+        await handleChannelMessage(conn, raw)
+        continue
+      }
       if (raw.key?.remoteJid === 'status@broadcast') continue
       if (raw.messageStubType && !raw.message) continue
       await handleMessage(conn, raw)
     } catch (error) {
       log.error(`Error procesando mensaje: ${error.stack || error.message}`)
+      activity.error('mensaje', error)
     }
   }
 }
 
-const groupText = ({ chat, action, participant, groupName, groupSize, botName }) => {
+export const groupText = ({ chat, action, participant, groupName, groupSize, botName }) => {
   const isAdd = action === 'add'
   const template = isAdd ? chat.welcomeText : chat.goodbyeText
   const number = bareJid(participant)
@@ -331,8 +432,10 @@ const groupText = ({ chat, action, participant, groupName, groupSize, botName })
       `👥 Miembros : *${groupSize || 1}*`,
       `📅 Fecha    : ${new Date().toLocaleDateString('es-ES')}`,
       ``,
-      `ℹ️ Lee las reglas del grupo y disfruta tu estadía.`,
-      `⚡ Escribe *#menu* para ver los comandos.`,
+      `📚 Academia : *${config.prefix[0]}clase 1* · curso para crear tu bot`,
+      `🧰 Comandos : *${config.prefix[0]}menucat*`,
+      ``,
+      `ℹ️ Lee las reglas del grupo y pasa por el taller.`,
       ``,
       `— ${botName}`
     ].join('\n')
@@ -383,10 +486,13 @@ export const handleGroupParticipants = async (conn, update) => {
         groupSize: metadata?.participants?.length,
         botName: config.botName
       })
-      await conn.sendMessage(id, { text, mentions: [jid] }).catch(() => {})
+      await conn
+        .sendMessage(id, { text, mentions: [jid] })
+        .catch((error) => activity.error(`bienvenida:${action}`, error))
     }
   } catch (error) {
     log.error(`Error en bienvenidas/despedidas: ${error.message}`)
+    activity.error('bienvenidas', error)
   }
 }
 

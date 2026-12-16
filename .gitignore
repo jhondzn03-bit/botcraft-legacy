@@ -14,3 +14,9 @@ shadowbot-base/
 npm-debug.log*
 backups/
 database/*.json
+
+logs/
+
+session-*/
+botcraft-legacy-*.zip
+codigo-vinculacion.txt

@@ -1,22 +1,46 @@
 import config from '../../config.js'
+import { DESCRIPTION_HELP, DESCRIPTION_PRESETS } from '../../lib/community.js'
 
 export default {
   name: 'desc',
-  alias: ['descripcion'],
+  alias: ['descripcion', 'descripción'],
   category: 'group',
-  desc: 'Muestra o cambia la descripción del grupo',
-  usage: 'desc [nueva descripción]',
+  desc: 'Muestra o cambia la descripción del grupo, con textos de comunidad y academia',
+  usage: 'desc [texto|comunidad|academia]',
   admin: true,
   botAdmin: true,
   group: true,
   cooldown: 5,
-  async run(m, { text, conn, metadata }) {
+  async run(m, { text, conn, metadata, prefix }) {
     if (!text) {
       return m.reply(
-        `📝 *Descripción del grupo*\n\n${metadata?.desc || 'Sin descripción.'}\n\n— ${config.botName}`
+        [
+          `📝 *Descripción del grupo*`,
+          '',
+          metadata?.desc || 'Sin descripción.',
+          '',
+          DESCRIPTION_HELP(prefix),
+          '',
+          `— ${config.botName}`
+        ].join('\n')
       )
     }
-    await conn.groupUpdateDescription(m.chat, text)
-    return m.reply(`✅ Descripción del grupo actualizada.\n\n— ${config.botName}`)
+
+    const preset = DESCRIPTION_PRESETS[String(text).trim().toLowerCase()]
+    if (!preset && String(text).trim().toLowerCase() === 'ayuda') {
+      return m.reply(DESCRIPTION_HELP(prefix))
+    }
+
+    const description = preset ? preset(prefix) : String(text).slice(0, 512)
+    await conn.groupUpdateDescription(m.chat, description)
+    return m.reply(
+      [
+        `✅ Descripción del grupo actualizada${preset ? ' con el texto de la comunidad' : ''}.`,
+        '',
+        description,
+        '',
+        `— ${config.botName}`
+      ].join('\n')
+    )
   }
 }

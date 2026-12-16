@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import config from '../../config.js'
+import { markSeen } from '../../lib/academy.js'
 import {
   buildLessonList,
   buildLessonMessages,
@@ -41,7 +42,7 @@ export default {
   name: 'clase',
   alias: ['clases', 'academia', 'lesson'],
   category: 'main',
-  desc: 'Clases especializadas de BOTCRAFT Academy (texto y video)',
+  desc: 'Curso para crear tu bot desde cero (Termux, código y VPS)',
   usage: 'clase [número|lista] [video]',
   cooldown: 5,
   async run(m, { args, conn }) {
@@ -64,6 +65,8 @@ export default {
       chosen = found
     }
 
+    markSeen(m.sender, chosen.number, m.pushName)
+
     if (wantsVideo) {
       return sendLessonVideo({ m, conn, lesson: chosen.lesson, index: chosen.index, total: chosen.total })
     }
@@ -76,7 +79,7 @@ export default {
     if (!option) {
       const next = ((chosen.number % chosen.total) + 1)
       return m.reply(
-        `▸ Mañana toca la clase ${next} · *#clase lista* para ver el temario\n▸ Video de hoy: *#clase video*`
+        `▸ Mañana toca la clase ${next} · *#clase lista* para ver el temario\n▸ Tu avance: *#progreso* · video: *#clase video*`
       )
     }
   }

@@ -26,8 +26,11 @@ import {
 } from './lib/pairing.js'
 import { banner, connectedBox, disconnectedBox, log, pairingCodeBox } from './lib/print.js'
 import { createPairingPanel } from './lib/pairing-panel.js'
+import { savePairingCode } from './lib/pairing-code.js'
 import { cleanTempMedia } from './lib/sticker.js'
 import { getUptime, sleep } from './lib/functions.js'
+import activity from './lib/activity.js'
+import { startWatchdog, stopWatchdog } from './lib/watchdog.js'
 
 let sock = null
 let connecting = false
@@ -44,6 +47,9 @@ let restartingForCode = false
 let codeResolver = null
 let currentCode = null
 let lastCodeAt = 0
+let lastOpenAt = 0
+let lastPongAt = 0
+const startedAt = Date.now()
 
 // ── Control de tasa de WhatsApp (429 rate-overlimit) ─────────────────
 // Pedir códigos seguidos hace que WhatsApp bloquee el número/IP. El estado
@@ -75,6 +81,32 @@ const formatCooldown = (ms) => {
 }
 
 const sessionPath = () => path.resolve(config.sessionDir)
+
+/**
+ * ¿Hay quien vuelva a levantar el proceso si lo cerramos?
+ * PM2, systemd, Docker y scripts/watchdog.sh lo hacen; `node index.js` a mano
+ * no, así que en ese caso el watchdog solo reconecta el socket.
+ */
+const canHardRestart = () => {
+  const mode = config.watchdog.hardRestart
+  if (mode === true) return true
+  if (mode === false) return false
+  if (process.env.pm_id || process.env.PM2_HOME || process.env.INVOCATION_ID) return true
+  try {
+    if (fs.existsSync('/.dockerenv')) return true
+  } catch {
+    /* sin acceso al sistema de archivos: se decide con el marcador */
+  }
+  return fs.existsSync(path.join('tmp', 'watchdog.active'))
+}
+
+const isSocketOpen = () => {
+  const ws = sock?.ws
+  if (!ws) return false
+  if (typeof ws.isOpen === 'boolean') return ws.isOpen
+  if (typeof ws.readyState === 'number') return ws.readyState === 1
+  return Boolean(sock?.user?.id)
+}
 
 /**
  * Aplica a la configuración los valores guardados en la base de datos
@@ -310,6 +342,9 @@ const requestCodeFromPanel = async () => {
   }
 }
 
+// El comando .code puede pedir un código nuevo cuando el bot no está vinculado.
+globalThis.__botcraftRequestCode = requestCodeFromPanel
+
 const ensurePairingPanel = async () => {
   if (!pairingPanel) {
     pairingPanel = createPairingPanel({
@@ -387,6 +422,7 @@ const requestPairingCode = async (socket) => {
       }
       currentCode = finalCode
       lastCodeAt = Date.now()
+      savePairingCode(finalCode, pairingNumber, lastCodeAt)
       writePairingState({ at: lastCodeAt, rateLimited: false })
       if (codeResolver) codeResolver({ code: finalCode, at: lastCodeAt, number: pairingNumber })
       log.warn('Este código caduca en ~60 segundos. Ingrésalo de inmediato.')
@@ -424,6 +460,74 @@ const scheduleReconnect = (reason) => {
   }, delay)
 }
 
+/**
+ * Watchdog: cierra el socket actual y abre una conexión limpia.
+ */
+const forceReconnect = async (reason) => {
+  if (stopping) return
+  log.warn(`Watchdog: ${reason}. Se abre una conexión nueva.`)
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer)
+    reconnectTimer = null
+  }
+  reconnectAttempts = 0
+  try {
+    sock?.ev?.removeAllListeners?.()
+    sock?.end?.(undefined)
+  } catch {
+    /* el socket ya estaba cerrado */
+  }
+  sock = null
+  await sleep(500)
+  await connect()
+}
+
+/**
+ * Watchdog: reinicia el proceso para que el hosting lo levante de nuevo.
+ * Si nadie va a levantarlo, solo reconecta el socket (mejor eso que morir).
+ */
+const restartProcess = async (reason) => {
+  if (stopping) return
+  if (!canHardRestart()) {
+    log.warn(
+      `Watchdog: ${reason}. No hay un supervisor que reinicie el proceso: se reconecta el socket.`
+    )
+    await forceReconnect(reason)
+    return
+  }
+  log.error(`Watchdog: ${reason}. Reiniciando el proceso.`)
+  stopping = true
+  try {
+    await db.flush()
+  } catch {
+    /* nada más que guardar */
+  }
+  await activity.flush()
+  process.exit(1)
+}
+
+const startConnectionWatchdog = () => {
+  startWatchdog({
+    getState: () => ({
+      connected: Boolean(sock?.__linked || sock?.user?.id),
+      socketOpen: isSocketOpen(),
+      lastOpenAt,
+      lastPongAt,
+      startedAt,
+      connecting,
+      stopping
+    }),
+    onPing: async () => {
+      const socket = sock
+      if (!socket) throw new Error('no hay socket')
+      await socket.sendPresenceUpdate('available')
+      lastPongAt = Date.now()
+    },
+    onReconnect: forceReconnect,
+    onRestart: restartProcess
+  })
+}
+
 const onConnectionUpdate = async (update) => {
   const { connection, lastDisconnect, qr, isNewLogin } = update
 
@@ -446,10 +550,13 @@ const onConnectionUpdate = async (update) => {
   if (connection === 'open') {
     reconnectAttempts = 0
     pairingAttempts = 0
+    lastOpenAt = Date.now()
+    lastPongAt = Date.now()
     if (sock) sock.__linked = true
     const me = sock?.user || {}
     const name = me.name || me.verifiedName || 'BOTCRAFT'
     const number = String(me.id || '').split('@')[0].split(':')[0]
+    activity.connection({ status: 'open', user: me.id, number })
     connectedBox(name, number)
     if (pairingPanel) {
       pairingPanel.setState({ connected: true, code: null })
@@ -465,6 +572,7 @@ const onConnectionUpdate = async (update) => {
   const statusCode =
     lastDisconnect?.error?.output?.statusCode || lastDisconnect?.error?.output?.payload?.statusCode
   const errorMessage = lastDisconnect?.error?.message || 'sin detalles'
+  activity.connection({ status: 'close', code: statusCode, reason: errorMessage })
   disconnectedBox(`${statusCode || 'desconocido'} — ${errorMessage}`)
 
   // Si todavía no hay una sesión registrada, cualquier cierre es una
@@ -512,7 +620,9 @@ const onConnectionUpdate = async (update) => {
 
   if (statusCode === DisconnectReason.connectionReplaced) {
     log.error('Otra sesión abrió con esta cuenta. Cierra la otra sesión antes de iniciar el bot.')
+    activity.connection({ status: 'replaced', code: statusCode, reason: 'otra sesión abrió con esta cuenta' })
     await db.flush()
+    await activity.flush()
     process.exit(0)
   }
 
@@ -555,7 +665,13 @@ export const connect = async () => {
       retryRequestDelayMs: 2000
     })
 
-    globalThis.__botcraft = { sock, config, db }
+    globalThis.__botcraft = {
+      get sock() {
+        return sock
+      },
+      config,
+      db
+    }
 
     sock.ev.on('creds.update', saveCreds)
     sock.ev.on('connection.update', onConnectionUpdate)
@@ -573,7 +689,11 @@ export const connect = async () => {
       )
       if (pairingPanel) pairingPanel.setState({ code: null, generatedAt: 0, message: 'rate-limited' })
     })
-    sock.ev.on('messages.upsert', (upsert) => handler(sock, upsert))
+    sock.ev.on('messages.upsert', (upsert) => {
+      // Cualquier mensaje entrante demuestra que el socket sigue vivo.
+      lastPongAt = Date.now()
+      handler(sock, upsert)
+    })
     sock.ev.on('group-participants.update', (update) => handleGroupParticipants(sock, update))
 
     if (registered) {
@@ -609,12 +729,16 @@ const startMaintenance = () => {
 const shutdown = async (signal) => {
   if (stopping) return
   stopping = true
+  stopWatchdog()
   log.warn(`Recibido ${signal}. Cerrando BOTCRAFT LEGACY...`)
+  activity.record('stop', { signal })
+  activity.setStatus({ connected: false, stoppedAt: Date.now() })
   try {
     await db.flush()
   } catch {
     /* nada más que guardar */
   }
+  await activity.flush()
   try {
     sock?.end?.(undefined)
   } catch {
@@ -695,6 +819,9 @@ Variables de entorno:
   }
   watchPlugins(path.resolve(config.pluginDir))
 
+  activity.setStatus({ startedAt, pid: process.pid, version: config.version })
+  activity.record('boot', { plugins: loaded.loaded, commands: loaded.total })
+
   pairingNumber = normalizePairingNumber(args.number || config.pairing.number)
   if (pairingNumber) log.info(`Número configurado: +${pairingNumber}`)
 
@@ -706,12 +833,27 @@ Variables de entorno:
   }
 
   startMaintenance()
+  startConnectionWatchdog()
   await connect()
 
   process.on('SIGINT', () => shutdown('SIGINT'))
   process.on('SIGTERM', () => shutdown('SIGTERM'))
-  process.on('uncaughtException', (error) => log.error(`Excepción no controlada: ${error.stack || error.message}`))
-  process.on('unhandledRejection', (error) => log.error(`Promesa rechazada: ${error?.stack || error}`))
+  process.on('uncaughtException', async (error) => {
+    log.error(`Excepción no controlada: ${error.stack || error.message}`)
+    activity.error('proceso', error)
+    if (!canHardRestart()) return
+    try {
+      await db.flush()
+    } catch {
+      /* la base de datos ya no responde */
+    }
+    await activity.flush()
+    process.exit(1)
+  })
+  process.on('unhandledRejection', (error) => {
+    log.error(`Promesa rechazada: ${error?.stack || error}`)
+    activity.error('promesa rechazada', error)
+  })
 
   return sock
 }

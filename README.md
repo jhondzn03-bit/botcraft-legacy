@@ -95,9 +95,10 @@ BOT_NUMBER=50375638328 npm start
 
 ### Panel / Pterodactyl / VPS
 
-- Runtime: **Node.js 18+**, comando de inicio: `npm start` (o `node index.js`).
+- Runtime: **Node.js 18+**, comando de inicio: `bash scripts/watchdog.sh` (o `npm run start:watchdog`).
 - Variables de entorno: al menos `BOT_NUMBER` y `OWNER_NUMBER`.
 - La carpeta `session/` debe ser persistente (volumen o disco del servidor), si no, se pedirá un código en cada reinicio.
+- El watchdog externo reinicia el proceso si se cae y guarda la consola en `logs/botcraft.log`. Si el panel solo acepta `node index.js`, el vigilante interno igual reconecta el socket.
 
 ### Docker
 
@@ -135,10 +136,86 @@ Copia `.env.example` como `.env` o configúralas en el panel:
 | `MAX_FILE_MB` | Tamaño máximo de descargas | `64` |
 | `YOUTUBE_API` | Proveedor propio de YouTube (opcional) | `https://api.../dl` |
 | `PIPED_INSTANCES` | Instancias Piped para YouTube (opcional) | `https://api.piped...` |
+| `ACTIVITY_LOG` | `0` desactiva el registro de actividad | `1` |
+| `WATCHDOG` | `0` desactiva el vigilante | `1` |
+| `WATCHDOG_INTERVAL_MS` | Cada cuánto revisa la conexión | `30000` |
+| `WATCHDOG_OFFLINE_RESTART_MS` | Sin conexión antes de reiniciar | `600000` |
+| `WATCHDOG_HARD_RESTART` | `1`/`0` fuerza o impide reiniciar el proceso | `auto` |
 
 El propietario configurado en `config.js` es **+50375638328**.
 
 ---
+
+## 🩺 Registro de actividad y watchdog
+
+El bot deja rastro de todo en `data/logs/activity.log` (una línea JSON por
+evento): mensajes recibidos, comandos ejecutados o rechazados, aperturas y
+caídas de la conexión, errores y actuaciones del watchdog. `data/logs/status.json`
+guarda el último estado de la conexión entre reinicios.
+
+Desde WhatsApp, el propietario consulta:
+
+- `#actividad` — últimos 15 eventos
+- `#actividad 40` — últimos 40
+- `#actividad errores | comandos | conexion | watchdog` — filtrado
+
+El **watchdog** (`lib/watchdog.js`) revisa la conexión cada 30 s: manda un ping
+si el socket está callado, reconecta si no responde y reinicia el proceso si
+pasan 10 minutos sin conexión. Para reiniciar de verdad necesita un supervisor:
+PM2, systemd, Docker o `scripts/watchdog.sh` (el recomendado, también escribe
+`logs/botcraft.log`).
+
+---
+
+## 🧠 BOTCRAFT IA (tutor del taller)
+
+El bot puede responder dudas de los alumnos como un tutor. Se activa por chat:
+
+```
+#botcraftia on
+```
+
+Después, cualquier mensaje normal en ese chat recibe una respuesta con el temario del curso. Se apaga con `#botcraftia off` y la memoria de la charla se borra con `#botcraftia reset`. También puedes preguntar directo: `#botcraftia cómo instalo baileys`.
+
+Tiene tres motores, en este orden:
+
+1. **Tu modelo** (`AI_API_KEY`): cualquier API compatible con OpenAI.
+2. **Modelo gratis** (por defecto): Pollinations, sin llave ni tarjeta.
+3. **Modo curso**: si el modelo falla, busca la duda en las 16 clases y responde con sus pasos y errores frecuentes.
+
+| Variable | Por defecto | Uso |
+| --- | --- | --- |
+| `AI_API_KEY` | vacío | Llave del modelo propio |
+| `AI_FREE` | `1` | `0` apaga el modelo gratis |
+| `AI_FREE_URL` | `https://text.pollinations.ai/openai` | Servidor gratis |
+| `AI_FREE_MODEL` | `openai` | Modelo gratis |
+| `AI_BASE_URL` | `https://api.openai.com/v1` | Servidor compatible con OpenAI |
+| `AI_MODEL` | `gpt-4o-mini` | Nombre del modelo |
+| `AI_COOLDOWN_MS` | `4000` | Espera entre respuestas del mismo chat |
+| `AI_TIMEOUT_MS` | `25000` | Tiempo máximo por respuesta |
+| `AI_KNOWLEDGE_CHARS` | `7000` | Temario enviado al modelo |
+| `AI_MAX_CHARS` | `3500` | Largo máximo de la respuesta |
+
+### Capturas de errores
+
+El alumno puede mandar una foto o captura de pantalla del error. El tutor la lee, saca el texto del error y responde con la causa y el arreglo. Para eso hace falta una llave de visión, porque los modelos de texto gratis no leen imágenes:
+
+1. Entra a Google AI Studio y crea una llave gratis (no pide tarjeta).
+2. Guárdala como `AI_VISION_API_KEY` en Settings → Project settings → Secrets.
+3. Reinicia el bot.
+
+Sin esa llave, el tutor avisa y pide el error escrito. Revisa el estado con `#botcraftia estado`: la línea `Imágenes` dice si está activo.
+
+| Variable | Por defecto | Uso |
+| --- | --- | --- |
+| `AI_VISION_API_KEY` | vacío | Llave del modelo que lee imágenes |
+| `AI_VISION_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | Servidor de visión |
+| `AI_VISION_MODEL` | `gemini-2.0-flash` | Modelo de visión |
+| `AI_VISION_MAX_MB` | `8` | Peso máximo de la captura |
+
+El tutor comparte el enlace del grupo de apoyo (`GROUP_URL`) cuando un alumno se traba o falta un dato. Si el alumno dice en qué clase va, el tutor usa esa clase, no la que tenga guardada la academia.
+
+Solo un administrador del grupo (o el dueño) puede prender y apagar el tutor en grupos. En privado, cada alumno lo controla en su propio chat. El tutor no pide contraseñas ni códigos de vinculación.
 
 ## 🗂️ Estructura
 
@@ -154,6 +231,8 @@ botcraft-legacy/
 │   ├── plugins.js        # Registro, carga y recarga en caliente
 │   ├── menu.js           # Menús decorados por categoría
 │   ├── database.js       # Persistencia JSON (usuarios, chats, ajustes)
+│   ├── activity.js       # Registro de mensajes, comandos y caídas
+│   ├── watchdog.js       # Vigilante de la conexión
 │   ├── sticker.js        # Stickers WebP, PNG, MP3 y notas de voz
 │   ├── youtube.js        # Búsqueda y proveedores de descarga
 │   ├── functions.js      # Utilidades y validaciones
@@ -161,7 +240,9 @@ botcraft-legacy/
 ├── plugins/              # 54 plugins por categoría (carga automática)
 │   ├── main/ owner/ admin/ group/ descargas/
 │   ├── herramientas/ juegos/ fun/ stickers/ sistema/
+├── scripts/watchdog.sh   # Arranque 24/7 con reinicio automático
 ├── test/smoke.js         # Pruebas sin conexión
+├── data/logs/            # Registro de actividad (se crea solo)
 └── session/              # Sesión de WhatsApp (no se sube al repo)
 ```
 
@@ -208,6 +289,7 @@ Propiedades soportadas: `owner`, `mod`, `premium`, `admin`, `botAdmin`, `group`,
 - `#exec <comando>` — Ejecuta un comando del sistema (solo propietario)
 - `#owners | addowner 503xxxx | delowner 503xxxx | addmod ... | addprem ...` — Gestiona propietarios, moderadores y usuarios premium
 - `#restart` — Reinicia el proceso del bot
+- `#actividad [n|errores|comandos|conexion|watchdog]` — Mensajes, comandos, fallos y caídas recientes
 - `#setprefix <símbolos>` — Cambia los prefijos de los comandos
 
 ### 🛡️ Administración (admin)

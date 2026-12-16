@@ -9,6 +9,9 @@
   },
   "scripts": {
     "start": "node index.js",
+    "start:watchdog": "bash scripts/watchdog.sh",
+    "watchdog": "bash scripts/watchdog.sh",
+    "logs": "tail -n 80 logs/botcraft.log",
     "pairing": "node index.js --pairing",
     "qr": "node index.js --qr",
     "reset": "node index.js --reset",

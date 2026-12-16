@@ -18,9 +18,12 @@ ENV NODE_ENV=production
 ENV SESSION_DIR=/app/session
 ENV PORT=3000
 
-# La sesión de WhatsApp y la base de datos deben persistir fuera del contenedor
-VOLUME ["/app/session", "/app/data"]
+# La sesión de WhatsApp, la base de datos y los registros deben persistir
+# fuera del contenedor
+VOLUME ["/app/session", "/app/data", "/app/logs"]
 
 EXPOSE 3000
 
-CMD ["node", "index.js"]
+# Watchdog: reinicia el bot si el proceso termina (también vale
+# `docker run --restart unless-stopped`).
+CMD ["bash", "scripts/watchdog.sh"]

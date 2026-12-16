@@ -90,9 +90,66 @@ const config = {
     antilink: false,
     antilinkAction: 'delete', // delete | warn | kick
     antispam: false,
-    welcome: false,
+    welcome: true,
     goodbye: false,
     onlyAdmin: false
+  },
+
+  // ─── Tutor con IA (BOTCRAFT IA) ───────────────────────────────
+  // Con AI_API_KEY usa un modelo compatible con OpenAI. Sin llave usa el
+  // modelo público gratuito; si falla, responde con el curso.
+  ai: {
+    apiKey: env.AI_API_KEY || '',
+    baseUrl: env.AI_BASE_URL || 'https://api.openai.com/v1',
+    model: env.AI_MODEL || 'gpt-4o-mini',
+    timeoutMs: Number(env.AI_TIMEOUT_MS || 25000),
+    cooldownMs: Number(env.AI_COOLDOWN_MS || 4000),
+    historyLimit: Number(env.AI_HISTORY || 8),
+    // Tamaño del temario que se envía al modelo (en caracteres).
+    maxKnowledgeChars: Number(env.AI_KNOWLEDGE_CHARS || 7000),
+    maxAnswerChars: Number(env.AI_MAX_CHARS || 3500),
+    // Sin llave propia, usa un modelo público compatible con OpenAI.
+    // AI_FREE=0 lo apaga y deja solo el buscador del curso.
+    free: env.AI_FREE !== '0',
+    freeUrl: env.AI_FREE_URL || 'https://text.pollinations.ai/openai',
+    freeModel: env.AI_FREE_MODEL || 'openai',
+    // Visión: leer capturas de errores. Cualquier API compatible con OpenAI
+    // que acepte imágenes. Gemini tiene capa gratis (sin tarjeta).
+    visionKey: env.AI_VISION_API_KEY || '',
+    visionUrl: env.AI_VISION_URL || 'https://generativelanguage.googleapis.com/v1beta/openai',
+    visionModel: env.AI_VISION_MODEL || 'gemini-2.0-flash',
+    visionMaxMb: Number(env.AI_VISION_MAX_MB || 8)
+  },
+
+  // ─── Diagnóstico ──────────────────────────────────────────────
+  activity: {
+    // Registro de mensajes, comandos, conexión y errores en
+    // data/logs/activity.log. ACTIVITY_LOG=0 lo desactiva.
+    enabled: env.ACTIVITY_LOG !== '0'
+  },
+
+  watchdog: {
+    // Vigila la conexión y reinicia el bot si deja de responder.
+    enabled: env.WATCHDOG !== '0',
+    intervalMs: Number(env.WATCHDOG_INTERVAL_MS || 30 * 1000),
+    // Cada cuánto se comprueba que el socket responde.
+    pingEveryMs: Number(env.WATCHDOG_PING_MS || 2 * 60 * 1000),
+    // Sin respuesta a los pings durante este tiempo, se reconecta.
+    pongTimeoutMs: Number(env.WATCHDOG_PONG_TIMEOUT_MS || 5 * 60 * 1000),
+    // Tiempo de gracia antes de forzar una conexión nueva.
+    disconnectGraceMs: Number(env.WATCHDOG_GRACE_MS || 90 * 1000),
+    // Sin conexión durante este tiempo, se reinicia el proceso.
+    offlineRestartMs: Number(env.WATCHDOG_OFFLINE_RESTART_MS || 10 * 60 * 1000),
+    // Reconexiones seguidas antes de reiniciar el proceso.
+    maxReconnects: Number(env.WATCHDOG_MAX_RECONNECTS || 8),
+    // 'auto' reinicia el proceso solo si hay quien lo levante (PM2, systemd,
+    // Docker o scripts/watchdog.sh); si no, solo reconecta el socket.
+    hardRestart:
+      env.WATCHDOG_HARD_RESTART === '1'
+        ? true
+        : env.WATCHDOG_HARD_RESTART === '0'
+          ? false
+          : 'auto'
   },
 
   // ─── Seguridad ────────────────────────────────────────────────
@@ -148,7 +205,11 @@ const config = {
   // ─── Menú ─────────────────────────────────────────────────────
   menu: {
     footer: 'Bot de WhatsApp',
-    bannerUrl: env.BANNER_URL || 'https://github.com'
+    bannerUrl: env.BANNER_URL || 'https://github.com',
+    // Botones reales (nativeFlow). Se puede desactivar con MENU_BUTTONS=0.
+    buttons: env.MENU_BUTTONS !== '0',
+    // Grupo oficial de la academia: el tutor lo comparte cuando alguien se traba.
+    groupUrl: env.GROUP_URL || 'https://chat.whatsapp.com/HhtHXuiEHspHikTCiBmOiv'
   }
 }
 

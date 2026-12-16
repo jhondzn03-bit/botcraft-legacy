@@ -8,7 +8,15 @@ import path from 'path'
 import config from '../config.js'
 import { db, initDatabase } from '../lib/database.js'
 import { loadPlugins, getVisiblePlugins, getCategoriesWithCount, CATEGORIES } from '../lib/plugins.js'
-import { buildCategoryMenu, buildMainMenu } from '../lib/menu.js'
+import {
+  buildCatalog,
+  buildCategoryMenu,
+  buildCategoryPage,
+  buildMainMenu,
+  buildOwnerPage,
+  findCategory,
+  splitMessage
+} from '../lib/menu.js'
 import {
   PAIRING_CODE_LENGTH,
   formatPairingCode,
@@ -26,12 +34,51 @@ import {
   lessonIndexForDate,
   totalLessons
 } from '../lib/clases.js'
+import {
+  bar,
+  canGrade,
+  listStudents,
+  markSeen,
+  progressOf,
+  setCompliance
+} from '../lib/academy.js'
 import { bannerFile, getBannerBuffer, getBannerPath, removeBanner, saveBanner } from '../lib/banner.js'
+import {
+  DESCRIPTION_LIMIT,
+  DESCRIPTION_PRESETS,
+  buildCommunityDescription,
+  buildStudentsDescription
+} from '../lib/community.js'
 import sharp from 'sharp'
 import { diceFace, enhanceImage, memeImage, upscaleImage } from '../lib/image.js'
-import { checkPermissions, parseCommand } from '../handler.js'
+import activity from '../lib/activity.js'
+import { checkPermissions, groupText, parseCommand } from '../handler.js'
+import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText } from '../lib/functions.js'
 import { evaluate } from '../plugins/herramientas/calc.js'
+import {
+  analyzeScreenshot,
+  answerQuestion,
+  buildFacts,
+  buildKnowledgeBase,
+  buildSystemPrompt,
+  cooldownLeft,
+  detectClass,
+  detectPlatform,
+  diagnosticQuestion,
+  lessonAnswer,
+  iaStatus,
+  isChatter,
+  isCourseTalk,
+  isIaOn,
+  localAnswer,
+  needsDetails,
+  normalize,
+  rankLessons,
+  setIa,
+  shouldAnswer,
+  tokenize
+} from '../lib/ia.js'
 
 let passed = 0
 let failed = 0
@@ -148,6 +195,7 @@ const main = async () => {
     'meme',
     'vv',
     'sorteo',
+    'menucat',
     'todos',
     'setbanner',
     'clase',
@@ -259,6 +307,111 @@ const main = async () => {
   )
   const longLesson = buildLessonMessage({ index: getLesson(3) })
   check('Las clases son largas (más de 2500 caracteres)', longLesson.length > 2500, `${longLesson.length} caracteres`)
+  check('El curso enseña a crear un bot desde cero', LESSONS[0].title.includes('plano') && LESSONS[2].title.toLowerCase().includes('carpeta'))
+  check('La clase de Termux incluye la actualización', buildLessonMessage({ index: getLesson(2) }).includes('pkg update'))
+  check('La clase de carpeta incluye nombre y npm', (() => { const t = buildLessonMessage({ index: getLesson(3) }); return t.includes('mkdir') && t.includes('npm init') })())
+  check('La clase de vinculación incluye el código de 8 dígitos', buildLessonMessage({ index: getLesson(7) }).includes('requestPairingCode'))
+
+  group('Bienvenida predeterminada')
+  check('La bienvenida viene activada por defecto', config.defaults.welcome === true)
+  const welcomeText = groupText({
+    chat: {},
+    action: 'add',
+    participant: '50311112222@s.whatsapp.net',
+    groupName: 'Comunidad de programación',
+    groupSize: 12,
+    botName: config.botName
+  })
+  check('La bienvenida menciona al usuario', welcomeText.includes('@50311112222'))
+  check('La bienvenida muestra el grupo y los miembros', welcomeText.includes('Comunidad de programación') && welcomeText.includes('12'))
+  check(
+    'La bienvenida invita a la academia y al menú',
+    welcomeText.includes(`${config.prefix[0]}clase 1`) && welcomeText.includes(`${config.prefix[0]}menucat`)
+  )
+  const customWelcome = groupText({
+    chat: { welcomeText: 'Hola @user, bienvenido a @group (@count) por @bot' },
+    action: 'add',
+    participant: '50311112222@s.whatsapp.net',
+    groupName: 'Taller',
+    groupSize: 5,
+    botName: config.botName
+  })
+  check(
+    'La bienvenida personalizada reemplaza las variables',
+    customWelcome.includes('@50311112222') && customWelcome.includes('Taller') && customWelcome.includes('5') && customWelcome.includes(config.botName)
+  )
+
+  group('Descripciones de comunidad')
+  const communityText = buildCommunityDescription('!')
+  check('La descripción de comunidad cabe en WhatsApp', communityText.length <= DESCRIPTION_LIMIT, `${communityText.length} caracteres`)
+  check(
+    'La descripción explica cómo crear el bot',
+    communityText.includes('crear tu bot') && communityText.includes('Termux') && communityText.includes('Baileys')
+  )
+  check('La descripción incluye el curso y los comandos', communityText.includes('!clase') && communityText.includes('!menucat'))
+  const academyText = buildStudentsDescription('#')
+  check('La descripción de academia cabe en WhatsApp', academyText.length <= DESCRIPTION_LIMIT)
+  check('La descripción de academia usa el prefijo dado', academyText.includes('#progreso'))
+  check(
+    'Hay presets de descripción para comunidad y academia',
+    Boolean(DESCRIPTION_PRESETS.comunidad && DESCRIPTION_PRESETS.academia)
+  )
+
+  group('Academia: alumnos y cumplimiento')
+  const alumno = '50399998888@s.whatsapp.net'
+  markSeen(alumno, 1, 'Alumno Prueba')
+  markSeen(alumno, 2, 'Alumno Prueba')
+  setCompliance(alumno, 1, { done: true, by: 'owner' })
+  const avance = progressOf(alumno)
+  check('La academia guarda las clases vistas', avance.seen.includes(2))
+  check('La academia guarda el cumplimiento', avance.done.includes(1) && avance.percent > 0)
+  check('La barra de progreso refleja el avance', bar(4, 16).startsWith('█') && bar(0, 16).startsWith('░'))
+  check(
+    'El alumno aparece en la lista con su avance',
+    listStudents().some((student) => student.id === '50399998888' && student.done === 1 && student.name === 'Alumno Prueba')
+  )
+  check('Solo owner o admin pueden calificar', canGrade({ isOwner: true }) && canGrade({ isAdmin: true }) && !canGrade({}))
+
+  let academiaRespuesta = ''
+  const academiaMsg = {
+    chat: '120363000000000001@g.us',
+    raw: {},
+    isGroup: true,
+    pushName: 'Alumno Prueba',
+    sender: alumno,
+    mentionedJid: [alumno],
+    reply: async (body) => { academiaRespuesta += String(body) }
+  }
+
+  const anotarPlugin = (await import('../plugins/main/anotar.js')).default
+  await anotarPlugin.run(academiaMsg, {
+    args: ['2', 'cumple', 'hizo la tarea'],
+    isOwner: true,
+    isAdmin: false,
+    metadata: {}
+  })
+  check('anotar registra el cumplimiento de una clase', academiaRespuesta.includes('cumple') && progressOf(alumno).done.includes(2))
+  check('anotar guarda la nota del profesor', academiaRespuesta.includes('hizo la tarea'))
+
+  academiaRespuesta = ''
+  await anotarPlugin.run(academiaMsg, { args: ['2', 'cumple'], isOwner: false, isAdmin: false, metadata: {} })
+  check('anotar rechaza a quien no es profesor', academiaRespuesta.includes('Solo el propietario'))
+
+  academiaRespuesta = ''
+  const alumnosPlugin = (await import('../plugins/main/alumnos.js')).default
+  await alumnosPlugin.run({ ...academiaMsg, mentionedJid: [] }, { args: [], isOwner: true, isAdmin: false })
+  check('alumnos lista a los registrados', academiaRespuesta.includes('Alumno Prueba') && academiaRespuesta.includes('/16'))
+
+  academiaRespuesta = ''
+  await alumnosPlugin.run({ ...academiaMsg, mentionedJid: [] }, { args: [], isOwner: false, isAdmin: false })
+  check('alumnos no se muestra a usuarios sin permiso', academiaRespuesta.includes('Solo el propietario'))
+
+  academiaRespuesta = ''
+  const progresoPlugin = (await import('../plugins/main/progreso.js')).default
+  await progresoPlugin.run({ ...academiaMsg, mentionedJid: [] }, {})
+  check('progreso muestra el avance del alumno', academiaRespuesta.includes('2/16') && academiaRespuesta.includes('MI PROGRESO'))
+
+  delete db.data.users['50399998888']
   const lessonParts = buildLessonMessages({ index: getLesson(3) })
   check('La clase se envía en partes manejables', lessonParts.every((part) => part.length <= 4000))
   const videoFile = (number) => path.join('media', 'clases', `clase-${String(number).padStart(2, '0')}.mp4`)
@@ -343,6 +496,76 @@ const main = async () => {
   )
   check('El comando todos incluye el mensaje', tagTexto.includes('Hola a todos'))
   check('El comando todos es solo para admins', tagPlugin.admin === true && tagPlugin.group === true)
+
+  group('Menú de secciones')
+  const menuCategories = getCategoriesWithCount()
+  const menuVisible = menuCategories.filter((category) => category.commands.length)
+  const catalog = buildCatalog({
+    categories: menuCategories,
+    prefix: '.',
+    userName: 'Tester',
+    mode: 'Grupo'
+  })
+  check('El directorio lista todas las secciones reales', menuVisible.every((category) => catalog.includes(`.menucat ${category.id}`)))
+  check(
+    'El directorio muestra el conteo real de cada sección',
+    menuVisible.every((category) => catalog.includes(`*${category.commands.length}* comandos`))
+  )
+  check('El directorio no inventa secciones vacías', !catalog.includes('.menucat ia'))
+
+  const toolsCategory = findCategory(menuVisible, 'tools')
+  check('Los alias de sección funcionan', toolsCategory?.id === 'herramientas' && findCategory(menuVisible, 'download')?.id === 'descargas' && findCategory(menuVisible, 'gc')?.id === 'group')
+  const toolsPage = buildCategoryPage({ category: toolsCategory, prefix: '.', total: menuVisible.length })
+  check(
+    'La página de sección lista solo sus comandos',
+    toolsCategory.commands.every((plugin) => toolsPage.includes(`#${plugin.name}`)) &&
+      !toolsPage.includes('#sorteo')
+  )
+  check('La página usa bloque de código', toolsPage.includes('```'))
+  check('La página muestra la cantidad', toolsPage.includes(`· ${toolsCategory.commands.length}`))
+
+  const ownerCategory = findCategory(menuVisible, 'owner')
+  const ownerPage = buildOwnerPage({ category: ownerCategory, prefix: '.', isOwner: true })
+  check('El menú owner tiene su encabezado', ownerPage.includes('𝗠𝗘𝗡𝗨 𝗢𝗪𝗡𝗘𝗥'))
+  check('El menú owner muestra versión, estado y acceso', ownerPage.includes('Versión') && ownerPage.includes('Estado: 🟢 Abierto') && ownerPage.includes('Acceso: owner ✅'))
+  check(
+    'El menú owner lista exactamente los comandos de owner',
+    ownerCategory.commands.every((plugin) => ownerPage.includes(`#${plugin.name}`)) &&
+      !ownerPage.includes('#sorteo')
+  )
+  check('El menú owner cuenta los comandos reales', ownerPage.includes(`${ownerCategory.commands.length} comandos`))
+
+  const largo = splitMessage(`${'linea de prueba\n'.repeat(400)}`)
+  check('Los menús largos se parten en varios mensajes', largo.length > 1 && largo.every((part) => part.length <= 3600))
+
+  const menuCatPlugin = (await import('../plugins/main/menucat.js')).default
+  let menuRespuesta = ''
+  const menuConn = { sendMessage: async (_chat, content) => { menuRespuesta += content.text || '' } }
+  const menuMsg = {
+    chat: '120363000000000000@g.us',
+    raw: {},
+    isGroup: true,
+    pushName: 'Tester',
+    sender: '50311111111@s.whatsapp.net',
+    reply: async (body) => { menuRespuesta += String(body) }
+  }
+  await menuCatPlugin.run(menuMsg, {
+    args: ['owner'],
+    conn: menuConn,
+    prefix: '.',
+    categories: menuCategories,
+    isOwner: false
+  })
+  check('Un usuario normal no abre el menú owner', menuRespuesta.includes('propietario'))
+  menuRespuesta = ''
+  await menuCatPlugin.run(menuMsg, {
+    args: ['tools'],
+    conn: menuConn,
+    prefix: '.',
+    categories: menuCategories,
+    isOwner: false
+  })
+  check('menucat abre una sección por alias', menuRespuesta.includes('HERRAMIENTAS'))
 
   group('Sticker con audio')
   const { encodeSoundStickerMessage } = await import('../lib/audio-sticker.js')
@@ -452,6 +675,129 @@ const main = async () => {
   delete db.data.users[testNumber]
   delete db.data.chats['prueba@g.us']
   await db.write()
+
+  group('Registro de actividad')
+  const marker = `prueba-${Date.now()}`
+  const entry = activity.message({ chat: 'prueba@g.us', isGroup: true, sender: '50300000000', body: marker })
+  check('El registro crea una entrada con fecha y tipo', Boolean(entry?.at && entry.type === 'message'))
+  check(
+    'La entrada recorta y guarda el texto del mensaje',
+    activity.recent(5).some((item) => item.body === marker)
+  )
+  check(
+    'El resumen cuenta los mensajes registrados',
+    activity.summary().counts.message >= 1
+  )
+  await activity.flush()
+  const activityPath = path.join(config.dataDir, 'logs', 'activity.log')
+  const activityRaw = (await fs.readFile(activityPath, 'utf8').catch(() => ''))
+  check('El registro se escribe en data/logs/activity.log', activityRaw.includes(marker))
+
+  group('Watchdog')
+  const now = Date.now()
+  check(
+    'Conexión sana: no interviene',
+    evaluateHealth({ connected: true, socketOpen: true, lastPongAt: now - 1000, now }).action === 'ok'
+  )
+  check(
+    'Conexión callada: manda un ping',
+    evaluateHealth({ connected: true, socketOpen: true, lastPongAt: now - 3 * 60 * 1000, now }).action ===
+      'ping'
+  )
+  check(
+    'Socket mudo: reconecta',
+    evaluateHealth({ connected: true, socketOpen: true, lastPongAt: now - 6 * 60 * 1000, now }).action ===
+      'reconnect'
+  )
+  check(
+    'Socket cerrado: reconecta tras el margen',
+    evaluateHealth({ connected: false, socketOpen: false, lastOpenAt: now - 2 * 60 * 1000, now })
+      .action === 'reconnect'
+  )
+  check(
+    'Sin conexión mucho tiempo: reinicia',
+    evaluateHealth({ connected: false, socketOpen: false, lastOpenAt: now - 11 * 60 * 1000, now })
+      .action === 'restart'
+  )
+  check(
+    'Con el bot cerrándose no hace nada',
+    evaluateHealth({ connected: false, socketOpen: false, stopping: true, now }).action === 'idle'
+  )
+
+  group('BOTCRAFT IA')
+  check('Normaliza el texto sin tildes', normalize('Instalación de Baileys') === 'instalacion de baileys')
+  check('Descarta palabras vacías', !tokenize('que como para instalar').includes('que'))
+  const ranked = rankLessons('no puedo instalar baileys en termux')
+  check('Encuentra clases para la duda', ranked.length > 0, `${ranked.length} coincidencias`)
+  const local = localAnswer('me sale un error al instalar baileys en termux')
+  check('La respuesta del curso cita una clase', local.includes('Clase') && local.includes('#clase'))
+  check('La respuesta del curso tiene pasos', local.includes('Pasos'))
+  check('Una duda desconocida pide más datos', localAnswer('receta de tamales').includes('pantalla'))
+  check('Reconoce un saludo', isChatter('Hola') === true && isChatter('que pasa') === true)
+  check('No toma una duda como saludo', isChatter('no me deja instalar nano') === false)
+  check(
+    'La charla social no despierta al tutor',
+    isChatter('Déjame comer') === true && isChatter('Esta comiendo dejala') === true
+  )
+  check(
+    'En grupos solo responde temas del curso',
+    isCourseTalk('me sale error al instalar baileys') === true &&
+      isCourseTalk('Esta comiendo dejala') === false
+  )
+  const diagStored = diagnosticQuestion({ current: 7 })
+  check(
+    'No afirma la clase del avance como dicha por el alumno',
+    !diagStored.includes('Ya anoté') && diagStored.includes('clase 7'),
+    diagStored.slice(0, 60)
+  )
+  check('Pide datos cuando falta el error', needsDetails('no me deja instalar nano') === true)
+  check('Con error y detalle no pide datos', needsDetails('en termux npm start falla con error ENOENT package.json') === false)
+  check('El diagnóstico pregunta pantalla y clase', diagnosticQuestion().includes('pantalla') && diagnosticQuestion().includes('En qué clase vas'))
+  const diag = await answerQuestion({ chat: 'test-diag', question: 'porque no me deja nano', jid: '50375638328@s.whatsapp.net' })
+  check('Una duda corta recibe el diagnóstico', diag.source === 'diagnóstico' && diag.parts.join('').includes('pantalla'))
+  const prompt = buildSystemPrompt()
+  check('El prompt incluye el temario', prompt.includes('BOTCRAFT IA') && prompt.includes('Clase 1:'))
+  check('El temario respeta el límite', buildKnowledgeBase(600).length <= 600)
+  const tutorChat = {
+    isGroup: false,
+    sender: '50375638328@s.whatsapp.net',
+    senderNumber: '50375638328',
+    chat: '50375638328@s.whatsapp.net',
+    body: 'tengo un error al conectar el bot',
+    fromMe: false
+  }
+  check('El tutor empieza apagado', isIaOn(tutorChat) === false)
+  check('El tutor se enciende', setIa(tutorChat, true) === true && isIaOn(tutorChat) === true)
+  check('Responde a una duda', shouldAnswer(tutorChat) === true)
+  check('No responde a sus propios mensajes', shouldAnswer({ ...tutorChat, fromMe: true }) === false)
+  check('No responde mensajes muy cortos', shouldAnswer({ ...tutorChat, body: 'ok' }) === false)
+  check('No responde a un saludo', shouldAnswer({ ...tutorChat, body: 'Hola' }) === false)
+  check('No responde a "que pasa"', shouldAnswer({ ...tutorChat, body: 'Que pasa' }) === false)
+  check('El cooldown es un número', Number.isFinite(cooldownLeft(tutorChat.chat)))
+  check('El comando botcraftia está cargado', plugins.some((plugin) => plugin.name === 'botcraftia'))
+  check('Sin llave no hay visión', iaStatus().vision === null)
+  const shot = await analyzeScreenshot({ buffer: Buffer.alloc(10), jid: '50375638328@s.wat.me' })
+  check('Sin llave pide el error escrito', shot.source === 'sin-visión' && shot.parts.join('').includes('AI_VISION_API_KEY'))
+  check('El aviso de imagen nombra la pantalla', shot.parts.join('').includes('Qué ves en pantalla'))
+  check('Detecta la clase que dice el alumno', detectClass('Clase 4') === 4 && detectClass('voy por la clase 9') === 9)
+  check('Ignora un número que no es clase', detectClass('50377778888') === null)
+  check('Detecta la plataforma', detectPlatform('estoy en Termux') === 'Termux' && detectPlatform('mi VPS') === 'PC o VPS')
+  const clase4 = lessonAnswer(4)
+  check('La clase 4 explica las carpetas', clase4.includes('plugins') && clase4.includes('session'))
+  check('La clase 4 trae el comando de carpetas', clase4.includes('mkdir'))
+  check('La clase 4 comparte el grupo', clase4.includes('chat.whatsapp.com/HhtHXuiEHspHikTCiBmOiv'))
+  const saidClass = await answerQuestion({ chat: 'test-clase4', question: 'Clase 4', jid: '50375638328@s.whatsapp.net' })
+  check('Si dice su clase no repite el diagnóstico', saidClass.source === 'clase' && !saidClass.parts.join('').includes('En qué clase vas'))
+  check('Le responde con su clase, no con la guardada', saidClass.parts.join('').includes('clase 4'))
+  const facts = buildFacts()
+  check('Los datos fijos traen la instalación real', facts.includes('npm install https://github.com/Andresv27728/baileys-beta'))
+  check('Los datos fijos avisan que el nombre no está en npm', facts.includes('NO está publicado en npm'))
+  check('Los datos fijos traen el grupo', facts.includes('chat.whatsapp.com/HhtHXuiEHspHikTCiBmOiv'))
+  const diag4 = diagnosticQuestion({ current: 4, title: 'Carpetas' }, { current: 4, platform: 'Termux' })
+  check('Con la clase dicha no la vuelve a pedir', !diag4.includes('En qué clase vas'))
+  check('El diagnóstico manda al grupo', diag4.includes('chat.whatsapp.com/HhtHXuiEHspHikTCiBmOiv'))
+  setIa(tutorChat, false)
+  check('El tutor se apaga', isIaOn(tutorChat) === false)
 
   console.log(`\n${'─'.repeat(52)}`)
   console.log(`✅ Correctas: ${passed}`)

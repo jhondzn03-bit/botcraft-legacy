@@ -21,6 +21,7 @@ const FRAMES_DIR = path.join(ROOT, 'tmp', 'clase-frames')
 
 const WIDTH = 1080
 const HEIGHT = 1920
+const SLIDE_SECONDS = 4.5
 const BG = '#0b1220'
 const ACCENT = '#4ade80'
 const TEXT = '#f8fafc'
@@ -173,6 +174,22 @@ const ffmpegBin = () => {
   return fs.existsSync(local) ? local : 'ffmpeg'
 }
 
+/**
+ * Pista de audio simple: un tono suave al empezar cada diapositiva y un
+ * fondo muy bajo, para que el video no se vea mudo.
+ */
+const audioExpression = (slides) => {
+  const blips = []
+  for (let i = 0; i < slides; i += 1) {
+    const start = (i * SLIDE_SECONDS).toFixed(2)
+    blips.push(
+      `if(between(t,${start},${start}+0.45),sin(2*PI*660*(t-${start}))*exp(-8*(t-${start})),0)`
+    )
+  }
+  const pad = '0.010*sin(2*PI*196*t)+0.008*sin(2*PI*294*t)'
+  return `${blips.join('+')}*0.22+${pad}`
+}
+
 const buildVideo = async (lesson, total) => {
   const framesDir = path.join(FRAMES_DIR, `clase-${lesson.number}`)
   fs.mkdirSync(framesDir, { recursive: true })
@@ -185,21 +202,28 @@ const buildVideo = async (lesson, total) => {
     const name = `slide-${String(i + 1).padStart(2, '0')}.png`
     const file = path.join(framesDir, name)
     await sharp(slides[i]).png().toFile(file)
-    listLines.push(`file '${file}'`, 'duration 4.5')
+    listLines.push(`file '${file}'`, `duration ${SLIDE_SECONDS}`)
   }
   listLines.push(`file '${path.join(framesDir, 'slide-01.png')}'`)
   fs.writeFileSync(listFile, listLines.join('\n'))
 
   const out = path.join(OUT_DIR, `clase-${String(lesson.number).padStart(2, '0')}.mp4`)
+  const audio = audioExpression(slides.length)
+  const seconds = (slides.length * SLIDE_SECONDS + 0.5).toFixed(2)
   await run(ffmpegBin(), [
     '-y',
     '-f', 'concat',
     '-safe', '0',
     '-i', listFile,
+    '-f', 'lavfi',
+    '-i', `aevalsrc='${audio}':s=44100:d=${seconds}:c=stereo`,
     '-vf', 'scale=1080:1920:flags=lanczos,fps=25,format=yuv420p',
     '-c:v', 'libx264',
     '-preset', 'veryfast',
     '-crf', '27',
+    '-c:a', 'aac',
+    '-b:a', '64k',
+    '-shortest',
     '-movflags', '+faststart',
     out
   ])
