@@ -22,6 +22,7 @@ import {
   analyzeScreenshot,
   answerQuestion,
   cooldownLeft,
+  isCynara,
   isIaOn,
   markAnswered,
   shouldAnswer
@@ -319,7 +320,7 @@ const handleCommand = async (conn, m, metadata) => {
  * Solo actúa si el mensaje no era un comando.
  */
 const handleTutor = async (conn, m) => {
-  const isImage = m.mediaType === 'image' && !m.fromMe && isIaOn(m)
+  const isImage = m.mediaType === 'image' && !m.fromMe && (isIaOn(m) || isCynara(m))
   if (!isImage && !shouldAnswer(m)) return
   if (cooldownLeft(m.chat)) return
 

@@ -1,28 +1,7 @@
 import config from '../../config.js'
-import { formatPairingCode, PAIRING_CODE_LENGTH } from '../../lib/pairing.js'
 import { readPairingCode } from '../../lib/pairing-code.js'
 import { cleanNumber, setPending, subCode } from '../../lib/subbots.js'
-
-const STEPS = (code, number) =>
-  [
-    '1. Abre WhatsApp en el teléfono de ese número.',
-    '2. Toca los 3 puntos (⋮) arriba a la derecha.',
-    '3. Entra a *Dispositivos vinculados*.',
-    '4. Toca *Vincular un dispositivo*.',
-    '5. Elige *Vincular con número de teléfono*.',
-    `6. Escribe los ${PAIRING_CODE_LENGTH} dígitos del código, sin guion.`
-  ].join('\n')
-
-const codeBox = (code, number) =>
-  [
-    '╭········「 🔐 CÓDIGO DE VINCULACIÓN 」········',
-    `┃ Código: *${formatPairingCode(code)}*`,
-    `┃ Número: +${number}`,
-    `┃ Caduca en ~60 segundos.`,
-    '╰········⬣',
-    '',
-    STEPS(code, number)
-  ].join('\n')
+import { codeBox } from '../../lib/code-box.js'
 
 const mainNumber = () =>
   String(config.pairing.number || '').replace(/\D/g, '') ||
@@ -92,8 +71,10 @@ export default {
 
     return m.reply(
       [
-        '🔑 *Uso:* escribe el número que quieres vincular como subbot.',
-        'Ejemplo: *.code 50312345678*',
+        '🔩 *CÓDIGO DE VINCULACIÓN*',
+        '',
+        'Escribe el número que quieres vincular como subbot.',
+        '▸ *.code 50312345678*',
         '',
         'También puedes escribir solo *.code* y uso tu propio número.',
         'El código se genera al instante y caduca en ~60 segundos.'
