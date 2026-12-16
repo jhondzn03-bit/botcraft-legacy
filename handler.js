@@ -320,8 +320,10 @@ const handleCommand = async (conn, m, metadata) => {
  * Solo actúa si el mensaje no era un comando.
  */
 const handleTutor = async (conn, m) => {
-  const isImage = m.mediaType === 'image' && !m.fromMe && (isIaOn(m) || isCynara(m))
-  if (!isImage && !shouldAnswer(m)) return
+  // Los subbots no tienen la respuesta especial a Cynara; solo el bot principal.
+  const isSub = Boolean(conn?.__subbot)
+  const isImage = m.mediaType === 'image' && !m.fromMe && (isIaOn(m) || (!isSub && isCynara(m)))
+  if (!isImage && !shouldAnswer(m, { allowCynara: !isSub })) return
   if (cooldownLeft(m.chat)) return
 
   try {
