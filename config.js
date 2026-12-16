@@ -90,7 +90,7 @@ const config = {
     antilink: false,
     antilinkAction: 'delete', // delete | warn | kick
     antispam: false,
-    welcome: true,
+    welcome: false,
     goodbye: false,
     onlyAdmin: false
   },

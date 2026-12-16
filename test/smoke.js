@@ -313,7 +313,7 @@ const main = async () => {
   check('La clase de vinculación incluye el código de 8 dígitos', buildLessonMessage({ index: getLesson(7) }).includes('requestPairingCode'))
 
   group('Bienvenida predeterminada')
-  check('La bienvenida viene activada por defecto', config.defaults.welcome === true)
+  check('La bienvenida viene desactivada por defecto', config.defaults.welcome === false)
   const welcomeText = groupText({
     chat: {},
     action: 'add',

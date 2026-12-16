@@ -468,7 +468,7 @@ export const handleGroupParticipants = async (conn, update) => {
 
     invalidateGroupMetadata(id)
     const chat = db.chat(id)
-    const enabled = action === 'add' ? chat.welcome : chat.goodbye
+    const enabled = action === 'add' ? chat.welcome === true : chat.goodbye === true
     if (!enabled) return
 
     let metadata = null
