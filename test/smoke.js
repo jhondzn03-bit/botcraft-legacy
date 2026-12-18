@@ -882,20 +882,33 @@ const main = async () => {
   const crearPlugin = (await import('../plugins/sistema/crearcmd.js')).default
   check('El comando crearcmd está cargado', plugins.some((plugin) => plugin.name === 'crearcmd'))
   const runCrear = async (args, prefix = '.') => {
-    const out = []
+    const calls = []
     const fakeM = { chat: '120363000000000000@g.us', raw: {} }
     const fakeCtx = {
       args,
       text: args.join(' '),
       prefix,
-      conn: { sendMessage: async (_chat, content) => { out.push(String(content.text)) } }
+      conn: { sendMessage: async (_chat, content) => { calls.push(content) } }
     }
     await crearPlugin.run(fakeM, fakeCtx)
-    return out.join('\n')
+    const payload = calls[0] || {}
+    return {
+      calls,
+      payload,
+      text: calls.map((content) => String(content.text)).join('\n')
+    }
   }
-  const guiaCrear = await runCrear([])
+  const guia = await runCrear([])
+  const guiaCrear = guia.text
   check('Sin argumentos muestra la guía y todos los comandos', guiaCrear.includes('COMANDOS EXISTENTES') && plugins.every((plugin) => guiaCrear.includes(`.${plugin.name}`)))
-  const crearPlay = await runCrear(['.play'])
+  check('La guía completa se envía en un solo mensaje', guia.calls.length === 1)
+  check(
+    'La guía trae botón para copiar la plantilla',
+    /copiar/i.test(guia.payload.nativeFlow?.[0]?.text || '') &&
+      String(guia.payload.nativeFlow?.[0]?.copy || '').includes("name: 'hola'")
+  )
+  const play = await runCrear(['.play'])
+  const crearPlay = play.text
   check(
     'Con .play muestra su archivo, código y qué modificar',
     crearPlay.includes('plugins/descargas/play.js') &&
@@ -904,8 +917,15 @@ const main = async () => {
       crearPlay.includes('QUÉ DEBES MODIFICAR') &&
       crearPlay.includes('```js')
   )
-  check('Resuelve alias de comandos', (await runCrear(['ytmp3'])).includes('plugins/descargas/play.js'))
-  const crearNuevo = await runCrear(['.nuevo'])
+  check('El código de .play se envía en un solo mensaje', play.calls.length === 1)
+  check(
+    'El código de .play trae botón para copiar el código completo',
+    /copiar/i.test(play.payload.nativeFlow?.[0]?.text || '') &&
+      String(play.payload.nativeFlow?.[0]?.copy || '').includes('getYouTubeAudio')
+  )
+  check('Resuelve alias de comandos', (await runCrear(['ytmp3'])).text.includes('plugins/descargas/play.js'))
+  const nuevo = await runCrear(['.nuevo'])
+  const crearNuevo = nuevo.text
   check(
     'Con un comando nuevo muestra la plantilla y el archivo a crear',
     crearNuevo.includes('plugins/main/nuevo.js') &&
@@ -913,7 +933,8 @@ const main = async () => {
       crearNuevo.includes('PLANTILLA') &&
       crearNuevo.includes('QUÉ DEBES MODIFICAR')
   )
-  check('Acepta la categoría como segundo argumento', (await runCrear(['.nuevo', 'juegos'])).includes('plugins/juegos/nuevo.js'))
+  check('La plantilla nueva se envía en un solo mensaje con botón de copiar', nuevo.calls.length === 1 && String(nuevo.payload.nativeFlow?.[0]?.copy || '').includes("name: 'nuevo'"))
+  check('Acepta la categoría como segundo argumento', (await runCrear(['.nuevo', 'juegos'])).text.includes('plugins/juegos/nuevo.js'))
 
   console.log(`\n${'─'.repeat(52)}`)
   console.log(`✅ Correctas: ${passed}`)

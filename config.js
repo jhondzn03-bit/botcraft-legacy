@@ -197,11 +197,10 @@ const config = {
     // Instancias públicas verificadas. adminforge devuelve 410 y se retiró.
     pipedInstances: list(env.PIPED_INSTANCES).length
       ? list(env.PIPED_INSTANCES)
-      : [
-          'https://api.piped.private.coffee',
-          'https://api.piped.projectsegfau.lt',
-          'https://pipedapi.ducks.party'
-        ],
+      : ['https://api.piped.private.coffee', 'https://pipedapi.ducks.party'],
+    // API pública gratuita de YouTube (sin clave): MP3 y MP4 directos.
+    // Se puede cambiar con YOUTUBE_FREE o vaciar para desactivarla.
+    youtubeFree: env.YOUTUBE_FREE === undefined ? 'https://ytv.xcasper.tech' : env.YOUTUBE_FREE,
     youtubeApi: env.YOUTUBE_API || '',
     tiktokApi: env.TIKTOK_API || 'https://www.tikwm.com/api/'
   },

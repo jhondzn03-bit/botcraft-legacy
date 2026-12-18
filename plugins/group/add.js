@@ -1,5 +1,5 @@
 import config from '../../config.js'
-import { cleanPhoneNumber, isOwner } from '../../lib/functions.js'
+import { cleanPhoneNumber, participantMatches } from '../../lib/functions.js'
 
 export default {
   name: 'add',
@@ -17,7 +17,7 @@ export default {
       return m.reply('✏️ Escribe el número con código de país.\nEjemplo: *#add 50375638328*')
     }
     const target = `${number}@s.whatsapp.net`
-    if (metadata?.participants?.some((participant) => participant.id === target)) {
+    if (metadata?.participants?.some((participant) => participantMatches(participant, target))) {
       return m.reply('⚠️ Ese número ya está en el grupo.')
     }
     const result = await conn.groupParticipantsUpdate(m.chat, [target], 'add')

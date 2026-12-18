@@ -2,9 +2,22 @@ import fs from 'fs-extra'
 import path from 'path'
 import config from '../../config.js'
 import { CATEGORIES, categoryIds, getPlugin, getPluginList } from '../../lib/plugins.js'
-import { splitMessage } from '../../lib/menu.js'
 
-const CODE_CHUNK = 3000
+const COPY_MAX = 3000
+
+const SIMPLE_TEMPLATE = [
+  'export default {',
+  "  name: 'hola',",
+  "  alias: ['hi'],",
+  "  category: 'main',",
+  "  desc: 'Saluda',",
+  "  usage: 'hola',",
+  '  cooldown: 3,',
+  '  async run(m, { prefix }) {',
+  '    await m.reply(`¡Hola! Usa ${prefix}menu`)',
+  '  }',
+  '}'
+].join('\n')
 
 const rel = (file) => path.relative(process.cwd(), file).split(path.sep).join('/')
 
@@ -22,21 +35,6 @@ const importsOf = (source = '') => {
     if (match) found.push(match[1])
   }
   return [...new Set(found)]
-}
-
-const codeParts = (source) => {
-  const lines = String(source).split('\n')
-  const parts = []
-  let current = ''
-  for (const line of lines) {
-    if ((current + line).length + 1 > CODE_CHUNK && current) {
-      parts.push(current)
-      current = ''
-    }
-    current += `${line}\n`
-  }
-  if (current) parts.push(current)
-  return parts.map((part) => `\`\`\`js\n${part.trimEnd()}\n\`\`\``)
 }
 
 const flagsText = (plugin) => {
@@ -99,17 +97,7 @@ const guideText = (prefix, total) =>
     '',
     '*Estructura mínima de un plugin:*',
     '```js',
-    'export default {',
-    "  name: 'hola',",
-    "  alias: ['hi'],",
-    "  category: 'main',",
-    "  desc: 'Saluda',",
-    "  usage: 'hola',",
-    '  cooldown: 3,',
-    '  async run(m, { prefix }) {',
-    '    await m.reply(`¡Hola! Usa ${prefix}menu`)',
-    '  }',
-    '}',
+    SIMPLE_TEMPLATE,
     '```',
     '',
     '*Campos:*',
@@ -123,7 +111,7 @@ const guideText = (prefix, total) =>
     '',
     '*Qué recibe `run(m, contexto)`:*',
     '▸ `m`: mensaje (`m.chat`, `m.sender`, `m.senderNumber`, `m.pushName`, `m.body`, `m.reply()`, `m.send()`, `m.react()`, `m.mentionedJid`, `m.quoted`, `m.download()`, `m.isGroup`).',
-    '▸ `contexto`: `conn`, `config`, `db`, `chat`, `user`, `metadata`, `args`, `text`, `prefix`, `command`, `isOwner`, `isAdmin`, `isBotAdmin`, `isGroup`, `args`, `sleep`, `formatDuration`.',
+    '▸ `contexto`: `conn`, `config`, `db`, `chat`, `user`, `metadata`, `args`, `text`, `prefix`, `command`, `isOwner`, `isAdmin`, `isBotAdmin`, `isGroup`, `sleep`, `formatDuration`.',
     '',
     '*Pasos para crear uno nuevo:*',
     '1. Crea el archivo en `plugins/<categoría>/<nombre>.js`.',
@@ -149,14 +137,46 @@ const guideText = (prefix, total) =>
         `${category.emoji} *${category.name}* (${list.length})`,
         ...list.map((plugin) => `• ${prefix}${plugin.name} — ${plugin.desc}`)
       ]
-    })
+    }),
+    '',
+    '📋 *Toca el botón de abajo para copiar la plantilla.*'
   ].join('\n')
+
+/**
+ * Envía TODO el texto en un solo mensaje con botón nativo de WhatsApp para
+ * copiar el código. Si el cliente rechaza el botón, envía el texto solo.
+ */
+const sendSingle = async (conn, m, text, { copy, label = '📋 Copiar código' } = {}) => {
+  const footer = `${config.botName} · v${config.version}`
+  if (copy) {
+    const values = [...new Set([String(copy), String(copy).slice(0, COPY_MAX)])]
+    for (const value of values) {
+      if (!value) continue
+      try {
+        await conn.sendMessage(
+          m.chat,
+          {
+            text,
+            footer,
+            nativeFlow: [{ text: label, copy: value }]
+          },
+          { quoted: m.raw }
+        )
+        return true
+      } catch {
+        /* se intenta con la copia corta o con texto normal */
+      }
+    }
+  }
+  await conn.sendMessage(m.chat, { text }, { quoted: m.raw })
+  return false
+}
 
 export default {
   name: 'crearcmd',
   alias: ['crearcomando', 'nuevocomando', 'plantillacmd', 'comohacercomando'],
   category: 'sistema',
-  desc: 'Explica cómo crear un comando: estructura, archivos y código completo',
+  desc: 'Explica cómo crear un comando: estructura, archivos y código completo con botón de copiar',
   usage: 'crearcmd <comando|categoría>',
   cooldown: 3,
   async run(m, { args, text, prefix, conn }) {
@@ -167,9 +187,10 @@ export default {
     const category = categoryIds.includes(askedCategory) ? askedCategory : 'main'
 
     if (!target) {
-      for (const part of splitMessage(guideText(p, all.length))) {
-        await conn.sendMessage(m.chat, { text: part }, { quoted: m.raw })
-      }
+      await sendSingle(conn, m, guideText(p, all.length), {
+        copy: SIMPLE_TEMPLATE,
+        label: '📋 Copiar plantilla'
+      })
       return
     }
 
@@ -210,15 +231,14 @@ export default {
         '9. Guarda: el watcher lo recarga solo. Si no, `.plugins reload ' + plugin.name + '`.',
         '',
         '✅ No hay que registrar nada a mano: `lib/plugins.js` lo carga y el menú se actualiza solo.',
-        '📄 *CÓDIGO COMPLETO DEL COMANDO:*'
+        '📋 *Toca el botón de abajo para copiar el código completo.*',
+        '📄 *CÓDIGO COMPLETO DEL COMANDO:*',
+        '```js',
+        source.trimEnd(),
+        '```'
       ].join('\n')
 
-      for (const part of splitMessage(info)) {
-        await conn.sendMessage(m.chat, { text: part }, { quoted: m.raw })
-      }
-      for (const part of codeParts(source)) {
-        await conn.sendMessage(m.chat, { text: part }, { quoted: m.raw })
-      }
+      await sendSingle(conn, m, info, { copy: source, label: '📋 Copiar código' })
       return
     }
 
@@ -245,14 +265,13 @@ export default {
       '✅ No hace falta registrar nada en `lib/plugins.js` ni en el menú: se detecta solo.',
       '🧪 Prueba en el chat y ejecuta `npm test` si quieres revisar que no rompa nada.',
       '',
-      '📄 *CÓDIGO DE LA PLANTILLA:*'
+      '📋 *Toca el botón de abajo para copiar la plantilla.*',
+      '📄 *CÓDIGO DE LA PLANTILLA:*',
+      '```js',
+      template.trimEnd(),
+      '```'
     ].join('\n')
 
-    for (const part of splitMessage(guide)) {
-      await conn.sendMessage(m.chat, { text: part }, { quoted: m.raw })
-    }
-    for (const part of codeParts(template)) {
-      await conn.sendMessage(m.chat, { text: part }, { quoted: m.raw })
-    }
+    await sendSingle(conn, m, guide, { copy: template, label: '📋 Copiar plantilla' })
   }
 }

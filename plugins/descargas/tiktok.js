@@ -1,6 +1,9 @@
 import config from '../../config.js'
 import { firstUrl, formatBytes, getBuffer, getJson } from '../../lib/functions.js'
 
+const providers = () =>
+  [...new Set([config.downloads.tiktokApi, 'https://tikwm.com/api/'].filter(Boolean).map((url) => String(url).replace(/\/?$/, '/')))]
+
 export default {
   name: 'tiktok',
   alias: ['tt', 'ttdl'],
@@ -16,13 +19,23 @@ export default {
 
     await m.reply(config.messages.wait)
 
-    const endpoint = `${config.downloads.tiktokApi}?url=${encodeURIComponent(link)}&hd=1`
-    const result = await getJson(endpoint, { timeout: 30000 })
-    if (!result || result.code !== 0 || !result.data) {
-      throw new Error(result?.msg || 'No pude obtener el video de TikTok.')
+    let data = null
+    for (const base of providers()) {
+      try {
+        const result = await getJson(
+          `${base}?url=${encodeURIComponent(link)}&hd=1`,
+          { timeout: 30000 }
+        )
+        if (result?.code === 0 && result.data) {
+          data = result.data
+          break
+        }
+      } catch {
+        data = null
+      }
     }
+    if (!data) throw new Error('No pude obtener el video de TikTok. Intenta de nuevo en unos segundos.')
 
-    const data = result.data
     const rawUrl = data.hdplay || data.play
     if (!rawUrl) throw new Error('TikTok no devolvió un enlace de video válido.')
 

@@ -14,13 +14,38 @@ export default {
     const target = hasLang ? possibleLang : 'es'
     const query = hasLang ? rest.join(' ') : text
 
-    const url =
-      'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t' +
-      `&sl=auto&tl=${encodeURIComponent(target)}&q=${encodeURIComponent(query)}`
-    const data = await getJson(url, { timeout: 20000 })
-    const translated = (data?.[0] || []).map((part) => part?.[0] || '').join('').trim()
-    if (!translated) throw new Error('El servicio de traducción no devolvió texto.')
+    let translated = ''
+    let source = 'auto'
 
-    return m.reply(`🌐 *Traducción* (${data?.[2] || 'auto'} → ${target})\n\n${translated}`)
+    // 1) Google Translate público (sin clave).
+    try {
+      const url =
+        'https://translate.googleapis.com/translate_a/single?client=gtx&dt=t' +
+        `&sl=auto&tl=${encodeURIComponent(target)}&q=${encodeURIComponent(query)}`
+      const data = await getJson(url, { timeout: 20000 })
+      translated = (data?.[0] || []).map((part) => part?.[0] || '').join('').trim()
+      source = data?.[2] || 'auto'
+    } catch {
+      translated = ''
+    }
+
+    // 2) Respaldo gratuito sin clave: MyMemory.
+    if (!translated) {
+      try {
+        const data = await getJson(
+          'https://api.mymemory.translated.net/get' +
+            `?q=${encodeURIComponent(query)}&langpair=${encodeURIComponent(`autodetect|${target}`)}`,
+          { timeout: 20000 }
+        )
+        translated = String(data?.responseData?.translatedText || '').trim()
+        source = data?.responseData?.detectedLanguage || 'auto'
+      } catch {
+        translated = ''
+      }
+    }
+
+    if (!translated) throw new Error('El servicio de traducción no respondió. Intenta de nuevo en unos segundos.')
+
+    return m.reply(`🌐 *Traducción* (${source} → ${target})\n\n${translated}`)
   }
 }
