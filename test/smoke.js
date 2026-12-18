@@ -7,7 +7,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import config from '../config.js'
 import { db, initDatabase } from '../lib/database.js'
-import { loadPlugins, getVisiblePlugins, getCategoriesWithCount, CATEGORIES } from '../lib/plugins.js'
+import { loadPlugins, getPlugin, getVisiblePlugins, getCategoriesWithCount, CATEGORIES } from '../lib/plugins.js'
 import {
   buildCatalog,
   buildCategoryMenu,
@@ -226,7 +226,8 @@ const main = async () => {
     'play',
     'kick',
     'exec',
-    'trivia'
+    'trivia',
+    'shop'
   ]
   const missing = required.filter((name) => !plugins.some((plugin) => plugin.name === name))
   check('Existen los comandos esenciales', missing.length === 0, missing.join(', '))
@@ -534,6 +535,60 @@ const main = async () => {
     sorteoTexto.includes(metadata.participants.find((p) => p.id === ganadorSorteo).name) && /ganador/i.test(sorteoTexto)
   )
   check('El sorteo no se elige al propio bot', ganadorSorteo !== sorteoConn.user.id)
+
+  group('Tienda (.shop)')
+  const shopPlugin = getPlugin('shop')
+  check('El comando shop existe con todos sus alias', ['shop', 'menushop', 'setpago', 'netflix', 'addfactura', 'shopdel'].every((name) => getPlugin(name)?.name === 'shop'))
+  const shopChat = {}
+  const shopReplies = []
+  const shopMsg = {
+    chat: '120363000000000000@g.us',
+    isGroup: true,
+    raw: {},
+    reply: async (body) => { shopReplies.push(String(body)) }
+  }
+  const shopConn = { sendMessage: async (_chat, content) => { shopReplies.push(String(content.text)) } }
+  const shopRun = async ({ command, text = '', args = [], isAdmin = false, isOwner = false, metadata = { subject: 'Grupo de prueba' } }) => {
+    shopReplies.length = 0
+    await shopPlugin.run(shopMsg, {
+      conn: shopConn,
+      chat: shopChat,
+      command,
+      text,
+      args,
+      prefix: '.',
+      isAdmin,
+      isOwner,
+      max: {},
+      metadata
+    })
+    return shopReplies.join('\n')
+  }
+  const shopDenied = await shopRun({ command: 'shop', args: ['on'] })
+  check('Solo admins pueden activar la tienda', shopChat.shop?.enabled !== true && shopDenied.includes('administrador'))
+  await shopRun({ command: 'shop', args: ['on'], isAdmin: true })
+  check('Un admin activa la tienda del grupo', shopChat.shop?.enabled === true)
+  const shopSinConfig = await shopRun({ command: 'pago' })
+  check('Sección sin configurar avisa al usuario', shopSinConfig.includes('no está configurada'))
+  const shopSet = await shopRun({ command: 'setpago', text: '💳 Transferencia\nCuenta: 1234', args: ['💳 Transferencia\nCuenta:', '1234'], isAdmin: true })
+  check('Un admin guarda una sección con saltos de línea', shopSet.includes('Pagos') && shopChat.shop.sections.pago.includes('\n'))
+  const shopPago = await shopRun({ command: 'pago' })
+  check('La sección muestra el contenido configurado', shopPago.includes('Transferencia') && shopPago.includes('Cuenta: 1234'))
+  const shopStatus = await shopRun({ command: 'shopstatus', isAdmin: true })
+  check('shopstatus cuenta 1/23 secciones', shopStatus.includes('1/23') && shopStatus.includes('Netflix'))
+  const shopMenu = await shopRun({ command: 'menushop' })
+  check('menushop lista control, productos, configuración, facturas y limpieza', ['shop on', 'setpago', 'netflix', 'addfactura', 'shopdel all'].every((item) => shopMenu.includes(item)))
+  const facturaCreada = await shopRun({ command: 'addfactura', args: ['Ana', '30', 'Netflix'], text: 'Ana 30 Netflix', isAdmin: true })
+  check('Se crea una factura de ciclo', shopChat.shop.facturas.length === 1 && facturaCreada.includes('Ana'))
+  const venceAntes = shopChat.shop.facturas[0].vence
+  await shopRun({ command: 'facturapaga', args: ['1'], text: '1', isAdmin: true })
+  check('facturapaga renueva el vencimiento', shopChat.shop.facturas[0].estado === 'pagada' && shopChat.shop.facturas[0].vence > venceAntes)
+  const shopLista = await shopRun({ command: 'verfactura', isAdmin: true })
+  check('verfactura lista facturas', shopLista.includes('#1') && shopLista.includes('Ana'))
+  const shopDelSeccion = await shopRun({ command: 'shopdel', args: ['pago'], text: 'pago', isAdmin: true })
+  check('shopdel borra una sección', shopDelSeccion.includes('Pagos') && !shopChat.shop.sections.pago)
+  await shopRun({ command: 'shopdel', args: ['all'], text: 'all', isAdmin: true })
+  check('shopdel all limpia secciones y facturas', Object.keys(shopChat.shop.sections).length === 0 && shopChat.shop.facturas.length === 0 && shopChat.shop.enabled === false)
 
   const tagPlugin = (await import('../plugins/group/tagall.js')).default
   let tagTexto = ''
