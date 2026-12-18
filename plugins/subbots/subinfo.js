@@ -4,6 +4,7 @@ export default {
   name: 'subinfo',
   alias: ['subestado'],
   category: 'subbots',
+  owner: true,
   desc: 'Información de un subbot: .subinfo 50312345678',
   usage: 'subinfo 50312345678',
   cooldown: 2,

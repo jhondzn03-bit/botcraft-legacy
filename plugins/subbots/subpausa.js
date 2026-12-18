@@ -4,6 +4,7 @@ export default {
   name: 'subpausa',
   alias: ['subpause', 'subresume'],
   category: 'subbots',
+  owner: true,
   desc: 'Pausa o reanuda un subbot: .subpausa número on|off',
   usage: 'subpausa 50312345678 on',
   cooldown: 3,

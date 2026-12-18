@@ -2,6 +2,7 @@ import config from '../../config.js'
 import { readPairingCode } from '../../lib/pairing-code.js'
 import { cleanNumber, setPending, subCode } from '../../lib/subbots.js'
 import { codeBox } from '../../lib/code-box.js'
+import { targetNumber } from '../../lib/functions.js'
 
 const mainNumber = () =>
   String(config.pairing.number || '').replace(/\D/g, '') ||
@@ -11,13 +12,15 @@ export default {
   name: 'code',
   alias: ['codigo', 'código', 'pairing', 'subcode', 'vincular'],
   category: 'subbots',
+  owner: true,
   desc: 'Genera al instante un código para vincular un subbot: .code 50312345678 (o .code con tu propio número)',
   usage: 'code [número]',
   cooldown: 3,
-  async run(m, { conn, text }) {
+  async run(m, { conn, text, metadata }) {
     let raw = String(text || '').trim()
     if (!raw) {
-      const sender = String(m.senderNumber || '').replace(/\D/g, '')
+      // Se resuelve el teléfono real del remitente (nunca un LID).
+      const sender = targetNumber(m, '', metadata)
       if (sender.length >= 8 && sender.length <= 15 && sender !== mainNumber()) {
         raw = sender
       }

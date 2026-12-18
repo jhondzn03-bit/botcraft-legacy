@@ -4,6 +4,7 @@ export default {
   name: 'subname',
   alias: ['subrename'],
   category: 'subbots',
+  owner: true,
   desc: 'Ponle nombre a un subbot: .subname número Nombre',
   usage: 'subname 50312345678 MiBot',
   cooldown: 3,

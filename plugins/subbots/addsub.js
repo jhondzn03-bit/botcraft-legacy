@@ -1,4 +1,5 @@
 import { addSub, setPending } from '../../lib/subbots.js'
+import { targetNumber } from '../../lib/functions.js'
 
 const stepsText = (res) =>
   [
@@ -20,13 +21,15 @@ export default {
   name: 'addsub',
   alias: ['subbot', 'subadd', 'nuevosub'],
   category: 'subbots',
+  owner: true,
   desc: 'Agrega un subbot y genera su código: .addsub 50312345678',
   usage: 'addsub 50312345678',
   cooldown: 3,
-  async run(m, { conn, text }) {
-    if (!text) return m.reply('Uso: *.addsub 50312345678*')
+  async run(m, { conn, text, metadata }) {
+    const number = targetNumber(m, text, metadata)
+    if (!number) return m.reply('Uso: *.addsub 50312345678*')
     try {
-      const res = await addSub(text, conn)
+      const res = await addSub(number, conn)
       if (res.code) {
         const sent = await m.reply(stepsText(res))
         setPending(res.number, sent?.key)

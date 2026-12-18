@@ -4,6 +4,7 @@ export default {
   name: 'subbots',
   alias: ['bots', 'subbotlist', 'sublist', 'subs'],
   category: 'subbots',
+  owner: true,
   desc: 'Lista todos los subbots y su estado',
   usage: 'subbots',
   cooldown: 2,

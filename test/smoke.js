@@ -55,7 +55,7 @@ import activity from '../lib/activity.js'
 import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../lib/brand.js'
 import { checkPermissions, groupText, markAutoRead, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
-import { mentionText } from '../lib/functions.js'
+import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
 import { evaluate } from '../plugins/herramientas/calc.js'
 import {
   analyzeScreenshot,
@@ -846,6 +846,36 @@ const main = async () => {
   check('El diagnóstico manda al grupo', diag4.includes('chat.whatsapp.com/HhtHXuiEHspHikTCiBmOiv'))
   setIa(tutorChat, false)
   check('El tutor se apaga', isIaOn(tutorChat) === false)
+
+  group('Subbots')
+  const lidMeta = {
+    participants: [
+      { id: '13322284862@lid', phoneNumber: '60366654574627@s.whatsapp.net', name: 'SPAM WINTERS' }
+    ]
+  }
+  check(
+    'La mención normal se toma como número',
+    targetNumber({ mentionedJid: ['60366654574627@s.whatsapp.net'] }, '@60366654574627', lidMeta) === '60366654574627'
+  )
+  check(
+    'La mención con LID se resuelve al teléfono real',
+    targetNumber({ mentionedJid: ['13322284862@lid'] }, '@13322284862', lidMeta) === '60366654574627'
+  )
+  check('Un LID sin datos de grupo no se toma como teléfono', phoneFromJid('13322284862@lid', null) === '')
+  check(
+    'Sin mención se usa el número escrito',
+    targetNumber({}, '50312345678', lidMeta) === '50312345678'
+  )
+  const subPlugins = await Promise.all(
+    ['addsub', 'delsub', 'subbots', 'subname', 'subpausa', 'subinfo'].map(
+      async (name) => (await import(`../plugins/subbots/${name}.js`)).default
+    )
+  )
+  const codePlugin = (await import('../plugins/owner/code.js')).default
+  check(
+    'Los comandos de subbots son solo para el dueño',
+    subPlugins.every((plugin) => plugin.owner === true) && codePlugin.owner === true
+  )
 
   console.log(`\n${'─'.repeat(52)}`)
   console.log(`✅ Correctas: ${passed}`)
