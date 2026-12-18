@@ -56,7 +56,7 @@ import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../
 import { checkPermissions, groupText, markAutoRead, parseButtonCommand, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
-import { ACTIONS, findAction } from '../lib/actions.js'
+import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
 import { evaluate } from '../plugins/herramientas/calc.js'
@@ -965,6 +965,31 @@ const main = async () => {
   )
   const abrazarPlugin = await import('../plugins/anime/abrazar.js')
   check('El archivo de abrazar es un plugin válido', abrazarPlugin.default?.name === 'abrazar')
+
+  group('Menciones en los GIF de anime')
+  const gifLidMeta = {
+    participants: [
+      { id: '13322284862@lid', phoneNumber: '50311111111@s.whatsapp.net', name: 'Ana' },
+      { id: '24444444444@lid', phoneNumber: '50322222222@s.whatsapp.net', name: 'Luis' }
+    ]
+  }
+  const gifAuthor = { sender: '13322284862@lid', mentionedJid: ['24444444444@lid'] }
+  const hugMsg = buildActionMessage(ACTIONS.abrazar, gifAuthor, gifLidMeta)
+  check(
+    'El GIF menciona con el número real y el token coincide con mentions',
+    hugMsg.mentions.includes('50311111111@s.whatsapp.net') &&
+      hugMsg.mentions.includes('50322222222@s.whatsapp.net') &&
+      hugMsg.caption.includes('@50311111111') &&
+      hugMsg.caption.includes('@50322222222')
+  )
+  check('El GIF no usa JID ni LID en el texto', !hugMsg.caption.includes('@lid') && !hugMsg.caption.includes('@s.whatsapp.net'))
+  const soloMsg = buildActionMessage(ACTIONS.bailar, { sender: '13322284862@lid' }, gifLidMeta)
+  check(
+    'El GIF en solitario menciona al autor con su número real',
+    soloMsg.caption.includes('@50311111111') &&
+      soloMsg.mentions.length === 1 &&
+      soloMsg.mentions[0] === '50311111111@s.whatsapp.net'
+  )
 
   group('Funciones .on / .off')
   const onPlugin = (await import('../plugins/admin/on.js')).default
