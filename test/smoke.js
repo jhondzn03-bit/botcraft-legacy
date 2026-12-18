@@ -205,6 +205,7 @@ const main = async () => {
     'setspamname',
     'setemojibot',
     'ajustesbot',
+    'crearcmd',
     'clase',
     'play',
     'kick',
@@ -876,6 +877,43 @@ const main = async () => {
     'Los comandos de subbots son solo para el dueño',
     subPlugins.every((plugin) => plugin.owner === true) && codePlugin.owner === true
   )
+
+  group('Crear comandos (.crearcmd)')
+  const crearPlugin = (await import('../plugins/sistema/crearcmd.js')).default
+  check('El comando crearcmd está cargado', plugins.some((plugin) => plugin.name === 'crearcmd'))
+  const runCrear = async (args, prefix = '.') => {
+    const out = []
+    const fakeM = { chat: '120363000000000000@g.us', raw: {} }
+    const fakeCtx = {
+      args,
+      text: args.join(' '),
+      prefix,
+      conn: { sendMessage: async (_chat, content) => { out.push(String(content.text)) } }
+    }
+    await crearPlugin.run(fakeM, fakeCtx)
+    return out.join('\n')
+  }
+  const guiaCrear = await runCrear([])
+  check('Sin argumentos muestra la guía y todos los comandos', guiaCrear.includes('COMANDOS EXISTENTES') && plugins.every((plugin) => guiaCrear.includes(`.${plugin.name}`)))
+  const crearPlay = await runCrear(['.play'])
+  check(
+    'Con .play muestra su archivo, código y qué modificar',
+    crearPlay.includes('plugins/descargas/play.js') &&
+      crearPlay.includes("name: 'play'") &&
+      crearPlay.includes('getYouTubeAudio') &&
+      crearPlay.includes('QUÉ DEBES MODIFICAR') &&
+      crearPlay.includes('```js')
+  )
+  check('Resuelve alias de comandos', (await runCrear(['ytmp3'])).includes('plugins/descargas/play.js'))
+  const crearNuevo = await runCrear(['.nuevo'])
+  check(
+    'Con un comando nuevo muestra la plantilla y el archivo a crear',
+    crearNuevo.includes('plugins/main/nuevo.js') &&
+      crearNuevo.includes("name: 'nuevo'") &&
+      crearNuevo.includes('PLANTILLA') &&
+      crearNuevo.includes('QUÉ DEBES MODIFICAR')
+  )
+  check('Acepta la categoría como segundo argumento', (await runCrear(['.nuevo', 'juegos'])).includes('plugins/juegos/nuevo.js'))
 
   console.log(`\n${'─'.repeat(52)}`)
   console.log(`✅ Correctas: ${passed}`)
