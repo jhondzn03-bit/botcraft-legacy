@@ -53,7 +53,7 @@ import sharp from 'sharp'
 import { diceFace, enhanceImage, memeImage, upscaleImage } from '../lib/image.js'
 import activity from '../lib/activity.js'
 import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../lib/brand.js'
-import { checkPermissions, groupText, parseCommand } from '../handler.js'
+import { checkPermissions, groupText, markAutoRead, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText } from '../lib/functions.js'
 import { evaluate } from '../plugins/herramientas/calc.js'
@@ -200,6 +200,7 @@ const main = async () => {
     'todos',
     'setbanner',
     'uptime',
+    'autoread',
     'setnamebot',
     'setspamname',
     'setemojibot',
@@ -293,6 +294,25 @@ const main = async () => {
       config.botEmoji === defaults.botEmoji &&
       config.spamName === defaults.spamName
   )
+
+  group('Autoread')
+  db.data.settings.autoread = false
+  let leidos = []
+  const fakeConn = { readMessages: async (keys) => { leidos.push(...keys) } }
+  const incoming = { key: { remoteJid: '120363000000000000@g.us', id: 'ABC', fromMe: false }, message: { conversation: 'hola' } }
+  check('Con autoread apagado no marca mensajes', (await markAutoRead(fakeConn, incoming)) === false && leidos.length === 0)
+  db.data.settings.autoread = true
+  check('Con autoread encendido marca el mensaje como leído', (await markAutoRead(fakeConn, incoming)) === true && leidos.length === 1)
+  check('No marca los mensajes propios', (await markAutoRead(fakeConn, { ...incoming, key: { ...incoming.key, fromMe: true } })) === false)
+  check('No marca estados', (await markAutoRead(fakeConn, { ...incoming, key: { ...incoming.key, remoteJid: 'status@broadcast' } })) === false)
+  const autoreadPlugin = (await import('../plugins/owner/autoread.js')).default
+  let autoreadResp = ''
+  await autoreadPlugin.run({ reply: async (body) => { autoreadResp += String(body) } }, { args: ['off'], text: 'off', db })
+  check('El comando .autoread off apaga la lectura', db.data.settings.autoread === false && autoreadResp.includes('desactivado'))
+  await autoreadPlugin.run({ reply: async (body) => { autoreadResp += String(body) } }, { args: ['on'], text: 'on', db })
+  check('El comando .autoread on enciende la lectura', db.data.settings.autoread === true && autoreadResp.includes('activado'))
+  db.data.settings.autoread = false
+  await db.write()
 
   group('BOTCRAFT Academy')
   check('Hay al menos 10 clases', totalLessons >= 10, `${totalLessons} clases`)

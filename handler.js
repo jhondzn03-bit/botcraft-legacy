@@ -390,6 +390,25 @@ const handleMessage = async (conn, raw) => {
   if (!handled) await handleTutor(conn, m)
 }
 
+/**
+ * Autoread: marca como leído cada mensaje entrante para que el número no
+ * acumule mensajes sin leer. Solo corre si el dueño activó .autoread on.
+ */
+export const markAutoRead = async (conn, raw) => {
+  if (db.data?.settings?.autoread !== true) return false
+  const key = raw?.key
+  if (!key || key.fromMe) return false
+  const jid = String(key.remoteJid || '')
+  if (!jid || jid === 'status@broadcast' || jid.endsWith('@newsletter')) return false
+  if (typeof conn?.readMessages !== 'function') return false
+  try {
+    await conn.readMessages([key])
+    return true
+  } catch {
+    return false
+  }
+}
+
 export const handler = async (conn, upsert) => {
   if (!upsert?.messages?.length) return
   if (upsert.type && upsert.type !== 'notify' && upsert.type !== 'append') return
@@ -402,6 +421,7 @@ export const handler = async (conn, upsert) => {
         continue
       }
       if (raw.key?.remoteJid === 'status@broadcast') continue
+      await markAutoRead(conn, raw)
       if (raw.messageStubType && !raw.message) continue
       await handleMessage(conn, raw)
     } catch (error) {
