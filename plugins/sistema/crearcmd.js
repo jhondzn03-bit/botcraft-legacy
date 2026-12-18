@@ -143,12 +143,38 @@ const guideText = (prefix, total) =>
   ].join('\n')
 
 /**
- * Envía TODO el texto en un solo mensaje con botón nativo de WhatsApp para
- * copiar el código. Si el cliente rechaza el botón, envía el texto solo.
+ * Envía el texto de forma fiable. WhatsApp rechaza o ignora los mensajes
+ * interactivos (nativeFlow) cuando el texto supera ~1000 caracteres, así que
+ * los textos largos van primero como mensaje normal y el botón de copiar va
+ * aparte en un mensaje corto.
  */
+const sendCopyButton = async (conn, m, copy, label, footer) => {
+  const values = [...new Set([String(copy), String(copy).slice(0, COPY_MAX)])]
+  for (const value of values) {
+    if (!value) continue
+    try {
+      await conn.sendMessage(
+        m.chat,
+        {
+          text: `📋 ${label}`,
+          footer,
+          nativeFlow: [{ text: label, copy: value }]
+        },
+        { quoted: m.raw }
+      )
+      return true
+    } catch {
+      /* se intenta con la copia corta */
+    }
+  }
+  return false
+}
+
 const sendSingle = async (conn, m, text, { copy, label = '📋 Copiar código' } = {}) => {
   const footer = `${config.botName} · v${config.version}`
-  if (copy) {
+  const short = String(text).length <= 1000
+
+  if (copy && short) {
     const values = [...new Set([String(copy), String(copy).slice(0, COPY_MAX)])]
     for (const value of values) {
       if (!value) continue
@@ -168,16 +194,18 @@ const sendSingle = async (conn, m, text, { copy, label = '📋 Copiar código' }
       }
     }
   }
+
   await conn.sendMessage(m.chat, { text }, { quoted: m.raw })
+  if (copy) await sendCopyButton(conn, m, copy, label, footer)
   return false
 }
 
 export default {
   name: 'crearcmd',
-  alias: ['crearcomando', 'nuevocomando', 'plantillacmd', 'comohacercomando'],
   category: 'sistema',
   desc: 'Explica cómo crear un comando: estructura, archivos y código completo con botón de copiar',
   usage: 'crearcmd <comando|categoría>',
+  alias: ['crearcomando', 'nuevocomando', 'plantillacmd', 'comohacercomando', 'getplugin', 'vertplugin'],
   cooldown: 3,
   async run(m, { args, text, prefix, conn }) {
     const p = prefix || config.prefix[0] || '.'

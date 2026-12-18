@@ -907,7 +907,7 @@ const main = async () => {
       conn: { sendMessage: async (_chat, content) => { calls.push(content) } }
     }
     await crearPlugin.run(fakeM, fakeCtx)
-    const payload = calls[0] || {}
+    const payload = calls.find((content) => content.nativeFlow) || calls[0] || {}
     return {
       calls,
       payload,
@@ -917,7 +917,13 @@ const main = async () => {
   const guia = await runCrear([])
   const guiaCrear = guia.text
   check('Sin argumentos muestra la guía y todos los comandos', guiaCrear.includes('COMANDOS EXISTENTES') && plugins.every((plugin) => guiaCrear.includes(`.${plugin.name}`)))
-  check('La guía completa se envía en un solo mensaje', guia.calls.length === 1)
+  check(
+    'La guía larga se envía como texto normal y el botón va aparte',
+    guia.calls.length === 2 &&
+      !guia.calls[0].nativeFlow &&
+      String(guia.calls[0].text).length > 1000 &&
+      Boolean(guia.calls[1].nativeFlow)
+  )
   check(
     'La guía trae botón para copiar la plantilla',
     /copiar/i.test(guia.payload.nativeFlow?.[0]?.text || '') &&
@@ -933,7 +939,10 @@ const main = async () => {
       crearPlay.includes('QUÉ DEBES MODIFICAR') &&
       crearPlay.includes('```js')
   )
-  check('El código de .play se envía en un solo mensaje', play.calls.length === 1)
+  check(
+    'El código de .play largo se envía como texto normal y el botón va aparte',
+    play.calls.length === 2 && !play.calls[0].nativeFlow && Boolean(play.calls[1].nativeFlow)
+  )
   check(
     'El código de .play trae botón para copiar el código completo',
     /copiar/i.test(play.payload.nativeFlow?.[0]?.text || '') &&
@@ -949,7 +958,12 @@ const main = async () => {
       crearNuevo.includes('PLANTILLA') &&
       crearNuevo.includes('QUÉ DEBES MODIFICAR')
   )
-  check('La plantilla nueva se envía en un solo mensaje con botón de copiar', nuevo.calls.length === 1 && String(nuevo.payload.nativeFlow?.[0]?.copy || '').includes("name: 'nuevo'"))
+  check(
+    'La plantilla nueva se envía como texto normal y el botón de copiar va aparte',
+    nuevo.calls.length === 2 &&
+      !nuevo.calls[0].nativeFlow &&
+      String(nuevo.payload.nativeFlow?.[0]?.copy || '').includes("name: 'nuevo'")
+  )
   check('Acepta la categoría como segundo argumento', (await runCrear(['.nuevo', 'juegos'])).text.includes('plugins/juegos/nuevo.js'))
 
   group('Acciones de anime con GIF')
