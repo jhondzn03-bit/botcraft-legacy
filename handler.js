@@ -41,13 +41,17 @@ export const parseCommand = (body, prefixes = config.prefix) => {
   if (!prefix) return null
   const content = text.slice(prefix.length).trim()
   if (!content) return null
-  const [command, ...rest] = content.split(/\s+/)
+  // El texto conserva sus saltos de línea y espacios internos (solo se separa
+  // el primer token, que es el comando).
+  const match = content.match(/^(\S+)(?:\s+([\s\S]*))?$/)
+  const command = match[1]
+  const rest = match[2] ?? ''
   return {
     prefix,
     usedPrefix: prefix,
     command: command.toLowerCase(),
-    args: rest,
-    text: rest.join(' '),
+    args: rest ? rest.split(/\s+/) : [],
+    text: rest,
     raw: content
   }
 }

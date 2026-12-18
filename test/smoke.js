@@ -221,6 +221,7 @@ const main = async () => {
     'cat',
     'dog',
     'admins',
+    'n',
     'clase',
     'play',
     'kick',
@@ -1028,6 +1029,83 @@ const main = async () => {
   check('removebg está cargado con alias sinfondo', removebgPlugin.name === 'removebg' && removebgPlugin.alias.includes('sinfondo'))
   const reloadSubsPlugin = (await import('../plugins/subbots/reloadsubbots.js')).default
   check('reloadsubbots es solo para el dueño', reloadSubsPlugin.owner === true)
+
+  group('Mención fantasma (.n)')
+  const nPlugin = (await import('../plugins/group/n.js')).default
+  const longText = 'HOLA COMO ESTAN\n\nlinea 2 con   espacios\nlinea 3'
+  const nParsed = parseCommand(`.n ${longText}`, ['.'])
+  check(
+    'El parser conserva los saltos de línea del texto',
+    nParsed?.command === 'n' && nParsed.text === longText && nParsed.args.length > 1
+  )
+  const nMeta = {
+    participants: [
+      { id: '50311111111@s.whatsapp.net', name: 'Ana' },
+      { id: '50322222222@s.whatsapp.net', name: 'Luis' },
+      { id: '50399999999@s.whatsapp.net', name: 'Bot' }
+    ]
+  }
+  const nCalls = []
+  const nConn = {
+    user: { id: '50399999999@s.whatsapp.net' },
+    sendMessage: async (_chat, payload) => { nCalls.push(payload); return payload }
+  }
+  const nMsg = (extra = {}) => ({
+    chat: '120363000000000000@g.us',
+    isGroup: true,
+    raw: {},
+    quoted: null,
+    reply: async (body) => nCalls.push({ reply: String(body) }),
+    ...extra
+  })
+  await nPlugin.run(nMsg(), { text: longText, conn: nConn, metadata: nMeta })
+  check('n envía el texto tal cual, sin todo pegado', nCalls[0]?.text === longText)
+  check(
+    'n menciona a todos de forma oculta y no al bot',
+    nCalls[0]?.mentions?.length === 2 &&
+      nCalls[0].mentions.includes('50311111111@s.whatsapp.net') &&
+      nCalls[0].mentions.includes('50322222222@s.whatsapp.net') &&
+      !nCalls[0].mentions.includes('50399999999@s.whatsapp.net')
+  )
+  check('La mención fantasma no muestra @ en el texto', !String(nCalls[0]?.text || '').includes('@'))
+
+  nCalls.length = 0
+  await nPlugin.run(
+    nMsg({ quoted: { mtype: 'conversation', isMedia: false, text: 'Responde esto\ncon saltos', message: {} } }),
+    { text: '', conn: nConn, metadata: nMeta }
+  )
+  check(
+    'n con respuesta reenvía el texto respondido con sus saltos de línea',
+    nCalls[0]?.text === 'Responde esto\ncon saltos' && nCalls[0]?.mentions?.length === 2
+  )
+
+  nCalls.length = 0
+  const nImage = await sharp({ create: { width: 20, height: 20, channels: 3, background: { r: 1, g: 2, b: 3 } } })
+    .png()
+    .toBuffer()
+  await nPlugin.run(
+    nMsg({
+      quoted: {
+        mtype: 'imageMessage',
+        isMedia: true,
+        text: 'Pie de foto\noriginal',
+        message: { imageMessage: { mimetype: 'image/png' } },
+        download: async () => nImage
+      }
+    }),
+    { text: '', conn: nConn, metadata: nMeta }
+  )
+  check(
+    'n con imagen respondida la descarga y la reenvía con mención oculta',
+    nCalls[0]?.image?.equals?.(nImage) &&
+      nCalls[0]?.caption === 'Pie de foto\noriginal' &&
+      nCalls[0]?.mentions?.length === 2
+  )
+
+  nCalls.length = 0
+  await nPlugin.run(nMsg(), { text: '', conn: nConn, metadata: nMeta })
+  check('n sin texto ni respuesta muestra la ayuda', String(nCalls[0]?.reply || '').includes('Mención fantasma'))
+  check('n funciona en grupos y no es solo para admins', nPlugin.group === true && !nPlugin.admin)
 
   group('Botones interactivos (nativeFlow)')
   const botonMenu = parseButtonCommand('menu anime')
