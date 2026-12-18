@@ -1,5 +1,3 @@
-import config from '../../config.js'
-import { featureHelp } from '../../lib/features.js'
 import { toggleFeature } from './on.js'
 
 export default {
@@ -12,9 +10,6 @@ export default {
   group: true,
   cooldown: 3,
   async run(m, context) {
-    if (!String(context.args?.[0] || context.text || '').trim()) {
-      return m.reply(featureHelp(context.prefix || config.prefix[0] || '.', context.chat || {}))
-    }
     return toggleFeature(m, context)
   }
 }

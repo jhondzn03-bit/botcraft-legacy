@@ -1,12 +1,35 @@
 import { buildAllCategoryMenus, buildCategoryMenu, buildMainMenu } from '../../lib/menu.js'
 import { getVisiblePlugins } from '../../lib/plugins.js'
 import { bannerContext } from '../../lib/banner.js'
+import { sendButtons } from '../../lib/buttons.js'
 
-const send = async ({ m, conn }, text) => {
+const send = async ({ m, conn }, text, buttons = []) => {
   const contextInfo = await bannerContext()
-  if (!contextInfo) return m.reply(text)
-  return conn.sendMessage(m.chat, { text, contextInfo }, { quoted: m.raw })
+  if (!contextInfo) await m.reply(text)
+  else await conn.sendMessage(m.chat, { text, contextInfo }, { quoted: m.raw })
+
+  if (buttons.length && conn) {
+    await sendButtons(conn, m.chat, {
+      text: '📂 *Accesos rápidos*',
+      buttons,
+      quoted: m.raw
+    })
+  }
 }
+
+const mainShortcuts = () => [
+  { text: '🧰 Herramientas', id: 'menu herramientas' },
+  { text: '📥 Descargas', id: 'menu descargas' },
+  { text: '🌸 Anime', id: 'menu anime' },
+  { text: '🛡️ Admin', id: 'menu admin' },
+  { text: '📚 Todas las secciones', id: 'menucat all' }
+]
+
+const categoryShortcuts = () => [
+  { text: '🏠 Menú principal', id: 'menu' },
+  { text: '🗂️ Directorio', id: 'menucat' },
+  { text: '📚 Todas las secciones', id: 'menucat all' }
+]
 
 export default {
   name: 'menu',
@@ -33,7 +56,7 @@ export default {
         const names = categories.map((item) => `• ${prefix}menu ${item.id}`).join('\n')
         return m.reply(`❌ No existe la categoría *${option}*.\n\n${names}`)
       }
-      return send(ctx, buildCategoryMenu({ category, prefix }))
+      return send(ctx, buildCategoryMenu({ category, prefix }), categoryShortcuts())
     }
 
     return send(
@@ -44,7 +67,8 @@ export default {
         userName: m.pushName || 'Usuario',
         mode: m.isGroup ? 'Grupo' : 'Privado',
         total
-      })
+      }),
+      mainShortcuts()
     )
   }
 }

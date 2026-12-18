@@ -1,5 +1,6 @@
 import config from '../../config.js'
 import { pickRandom } from '../../lib/functions.js'
+import { sendButtons } from '../../lib/buttons.js'
 
 const FRASES = [
   'El éxito es la suma de pequeños esfuerzos repetidos día tras día.',
@@ -21,7 +22,13 @@ export default {
   desc: 'Envía una frase motivadora o un consejo',
   usage: 'frase',
   cooldown: 3,
-  async run(m) {
-    return m.reply(`✨ *${config.botName}* — Frase del día\n\n"${pickRandom(FRASES)}"`)
+  async run(m, { conn }) {
+    const text = `✨ *${config.botName}* — Frase del día\n\n"${pickRandom(FRASES)}"`
+    if (!conn) return m.reply(text)
+    return sendButtons(conn, m.chat, {
+      text,
+      buttons: [{ text: '✨ Otra frase', id: 'frase' }],
+      quoted: m.raw
+    })
   }
 }

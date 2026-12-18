@@ -1,4 +1,5 @@
 import config from '../../config.js'
+import { sendButtons } from '../../lib/buttons.js'
 import {
   actionStatus,
   getActionSticker,
@@ -69,6 +70,19 @@ export default {
     const p = prefix || config.prefix[0] || '.'
     if (!chat) return m.reply(config.messages.onlyGroup)
 
+    const sendHelp = async () => {
+      const text = help(p, chat)
+      if (!conn) return m.reply(text)
+      return sendButtons(conn, m.chat, {
+        text,
+        buttons: STICKER_ACTIONS.map((action) => ({
+          text: `${EMOJI[action]} Ver sticker de ${action}`,
+          id: `revelar ${action}`
+        })),
+        quoted: m.raw
+      })
+    }
+
     if (command === 'quitartodo') {
       await removeAllActionStickers(chat)
       return m.reply('🗑️ Todos los stickers de administración fueron quitados en este grupo.')
@@ -76,7 +90,7 @@ export default {
 
     if (command.startsWith('quitar')) {
       const action = command.replace('quitar', '')
-      if (!STICKER_ACTIONS.includes(action)) return m.reply(help(p, chat))
+      if (!STICKER_ACTIONS.includes(action)) return sendHelp()
       const existed = Boolean(chat.stickers?.[action])
       await removeActionSticker(chat, action)
       return m.reply(
@@ -89,7 +103,7 @@ export default {
     if (command === 'revelar') {
       const action = String(args?.[0] || '').toLowerCase()
       if (!STICKER_ACTIONS.includes(action)) {
-        return m.reply(help(p, chat))
+        return sendHelp()
       }
       const sticker = await getActionSticker(chat, action)
       if (!sticker) return m.reply(`❌ No hay sticker guardado para *${action}* en este grupo.`)
@@ -99,6 +113,6 @@ export default {
       )
     }
 
-    return m.reply(help(p, chat))
+    return sendHelp()
   }
 }

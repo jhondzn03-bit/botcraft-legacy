@@ -53,7 +53,7 @@ import sharp from 'sharp'
 import { diceFace, enhanceImage, memeImage, upscaleImage } from '../lib/image.js'
 import activity from '../lib/activity.js'
 import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../lib/brand.js'
-import { checkPermissions, groupText, markAutoRead, parseCommand } from '../handler.js'
+import { checkPermissions, groupText, markAutoRead, parseButtonCommand, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
 import { ACTIONS, findAction } from '../lib/actions.js'
@@ -1028,6 +1028,87 @@ const main = async () => {
   check('removebg está cargado con alias sinfondo', removebgPlugin.name === 'removebg' && removebgPlugin.alias.includes('sinfondo'))
   const reloadSubsPlugin = (await import('../plugins/subbots/reloadsubbots.js')).default
   check('reloadsubbots es solo para el dueño', reloadSubsPlugin.owner === true)
+
+  group('Botones interactivos (nativeFlow)')
+  const botonMenu = parseButtonCommand('menu anime')
+  check('El id del botón se separa en comando y argumento', botonMenu?.command === 'menu' && botonMenu.args[0] === 'anime' && botonMenu.text === 'anime')
+  const botonPrefijo = parseButtonCommand('.revelar kick')
+  check('El id del botón admite prefijo y conserva el argumento', botonPrefijo?.command === 'revelar' && botonPrefijo.args[0] === 'kick')
+
+  const { sendButtons } = await import('../lib/buttons.js')
+  const botonesCalls = []
+  const botonesConn = { sendMessage: async (_chat, payload) => { botonesCalls.push(payload); return payload } }
+  await sendButtons(botonesConn, 'x@g.us', {
+    text: 'Opciones',
+    buttons: [{ text: 'Anime', id: 'menu anime' }, { text: 'Copiar', copy: 'dato-secreto' }, { text: 'Web', url: 'https://example.com' }]
+  })
+  check(
+    'sendButtons envía botones de responder, copiar y abrir enlace',
+    botonesCalls[0]?.nativeFlow?.length === 3 &&
+      botonesCalls[0].nativeFlow[0].id === 'menu anime' &&
+      botonesCalls[0].nativeFlow[1].copy === 'dato-secreto' &&
+      botonesCalls[0].nativeFlow[2].url === 'https://example.com'
+  )
+  const fallbackCalls = []
+  const fallbackConn = {
+    sendMessage: async (_chat, payload) => {
+      if (payload.nativeFlow) throw new Error('sin botones')
+      fallbackCalls.push(payload)
+      return payload
+    }
+  }
+  await sendButtons(fallbackConn, 'x@g.us', { text: 'Opciones', buttons: [{ text: 'Anime', id: 'menu anime' }] })
+  check('Si los botones fallan, muestra la opción escrita', fallbackCalls[0]?.text?.includes('menu anime'))
+
+  const onBtnCalls = []
+  await onPlugin.run(
+    { chat: '120363000000000000@g.us', raw: {}, reply: async () => {} },
+    { command: 'on', args: [], text: '', chat: featChat, prefix: '.', conn: { sendMessage: async (_chat, payload) => onBtnCalls.push(payload) } }
+  )
+  check(
+    'on sin argumentos muestra botones de funciones',
+    onBtnCalls[0]?.nativeFlow?.some((btn) => btn.id === 'on welcome') &&
+      onBtnCalls[0]?.nativeFlow?.some((btn) => btn.id === 'on antiarabes')
+  )
+
+  const menuPlugin = (await import('../plugins/main/menu.js')).default
+  const menuBtnCalls = []
+  const menuBtnMsg = { chat: 'x@g.us', raw: {}, isGroup: true, pushName: 'Tester', reply: async () => {} }
+  await menuPlugin.run(menuBtnMsg, {
+    args: [],
+    prefix: '.',
+    categories: menuCategories,
+    conn: { sendMessage: async (_chat, payload) => menuBtnCalls.push(payload) }
+  })
+  const menuFlow = menuBtnCalls.find((payload) => payload.nativeFlow)?.nativeFlow || []
+  check('El menú principal trae botones de secciones', menuFlow.some((btn) => btn.id === 'menu herramientas') && menuFlow.some((btn) => btn.id === 'menucat all'))
+
+  const passCalls = []
+  const passwordPlugin = (await import('../plugins/herramientas/password.js')).default
+  await passwordPlugin.run(
+    { chat: 'x@g.us', raw: {}, reply: async () => {} },
+    { args: ['12', 'strong'], conn: { sendMessage: async (_chat, payload) => passCalls.push(payload) } }
+  )
+  check(
+    'password trae botón para copiar la contraseña',
+    passCalls[0]?.nativeFlow?.[0]?.copy?.length === 12 && passCalls[0]?.nativeFlow?.some((btn) => btn.id?.startsWith('password 12'))
+  )
+
+  const stickerHelpCalls = []
+  await stickerAdmPlugin.run(
+    { chat: 'x@g.us', raw: {}, reply: async () => {} },
+    {
+      command: 'revelar',
+      args: [],
+      prefix: '.',
+      chat: stChat,
+      conn: { sendMessage: async (_chat, payload) => stickerHelpCalls.push(payload) }
+    }
+  )
+  check(
+    'revelar sin argumentos muestra botones de stickers',
+    stickerHelpCalls[0]?.nativeFlow?.length === 3 && stickerHelpCalls[0].nativeFlow.some((btn) => btn.id === 'revelar abrir')
+  )
 
   console.log(`\n${'─'.repeat(52)}`)
   console.log(`✅ Correctas: ${passed}`)

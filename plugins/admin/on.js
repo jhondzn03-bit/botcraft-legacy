@@ -1,14 +1,22 @@
 import config from '../../config.js'
 import { featureHelp, findFeature, FEATURES } from '../../lib/features.js'
+import { sendButtons } from '../../lib/buttons.js'
 
-export const toggleFeature = async (m, { args, text, chat, prefix, command }) => {
+export const toggleFeature = async (m, { args, text, chat, prefix, command, conn }) => {
   const p = prefix || config.prefix[0] || '.'
   const value = command === 'on' || command === 'enable' || command === 'activar'
   const raw = String(args?.[0] || text || '').trim()
   const feature = findFeature(raw)
 
   if (!raw || !feature) {
-    return m.reply(featureHelp(p, chat || {}))
+    const helpText = featureHelp(p, chat || {})
+    if (!conn) return m.reply(helpText)
+    const action = command || 'on'
+    return sendButtons(conn, m.chat, {
+      text: helpText,
+      buttons: FEATURES.map((item) => ({ text: `${item.emoji} ${item.label}`, id: `${action} ${item.id}` })),
+      quoted: m.raw
+    })
   }
   if (!chat) return m.reply(config.messages.onlyGroup)
 

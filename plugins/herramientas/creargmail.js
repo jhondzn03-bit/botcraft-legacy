@@ -1,5 +1,6 @@
 import crypto from 'crypto'
 import config from '../../config.js'
+import { sendButtons } from '../../lib/buttons.js'
 
 const FIRST = ['juan', 'maria', 'carlos', 'sofia', 'diego', 'laura', 'luis', 'ana', 'jose', 'camila', 'miguel', 'valeria', 'alejandro', 'daniela', 'sebastian', 'elena']
 const LAST = ['perez', 'lopez', 'garcia', 'martinez', 'hernandez', 'ramirez', 'torres', 'flores', 'castillo', 'morales', 'reyes', 'cruz', 'vargas', 'romero']
@@ -48,20 +49,6 @@ export const generateGmail = (input = '') => {
   }
 }
 
-const sendInteractive = async (conn, m, text, buttons) => {
-  try {
-    await conn.sendMessage(
-      m.chat,
-      { text, footer: `${config.botName} · v${config.version}`, nativeFlow: buttons },
-      { quoted: m.raw }
-    )
-    return true
-  } catch {
-    await conn.sendMessage(m.chat, { text }, { quoted: m.raw })
-    return false
-  }
-}
-
 export default {
   name: 'creargmail',
   alias: ['gmail', 'crearcorreo', 'generargmail', 'correo'],
@@ -92,6 +79,6 @@ export default {
       { text: '📋 Copiar contraseña', copy: data.password },
       { text: '🌐 Abrir Gmail', url: 'https://accounts.google.com/signup/v2/createaccount?flowName=GlifWebSignIn&flowEntry=SignUp' }
     ]
-    await sendInteractive(conn, m, body, buttons)
+    await sendButtons(conn, m.chat, { text: body, buttons, quoted: m.raw })
   }
 }

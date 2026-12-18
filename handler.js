@@ -52,6 +52,22 @@ export const parseCommand = (body, prefixes = config.prefix) => {
   }
 }
 
+/** Convierte el id de un botón ("menu anime") en comando + argumentos. */
+export const parseButtonCommand = (buttonId, prefixes = config.prefix) => {
+  const list = Array.isArray(prefixes) ? prefixes : [...String(prefixes)]
+  const cleaned = String(buttonId || '').replace(/^[!/.#]+/, '').trim()
+  if (!cleaned) return null
+  const [command, ...rest] = cleaned.split(/\s+/)
+  return {
+    prefix: list[0] || '.',
+    usedPrefix: list[0] || '.',
+    command: command.toLowerCase(),
+    args: rest,
+    text: rest.join(' '),
+    raw: cleaned
+  }
+}
+
 const senderKey = (m) => `${m.chat}:${m.senderNumber || bareJid(m.sender)}`
 
 const trackCommand = (m, parsed, status, extra = {}) =>
@@ -239,11 +255,9 @@ const handleCommand = async (conn, m, metadata) => {
     if (cleaned) parsed = parseCommand(`${prefixes[0]}${cleaned}`, prefixes)
   }
   // Botones reales de WhatsApp: el id del botón se trata como comando.
+  // Ejemplo: id "menu anime" → comando menu con argumento anime.
   if (!parsed && m.buttonId) {
-    const buttonCommand = String(m.buttonId).replace(/^[!/.#]+/, '').trim()
-    if (buttonCommand) {
-      parsed = { command: buttonCommand, args: [], text: '', prefix: prefixes[0] }
-    }
+    parsed = parseButtonCommand(m.buttonId, prefixes)
   }
 
   if (!parsed) return false

@@ -1,5 +1,6 @@
 import config from '../../config.js'
 import { getJson, pickRandom } from '../../lib/functions.js'
+import { sendButtons } from '../../lib/buttons.js'
 
 const LOCAL = [
   '¿Qué le dice un pez a otro pez? ¡Nada, nada! 🐟',
@@ -17,7 +18,7 @@ export default {
   desc: 'Cuenta un chiste aleatorio',
   usage: 'chiste',
   cooldown: 3,
-  async run(m) {
+  async run(m, { conn }) {
     let joke = ''
     try {
       const data = await getJson('https://v2.jokeapi.dev/joke/Any?lang=es&safe-mode', { timeout: 15000 })
@@ -28,6 +29,12 @@ export default {
       joke = ''
     }
     if (!joke) joke = pickRandom(LOCAL)
-    return m.reply(`😂 *${config.botName}* — Chiste\n\n${joke}`)
+    const text = `😂 *${config.botName}* — Chiste\n\n${joke}`
+    if (!conn) return m.reply(text)
+    return sendButtons(conn, m.chat, {
+      text,
+      buttons: [{ text: '😂 Otro chiste', id: 'chiste' }],
+      quoted: m.raw
+    })
   }
 }
