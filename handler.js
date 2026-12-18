@@ -18,6 +18,7 @@ import {
 import { log } from './lib/print.js'
 import activity from './lib/activity.js'
 import { handleChannelMessage } from './lib/channel.js'
+import { runStickerShortcut } from './lib/group-stickers.js'
 import {
   analyzeScreenshot,
   answerQuestion,
@@ -269,6 +270,12 @@ const handleCommand = async (conn, m, metadata) => {
     return true
   }
 
+  if (plugin.nsfw && !context.isOwner && chat?.nsfw !== true) {
+    trackCommand(m, parsed, 'bloqueado', { reason: 'contenido +18 desactivado' })
+    await m.reply('🔞 Este comando es *+18*. Un administrador debe activarlo con *.on nsfw*.')
+    return true
+  }
+
   if (chat?.onlyAdmin && m.isGroup && !context.isAdmin && !context.isOwner) {
     trackCommand(m, parsed, 'bloqueado', { reason: 'solo administradores' })
     await m.reply(config.messages.adminNeeded)
@@ -379,6 +386,25 @@ const handleMessage = async (conn, raw) => {
   const owner = isOwner(m.senderNumber || m.sender)
 
   if (chat?.muted && !owner && !(m.isGroup && isGroupAdmin(metadata, conn.user?.id))) return
+
+  // Anti-+252: borra los mensajes de números de ese prefijo en grupos.
+  if (
+    m.isGroup &&
+    !m.fromMe &&
+    chat?.antiarabes &&
+    String(m.senderNumber || '').startsWith('252') &&
+    !owner &&
+    !isGroupAdmin(metadata, m.sender)
+  ) {
+    await removeMessage(conn, m)
+    return
+  }
+
+  // Atajos con stickers de administración (.abrir / .cerrar / .s kick).
+  if (m.isGroup && m.mtype === 'stickerMessage' && chat?.stickers) {
+    const handledSticker = await runStickerShortcut({ conn, m, chat, metadata })
+    if (handledSticker) return
+  }
 
   if (m.isGroup && !m.fromMe) {
     const admin = isGroupAdmin(metadata, m.sender)
@@ -516,6 +542,27 @@ export const handleGroupParticipants = async (conn, update) => {
   } catch (error) {
     log.error(`Error en bienvenidas/despedidas: ${error.message}`)
     activity.error('bienvenidas', error)
+  }
+}
+
+/**
+ * Avisos de cambios del grupo cuando ".on detect" está activo.
+ */
+export const handleGroupUpdate = async (conn, update) => {
+  try {
+    const id = update?.id
+    if (!id || !id.endsWith('@g.us')) return
+    const chat = db.chat(id)
+    if (chat.detect !== true) return
+    const lines = []
+    if (update.subject) lines.push(`🏷️ *Nombre del grupo* cambiado a *${update.subject}*`)
+    if (update.desc !== undefined && update.desc !== null) {
+      lines.push('📝 *Descripción del grupo actualizada*')
+    }
+    if (!lines.length) return
+    await conn.sendMessage(id, { text: lines.join('\n') }).catch(() => {})
+  } catch {
+    /* los avisos son opcionales */
   }
 }
 

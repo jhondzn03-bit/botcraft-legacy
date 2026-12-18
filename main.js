@@ -16,7 +16,7 @@ import config from './config.js'
 import { initDatabase, db } from './lib/database.js'
 import { applyBrand } from './lib/brand.js'
 import { loadPlugins, watchPlugins } from './lib/plugins.js'
-import { handler, handleGroupParticipants } from './handler.js'
+import { handler, handleGroupParticipants, handleGroupUpdate } from './handler.js'
 import {
   PAIRING_CODE_LENGTH,
   generatePairingCode,
@@ -699,6 +699,11 @@ export const connect = async () => {
       handler(sock, upsert)
     })
     sock.ev.on('group-participants.update', (update) => handleGroupParticipants(sock, update))
+    sock.ev.on('groups.update', (updates) => {
+      for (const update of Array.isArray(updates) ? updates : [updates]) {
+        handleGroupUpdate(sock, update).catch(() => {})
+      }
+    })
 
     if (registered) {
       log.info('Sesión válida encontrada. Conectando sin solicitar un nuevo código...')

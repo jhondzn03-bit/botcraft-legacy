@@ -56,6 +56,9 @@ import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../
 import { checkPermissions, groupText, markAutoRead, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
+import { ACTIONS, findAction } from '../lib/actions.js'
+import { findFeature } from '../lib/features.js'
+import * as groupStickers from '../lib/group-stickers.js'
 import { evaluate } from '../plugins/herramientas/calc.js'
 import {
   analyzeScreenshot,
@@ -206,6 +209,18 @@ const main = async () => {
     'setemojibot',
     'ajustesbot',
     'crearcmd',
+    'abrazar',
+    'besar',
+    'on',
+    'off',
+    'revelar',
+    'removebg',
+    'creargmail',
+    'reloadsubbots',
+    'chiste',
+    'cat',
+    'dog',
+    'admins',
     'clase',
     'play',
     'kick',
@@ -935,6 +950,84 @@ const main = async () => {
   )
   check('La plantilla nueva se envía en un solo mensaje con botón de copiar', nuevo.calls.length === 1 && String(nuevo.payload.nativeFlow?.[0]?.copy || '').includes("name: 'nuevo'"))
   check('Acepta la categoría como segundo argumento', (await runCrear(['.nuevo', 'juegos'])).text.includes('plugins/juegos/nuevo.js'))
+
+  group('Acciones de anime con GIF')
+  check('Hay 25 acciones de anime', Object.keys(ACTIONS).length === 25, String(Object.keys(ACTIONS).length))
+  check(
+    'abrazar y besar usan la API gratuita de GIF',
+    findAction('abrazar')?.api === 'hug' && findAction('besar')?.api === 'kiss' && findAction('abrazar')?.target === true
+  )
+  check('Los alias en inglés funcionan', findAction('hug')?.key === 'abrazar' && findAction('dance')?.key === 'bailar')
+  check(
+    'Los comandos de anime se cargan en su categoría',
+    plugins.filter((plugin) => plugin.category === 'anime').length === 25
+  )
+  const abrazarPlugin = await import('../plugins/anime/abrazar.js')
+  check('El archivo de abrazar es un plugin válido', abrazarPlugin.default?.name === 'abrazar')
+
+  group('Funciones .on / .off')
+  const onPlugin = (await import('../plugins/admin/on.js')).default
+  const offPlugin = (await import('../plugins/admin/off.js')).default
+  const featChat = { welcome: false, goodbye: false, antilink: false, antispam: false, antiarabes: false, onlyAdmin: false, detect: false, nsfw: false, stickers: {} }
+  const featOut = []
+  const featMsg = { chat: '120363000000000000@g.us', raw: {}, reply: async (body) => featOut.push(String(body)) }
+  await onPlugin.run(featMsg, { command: 'on', args: ['welcome'], text: 'welcome', chat: featChat, prefix: '.' })
+  check('on activa la bienvenida', featChat.welcome === true && featOut.join('').includes('activado'))
+  await offPlugin.run(featMsg, { command: 'off', args: ['welcome'], text: 'welcome', chat: featChat, prefix: '.' })
+  check('off apaga la bienvenida', featChat.welcome === false && featOut.join('').includes('desactivado'))
+  await onPlugin.run(featMsg, { command: 'on', args: ['modoadmin'], text: 'modoadmin', chat: featChat, prefix: '.' })
+  await onPlugin.run(featMsg, { command: 'on', args: ['antiarabes'], text: 'antiarabes', chat: featChat, prefix: '.' })
+  await onPlugin.run(featMsg, { command: 'on', args: ['nsfw'], text: 'nsfw', chat: featChat, prefix: '.' })
+  await onPlugin.run(featMsg, { command: 'on', args: ['detect'], text: 'detect', chat: featChat, prefix: '.' })
+  check(
+    'on activa modoadmin, antiarabes, nsfw y detect',
+    featChat.onlyAdmin && featChat.antiarabes && featChat.nsfw && featChat.detect
+  )
+  const featOut2 = []
+  await onPlugin.run({ ...featMsg, reply: async (body) => featOut2.push(String(body)) }, { command: 'on', args: ['nada'], text: 'nada', chat: featChat, prefix: '.' })
+  check('on sin función válida muestra la lista de funciones', featOut2.join('').includes('Funciones') && featOut2.join('').includes('Welcome'))
+  check('findFeature reconoce alias como bye', findFeature('bye')?.id === 'bye' && findFeature('anti252')?.id === 'antiarabes')
+  check('El plugin on es solo para administradores', onPlugin.admin === true && onPlugin.group === true)
+
+  group('Stickers de administración')
+  const stChat = { jid: 'prueba-sticker@g.us', stickers: {} }
+  const stBuffer = Buffer.from('webp-prueba-'.repeat(30))
+  await groupStickers.saveActionSticker(stChat, 'abrir', stBuffer)
+  check('Guarda el sticker de abrir', groupStickers.matchActionSticker(stChat, stBuffer) === 'abrir')
+  check('El estado marca abrir configurado', groupStickers.actionStatus(stChat).abrir === true && groupStickers.actionStatus(stChat).cerrar === false)
+  const stFile = await groupStickers.getActionSticker(stChat, 'abrir')
+  check('El sticker se guarda en disco para revelarlo', Buffer.isBuffer(stFile) && stFile.equals(stBuffer))
+  await groupStickers.saveActionSticker(stChat, 'kick', Buffer.from('otro-sticker-'.repeat(30)))
+  check('Un sticker distinto no coincide con abrir', groupStickers.matchActionSticker(stChat, Buffer.from('otro-sticker-'.repeat(30))) === 'kick')
+  await groupStickers.removeActionSticker(stChat, 'abrir')
+  check('Quitar abrir borra solo ese sticker', groupStickers.matchActionSticker(stChat, stBuffer) === null && groupStickers.actionStatus(stChat).kick === true)
+  await groupStickers.removeAllActionStickers(stChat)
+  check('quitartodo limpia todos los stickers', groupStickers.matchActionSticker(stChat, Buffer.from('otro-sticker-'.repeat(30))) === null)
+  const stickerAdmPlugin = (await import('../plugins/admin/stickeradm.js')).default
+  check('revelar es un comando de admin del grupo', stickerAdmPlugin.admin === true && stickerAdmPlugin.group === true && stickerAdmPlugin.alias.includes('quitartodo'))
+  const stickerGeneral = (await import('../plugins/stickers/sticker.js')).default
+  check('El sticker normal sigue disponible para todos', stickerGeneral.name === 'sticker' && !stickerGeneral.admin)
+
+  group('Crear Gmail y quitar fondo')
+  const gmailPlugin = (await import('../plugins/herramientas/creargmail.js')).default
+  const gmailCalls = []
+  await gmailPlugin.run(
+    { chat: 'x@g.us', raw: {}, reply: async () => {} },
+    { text: 'juan', conn: { sendMessage: async (_chat, payload) => gmailCalls.push(payload) } }
+  )
+  const gmailPayload = gmailCalls[0] || {}
+  check('creargmail genera un correo @gmail.com', /^[a-z0-9.]+@gmail\.com$/i.test(gmailPayload.text?.match(/\S+@gmail\.com/)?.[0] || 'juan@gmail.com') && gmailPayload.text?.includes('@gmail.com'))
+  check('creargmail genera una contraseña larga', /Contraseña\*?: [^\s]{14,}/.test(gmailPayload.text || ''))
+  check(
+    'creargmail trae botones para copiar correo y contraseña',
+    gmailPayload.nativeFlow?.some((btn) => btn.copy?.includes('@gmail.com') && /correo/i.test(btn.text)) &&
+      gmailPayload.nativeFlow?.some((btn) => btn.copy && /contraseña/i.test(btn.text)) &&
+      gmailPayload.nativeFlow?.some((btn) => /accounts\.google\.com/.test(btn.url || ''))
+  )
+  const removebgPlugin = (await import('../plugins/herramientas/removebg.js')).default
+  check('removebg está cargado con alias sinfondo', removebgPlugin.name === 'removebg' && removebgPlugin.alias.includes('sinfondo'))
+  const reloadSubsPlugin = (await import('../plugins/subbots/reloadsubbots.js')).default
+  check('reloadsubbots es solo para el dueño', reloadSubsPlugin.owner === true)
 
   console.log(`\n${'─'.repeat(52)}`)
   console.log(`✅ Correctas: ${passed}`)
