@@ -14,6 +14,7 @@ import {
 
 import config from './config.js'
 import { initDatabase, db } from './lib/database.js'
+import { applyBrand } from './lib/brand.js'
 import { loadPlugins, watchPlugins } from './lib/plugins.js'
 import { handler, handleGroupParticipants } from './handler.js'
 import {
@@ -136,6 +137,7 @@ const applyPersistedSettings = () => {
   mergeOwners(settings.extraOwners || [])
   mergeList(settings.extraMods || [], config.mods)
   mergeList(settings.extraPremiums || [], config.premiums)
+  applyBrand(settings.brand || {})
 }
 
 export const parseArgs = (argv = []) => {

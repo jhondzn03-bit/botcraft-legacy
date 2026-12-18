@@ -52,6 +52,7 @@ import {
 import sharp from 'sharp'
 import { diceFace, enhanceImage, memeImage, upscaleImage } from '../lib/image.js'
 import activity from '../lib/activity.js'
+import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../lib/brand.js'
 import { checkPermissions, groupText, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText } from '../lib/functions.js'
@@ -198,6 +199,11 @@ const main = async () => {
     'menucat',
     'todos',
     'setbanner',
+    'uptime',
+    'setnamebot',
+    'setspamname',
+    'setemojibot',
+    'ajustesbot',
     'clase',
     'play',
     'kick',
@@ -265,6 +271,28 @@ const main = async () => {
   if (bannerOriginal && (await fs.pathExists(bannerOriginal))) {
     await saveBanner(await fs.readFile(bannerOriginal), bannerOriginal)
   }
+
+  group('Personalización rápida del bot')
+  const defaults = brandDefaults()
+  check('El emoji del bot viene configurado', config.botEmoji === defaults.botEmoji && Boolean(config.botEmoji))
+  check('El nombre de spam viene configurado', config.spamName === 'SPAM SPARKY')
+  await saveBrand({ botName: 'MI BOT TEST', botEmoji: '🤖', spamName: 'SPAM TEST' })
+  check('setnamebot cambia el nombre del bot', config.botName === 'MI BOT TEST')
+  check('setemojibot cambia el emoji del bot', config.botEmoji === '🤖' && config.headerEmoji === '🤖')
+  check('setspamname cambia el nombre de spam', config.spamName === 'SPAM TEST')
+  const brandMenu = buildCatalog({ categories, prefix: '.', userName: 'Tester' })
+  check('El menú usa el nombre y emoji nuevos', brandMenu.includes('MI BOT TEST') && brandMenu.includes('🤖'))
+  const persisted = JSON.parse(await fs.readFile(path.join('data', 'database.json'), 'utf8'))
+  check('La personalización se guarda en la base de datos', persisted.settings.brand?.botName === 'MI BOT TEST')
+  await resetBrand('botName')
+  await resetBrand('botEmoji')
+  await resetBrand('spamName')
+  check(
+    'reset vuelve a los valores originales',
+    brandInfo().botName === defaults.botName &&
+      config.botEmoji === defaults.botEmoji &&
+      config.spamName === defaults.spamName
+  )
 
   group('BOTCRAFT Academy')
   check('Hay al menos 10 clases', totalLessons >= 10, `${totalLessons} clases`)

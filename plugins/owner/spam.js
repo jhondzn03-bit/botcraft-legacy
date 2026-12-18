@@ -20,7 +20,7 @@ export default {
   name: 'spam',
   alias: ['spamsparky', 'sparky', 'maxiklean'],
   category: 'owner',
-  desc: 'SPAM SPARKY: anuncios y campañas para grupos autorizados',
+  desc: 'Anuncios y campañas para grupos autorizados',
   usage: 'spam ayuda',
   owner: true,
   cooldown: 2,

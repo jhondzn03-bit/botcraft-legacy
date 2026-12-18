@@ -31,7 +31,11 @@ const config = {
   version: '1.0.0',
   author: 'BOTCRAFT',
   description: 'Bot de WhatsApp multi-dispositivo con vinculación por Pairing Code',
-  headerEmoji: '🛠️',
+  headerEmoji: env.BOT_EMOJI || '🔩',
+  // Emoji de la marca del bot (menú, cajas, SPAM SPARKY). Se cambia con .setemojibot.
+  botEmoji: env.BOT_EMOJI || '🔩',
+  // Nombre de SPAM SPARKY. Se cambia con .setspamname.
+  spamName: env.SPAM_NAME || 'SPAM SPARKY',
 
   // ─── Acceso ───────────────────────────────────────────────────
   owners: ownerNumbers,

@@ -71,7 +71,7 @@ export default {
 
     return m.reply(
       [
-        '🔩 *CÓDIGO DE VINCULACIÓN*',
+        `${config.botEmoji} *CÓDIGO DE VINCULACIÓN*`,
         '',
         'Escribe el número que quieres vincular como subbot.',
         '▸ *.code 50312345678*',
