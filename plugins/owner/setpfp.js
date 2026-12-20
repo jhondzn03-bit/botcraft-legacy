@@ -1,6 +1,6 @@
 import fs from 'fs-extra'
 import config from '../../config.js'
-import { defaultPfpFile } from '../../lib/banner.js'
+import { defaultPfpFile, PFP_VERSION } from '../../lib/banner.js'
 import { firstUrl, getBuffer } from '../../lib/functions.js'
 
 export default {
@@ -46,6 +46,7 @@ export default {
       await conn.updateProfilePicture(conn.user.id, buffer)
       if (db?.data?.settings) {
         db.data.settings.pfpApplied = true
+        db.data.settings.pfpVersion = PFP_VERSION
         db.scheduleSave?.()
       }
       return m.reply(`✅ Foto de perfil actualizada con la temática de Bob Esponja 🧽`)
