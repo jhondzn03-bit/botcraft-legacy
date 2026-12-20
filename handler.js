@@ -19,6 +19,7 @@ import { log } from './lib/print.js'
 import activity from './lib/activity.js'
 import { handleChannelMessage } from './lib/channel.js'
 import { runStickerShortcut } from './lib/group-stickers.js'
+import { handleVirtualReaction } from './lib/numerovirtual.js'
 import {
   analyzeScreenshot,
   answerQuestion,
@@ -382,6 +383,12 @@ const handleTutor = async (conn, m) => {
 const handleMessage = async (conn, raw) => {
   const m = serialize(conn, raw)
   if (!m) return
+
+  // Reacciones: los tableros de .numerovirtual eligen número con un emoji.
+  if (m.mtype === 'reactionMessage') {
+    await handleVirtualReaction(conn, m).catch(() => {})
+    return
+  }
 
   activity.message({
     chat: m.chat,

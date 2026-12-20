@@ -664,8 +664,25 @@ const main = async () => {
   check('Los comandos extras están cargados', ['botwsp', 'numerovirtual', 'redes', 'multijuegos'].every((name) => getPlugin(name)?.category === 'extras'))
   const extraBot = await extraRun('botwsp')
   check('botwsp muestra el nombre del bot y los subbots', extraBot.includes(config.botName) && extraBot.includes('Subbots'))
-  const extraNumbers = await extraRun('numerovirtual')
-  check('numerovirtual lista webs de números temporales', extraNumbers.includes('sms24.me') && extraNumbers.includes('receive-smss.com'))
+  const nv = await import('../lib/numerovirtual.js')
+  const nvHtml = '<a href="https://www.smspinverify.com/free-number?number=15055429026" class="fn-num-item"><span class="nflag">🇺🇸</span>\n          +1 (505) 542-9026        </a>'
+  const nvParsed = nv.extractNumbers(nvHtml)
+  check('numerovirtual lee número y país de la lista', nvParsed.length === 1 && nvParsed[0].digits === '15055429026' && nvParsed[0].flag === '🇺🇸' && nvParsed[0].pretty === '+1 (505) 542-9026')
+  const nvHtmlMsgs = '<div class="fn-msg-card"><div class="fn-msg-body">Code 123456</div><div class="fn-msg-from">From: 555</div><div class="fn-msg-time">now</div></div>'
+  check('numerovirtual cuenta SMS con 0 como libre', nv.countMessages(nvHtmlMsgs) === 1 && nv.countMessages('<div>sin mensajes</div>') === 0)
+  nv.resetState()
+  const nvBoard = nv.createBoard({ id: 'nvboard1', remoteJid: '120363000000000000@g.us', fromMe: true }, nvParsed)
+  check('numerovirtual asigna un emoji al número libre', nvBoard.items.length === 1 && typeof nvBoard.items[0].emoji === 'string' && nvBoard.items[0].emoji.length > 0)
+  const nvSent = []
+  const nvConn = { sendMessage: async (_chat, content) => { nvSent.push(content); return {} } }
+  const nvMsg = (emoji, sender = '50344444444@s.whatsapp.net') => ({ chat: '120363000000000000@g.us', sender, senderNumber: sender.split('@')[0], fromMe: false, message: { reactionMessage: { text: emoji, key: { id: 'nvboard1' } } } })
+  const nvOk = await nv.handleVirtualReaction(nvConn, nvMsg(nvBoard.items[0].emoji))
+  const nvText = nvSent.find((c) => c.text)?.text || ''
+  check('numerovirtual entrega el número al reaccionar con su emoji', nvOk === true && nvText.includes('15055429026') && nvSent.some((c) => c.react?.text === '✅'))
+  const nvAgain = await nv.handleVirtualReaction(nvConn, nvMsg(nvBoard.items[0].emoji, '50355555555@s.whatsapp.net'))
+  check('numerovirtual avisa que el número ya fue tomado', nvAgain === true && nvSent.some((c) => String(c.text || '').includes('ya fue tomado')))
+  const nvOther = await nv.handleVirtualReaction(nvConn, nvMsg('🙂'))
+  check('numerovirtual ignora reacciones que no son de la lista', nvOther === false)
   const extraLinks = await extraRun('redes')
   check('redes muestra el grupo oficial', extraLinks.includes(config.menu.groupUrl))
   const extraGames = await extraRun('multijuegos')
