@@ -287,6 +287,9 @@ const main = async () => {
   check('El banner se puede leer como buffer', Buffer.isBuffer(savedBanner) && savedBanner.length > 100)
   const guardadoEnDisco = JSON.parse(await fs.readFile(path.join('data', 'database.json'), 'utf8'))
   check('El banner sobrevive al reinicio del bot', guardadoEnDisco.settings.banner === bannerPrueba)
+  db.data.settings.bannerCustom = false
+  check('Un banner viejo sin marca se cambia por el de Bob Esponja', getBannerPath() === defaultBannerFile)
+  db.data.settings.bannerCustom = true
   await removeBanner(bannerPrueba)
   check('El banner se puede borrar', (await fs.pathExists(bannerPrueba)) === false)
   if (bannerOriginal && bannerOriginal !== defaultBannerFile && (await fs.pathExists(bannerOriginal))) {

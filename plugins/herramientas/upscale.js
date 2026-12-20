@@ -7,13 +7,13 @@ export default {
   name: 'upscale',
   alias: ['escalar', 'resize'],
   category: 'herramientas',
-  desc: 'Escala una imagen 2×, 3× o 4× con interpolación Lanczos',
+  desc: 'Mejora una imagen al máximo (2×, 3× o 4×) sin perder calidad',
   usage: 'upscale [2|3|4] (responde a una imagen)',
   cooldown: 15,
   async run(m, { text, conn }) {
     const args = String(text || '').trim().split(/\s+/).filter(Boolean)
     const scaleArg = args.find((item) => /^[2-4]$/.test(item))
-    const scale = scaleArg ? Number(scaleArg) : 2
+    const scale = scaleArg ? Number(scaleArg) : 4
 
     const buffer = await getImageSource(m, text)
     if (!buffer) {
@@ -23,11 +23,12 @@ export default {
           '',
           'Responde a una *imagen* con el comando:',
           '',
-          '▸ *#upscale* → 2×',
+          '▸ *#upscale* → 4× (máxima calidad)',
+          '▸ *#upscale 2* → 2×',
           '▸ *#upscale 3* → 3×',
           '▸ *#upscale 4* → 4×',
           '',
-          '_La imagen nunca supera los 4096 px de ancho._'
+          '_Se envía como archivo PNG para que WhatsApp no baje la calidad._'
         ].join('\n')
       )
     }
@@ -40,9 +41,14 @@ export default {
     await conn.sendMessage(
       m.chat,
       {
-        image: result,
+        document: result,
         mimetype: 'image/png',
-        caption: `🔍 *Upscale ${scale}×* · ${before.width}×${before.height} → *${after.width}×${after.height}*`
+        fileName: `upscale-${scale}x-${after.width}x${after.height}.png`,
+        caption: [
+          `🔍 *Upscale ${scale}×* · ${before.width}×${before.height} → *${after.width}×${after.height}*`,
+          '📎 Va como archivo PNG para conservar toda la calidad.',
+          'Ábrelo o descárgalo para ver la versión mejorada.'
+        ].join('\n')
       },
       { quoted: m.raw }
     )
