@@ -134,7 +134,7 @@ const main = async () => {
   )
 
   group('Identidad y propietario')
-  check('El nombre es BOTCRAFT LEGACY', config.botName === 'BOTCRAFT LEGACY', config.botName)
+  check('El nombre es SPONGEBOB BOT', config.botName === 'SPONGEBOB BOT', config.botName)
   check(
     'El propietario 50375638328 está configurado',
     config.owners.some((owner) => owner.number === '50375638328')
