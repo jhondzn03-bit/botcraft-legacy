@@ -4,6 +4,7 @@ import {
   extractCodes,
   fetchMessages,
   getFreeNumbers,
+  assignEmojis,
   createBoard
 } from '../../lib/numerovirtual.js'
 
@@ -52,9 +53,10 @@ export default {
           ].join('\n')
         )
       }
-      const lines = numbers.map(
+      const withEmoji = assignEmojis(numbers)
+      const lines = withEmoji.map(
         (item, i) =>
-          `│˚.${i + 1}. ${item.emoji || '•'} ${item.flag} *${item.pretty}*`
+          `│˚.${i + 1}. ${item.emoji} ${item.flag} *${item.pretty}*`
       )
       const text = [
         '╭─ ୨୧ 𝐍ú𝐦𝐞𝐫𝐨𝐬 𝐥𝐢𝐛𝐫𝐞𝐬 ‹𝟹  ─ ─ ╮',
@@ -71,7 +73,7 @@ export default {
       ].join('\n')
       const sent = await m.reply(text)
       const key = sent?.key || null
-      if (key?.id) createBoard(key, numbers)
+      if (key?.id) createBoard(key, withEmoji)
       return sent
     }
 

@@ -668,6 +668,9 @@ const main = async () => {
   const nvHtml = '<a href="https://www.smspinverify.com/free-number?number=15055429026" class="fn-num-item"><span class="nflag">🇺🇸</span>\n          +1 (505) 542-9026        </a>'
   const nvParsed = nv.extractNumbers(nvHtml)
   check('numerovirtual lee número y país de la lista', nvParsed.length === 1 && nvParsed[0].digits === '15055429026' && nvParsed[0].flag === '🇺🇸' && nvParsed[0].pretty === '+1 (505) 542-9026')
+  const nvEmojis = nv.assignEmojis([{ digits: '1' }, { digits: '2' }])
+  check('numerovirtual da un emoji visible a cada número', nvEmojis.every((item) => typeof item.emoji === 'string' && item.emoji.length > 0 && item.emoji !== '•'))
+  check('ultimocodigo está cargado en extras', getPlugin('ultimocodigo')?.category === 'extras' && getPlugin('codigosms')?.name === 'ultimocodigo')
   const nvHtmlMsgs = '<div class="fn-msg-card"><div class="fn-msg-body">Code 123456</div><div class="fn-msg-from">From: 555</div><div class="fn-msg-time">now</div></div>'
   check('numerovirtual cuenta SMS con 0 como libre', nv.countMessages(nvHtmlMsgs) === 1 && nv.countMessages('<div>sin mensajes</div>') === 0)
   nv.resetState()
