@@ -111,7 +111,9 @@ export default {
       return send(ctx, buildCategoryMenu({ category, prefix }), categoryShortcuts())
     }
 
-    const senderNumber = m.senderNumber || String(m.sender || '').split('@')[0]
+    const senderJid = String(m.sender || '').replace(/:\d+@/, '@')
+    const senderNumber = senderJid.split('@')[0] || m.senderNumber || ''
+    const mentionJid = senderJid.includes('@') ? senderJid : `${senderNumber}@s.whatsapp.net`
     return send(
       ctx,
       buildMainMenu({
@@ -123,7 +125,7 @@ export default {
         total
       }),
       mainShortcuts(),
-      m.sender ? [m.sender] : []
+      senderNumber ? [mentionJid] : []
     )
   }
 }
