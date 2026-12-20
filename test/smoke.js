@@ -522,8 +522,8 @@ const main = async () => {
   await sorteoPlugin.run(fakeMsg('50311111111@s.whatsapp.net', ''), {
     conn: sorteoConn,
     metadata,
-    args: ['list'],
-    text: 'list'
+    args: [],
+    text: ''
   })
   const ganadorSorteo = sorteoMenciones[0]
   check(
