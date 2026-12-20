@@ -1,14 +1,34 @@
+import config from '../../config.js'
 import { buildAllCategoryMenus, buildCategoryMenu, buildMainMenu } from '../../lib/menu.js'
 import { getVisiblePlugins } from '../../lib/plugins.js'
-import { bannerContext } from '../../lib/banner.js'
+import { getBannerBuffer } from '../../lib/banner.js'
 import { sendButtons } from '../../lib/buttons.js'
 
-const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
-  const contextInfo = await bannerContext()
-  if (conn && (contextInfo || mentions.length)) {
+// Envía el banner como foto real (no como miniatura de enlace), así WhatsApp
+// no lo comprime a un tamaño diminuto. Luego manda el texto del menú.
+const sendBanner = async ({ m, conn }) => {
+  if (!conn) return false
+  const buffer = await getBannerBuffer()
+  if (!buffer) return false
+  try {
     await conn.sendMessage(
       m.chat,
-      { text, ...(contextInfo ? { contextInfo } : {}), ...(mentions.length ? { mentions } : {}) },
+      { image: buffer, mimetype: 'image/jpeg', caption: `${config.botEmoji} *${config.botName}*` },
+      { quoted: m.raw }
+    )
+    return true
+  } catch {
+    return false
+  }
+}
+
+const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
+  await sendBanner({ m, conn })
+
+  if (conn) {
+    await conn.sendMessage(
+      m.chat,
+      { text, ...(mentions.length ? { mentions } : {}) },
       { quoted: m.raw }
     )
   } else {
