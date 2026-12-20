@@ -1,38 +1,63 @@
 import config from '../../config.js'
 import { buildAllCategoryMenus, buildCategoryMenu, buildMainMenu } from '../../lib/menu.js'
 import { getVisiblePlugins } from '../../lib/plugins.js'
-import { getBannerBuffer } from '../../lib/banner.js'
+import { bannerContext, getBannerBuffer } from '../../lib/banner.js'
 import { sendButtons } from '../../lib/buttons.js'
 
-// Envía el banner como foto real (no como miniatura de enlace), así WhatsApp
-// no lo comprime a un tamaño diminuto. Luego manda el texto del menú.
-const sendBanner = async ({ m, conn }) => {
+// Envía el banner y el texto del menú en UN solo mensaje: la foto lleva el
+// menú como pie de foto. Si WhatsApp rechaza un texto largo como pie de foto,
+// se manda el texto con el banner pegado como vista previa (también un solo
+// mensaje).
+const sendBanner = async ({ m, conn }, text, mentions = []) => {
   if (!conn) return false
   const buffer = await getBannerBuffer()
-  if (!buffer) return false
-  try {
-    await conn.sendMessage(
-      m.chat,
-      { image: buffer, mimetype: 'image/jpeg', caption: `${config.botEmoji} *${config.botName}*` },
-      { quoted: m.raw }
-    )
-    return true
-  } catch {
-    return false
+  if (buffer) {
+    try {
+      await conn.sendMessage(
+        m.chat,
+        {
+          image: buffer,
+          mimetype: 'image/jpeg',
+          caption: text,
+          ...(mentions.length ? { mentions } : {})
+        },
+        { quoted: m.raw }
+      )
+      return true
+    } catch {
+      /* se intenta como texto con banner pegado */
+    }
   }
+
+  const contextInfo = await bannerContext()
+  if (contextInfo) {
+    try {
+      await conn.sendMessage(
+        m.chat,
+        { text, contextInfo, ...(mentions.length ? { mentions } : {}) },
+        { quoted: m.raw }
+      )
+      return true
+    } catch {
+      return false
+    }
+  }
+  return false
 }
 
 const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
-  await sendBanner({ m, conn })
+  const sent = await sendBanner({ m, conn }, text, mentions)
 
-  if (conn) {
-    await conn.sendMessage(
-      m.chat,
-      { text, ...(mentions.length ? { mentions } : {}) },
-      { quoted: m.raw }
-    )
-  } else {
-    await m.reply(text)
+  if (!sent) {
+    if (conn) {
+      await conn.sendMessage(
+        m.chat,
+        { text, ...(mentions.length ? { mentions } : {}) },
+        { quoted: m.raw }
+      )
+    } else {
+      await m.reply(text)
+    }
   }
 
   if (buttons.length && conn) {
