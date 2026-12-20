@@ -15,7 +15,12 @@ export default {
 
     if (option === 'del' || option === 'delete' || option === 'remove' || option === 'borrar') {
       await removeBanner()
-      return m.reply('🗑️ Banner eliminado. El menú volverá a enviarse sin imagen.')
+      return m.reply('🗑️ Banner eliminado. El menú usará el banner de Bob Esponja 🧽.')
+    }
+
+    if (option === 'default' || option === 'reset' || option === 'defecto' || option === 'bob') {
+      await removeBanner()
+      return m.reply('✅ Banner restablecido al de Bob Esponja 🧽. Pruébalo con *#menu*.')
     }
 
     const quoted = m.quoted?.isMedia ? m.quoted : null
@@ -37,7 +42,8 @@ export default {
           '',
           '▸ Responde a una *imagen* con *#setbanner*',
           '▸ O usa *#setbanner https://enlace/de/imagen.jpg*',
-          '▸ Para quitarlo: *#setbanner del*'
+          '▸ Para quitarlo: *#setbanner del*',
+          '▸ Banner de Bob Esponja: *#setbanner default*'
         ].join('\n')
       )
     }

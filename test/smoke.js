@@ -42,7 +42,7 @@ import {
   progressOf,
   setCompliance
 } from '../lib/academy.js'
-import { bannerFile, getBannerBuffer, getBannerPath, removeBanner, saveBanner } from '../lib/banner.js'
+import { bannerFile, defaultBannerFile, getBannerBuffer, getBannerPath, removeBanner, saveBanner } from '../lib/banner.js'
 import {
   DESCRIPTION_LIMIT,
   DESCRIPTION_PRESETS,
@@ -273,6 +273,8 @@ const main = async () => {
   } else {
     check('Sin banner configurado devuelve null', (await getBannerBuffer()) === null)
   }
+  check('El banner por defecto de Bob Esponja viene incluido', await fs.pathExists(defaultBannerFile))
+  check('El banner no lleva enlace a GitHub', !config.menu.bannerUrl || !/github/i.test(config.menu.bannerUrl))
   const fakeImage = await sharp({
     create: { width: 800, height: 400, channels: 3, background: { r: 20, g: 120, b: 200 } }
   })
@@ -287,7 +289,7 @@ const main = async () => {
   check('El banner sobrevive al reinicio del bot', guardadoEnDisco.settings.banner === bannerPrueba)
   await removeBanner(bannerPrueba)
   check('El banner se puede borrar', (await fs.pathExists(bannerPrueba)) === false)
-  if (bannerOriginal && (await fs.pathExists(bannerOriginal))) {
+  if (bannerOriginal && bannerOriginal !== defaultBannerFile && (await fs.pathExists(bannerOriginal))) {
     await saveBanner(await fs.readFile(bannerOriginal), bannerOriginal)
   }
 

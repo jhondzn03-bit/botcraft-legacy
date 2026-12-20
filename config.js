@@ -208,7 +208,8 @@ const config = {
   // ─── Menú ─────────────────────────────────────────────────────
   menu: {
     footer: 'Fondo de Bikini 🍍',
-    bannerUrl: env.BANNER_URL || 'https://github.com',
+    // Enlace opcional del banner. Vacío = solo se envía la imagen, sin enlace.
+    bannerUrl: env.BANNER_URL || '',
     // Botones reales (nativeFlow). Se puede desactivar con MENU_BUTTONS=0.
     buttons: env.MENU_BUTTONS !== '0',
     // Grupo oficial de la academia: el tutor lo comparte cuando alguien se traba.

@@ -26,6 +26,7 @@ import {
   waitForSocketOpen
 } from './lib/pairing.js'
 import { banner, connectedBox, disconnectedBox, log, pairingCodeBox } from './lib/print.js'
+import { applyDefaultPfp } from './lib/banner.js'
 import { createPairingPanel } from './lib/pairing-panel.js'
 import { savePairingCode } from './lib/pairing-code.js'
 import { cleanTempMedia } from './lib/sticker.js'
@@ -567,6 +568,9 @@ const onConnectionUpdate = async (update) => {
     }
     log.success(`Sesión activa y guardada en ./${config.sessionDir}`)
     log.muted(`Comandos: ${db.data?.stats?.commands || 0} | Uptime: ${getUptime()}`)
+    applyDefaultPfp(sock)
+      .then((applied) => applied && log.success('Foto de perfil de Bob Esponja aplicada'))
+      .catch((error) => log.warn(`Foto de perfil: ${error.message}`))
     startSubs(sock).catch((error) => log.warn(`Subbots: ${error.message}`))
     return
   }
