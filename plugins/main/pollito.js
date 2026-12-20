@@ -9,17 +9,14 @@ export default {
   cooldown: 3,
 
   async run(m, { conn, args, prefix, db }) {
-    // Inicializar base de datos
+    // Inicializar base de datos y usuario
     db.data ??= {}
     db.data.users ??= {}
-
-    // Inicializar usuario
     db.data.users[m.sender] ??= {}
 
     const user = db.data.users[m.sender]
 
     user.coins ??= 0
-
     user.pollito ??= {
       nivel: 1,
       hambre: 50,
@@ -31,7 +28,7 @@ export default {
     const p = user.pollito
     const accion = args[0]?.toLowerCase()
 
-    // BOTONES
+    // MENU DE BOTONES
     const botones = [
       {
         buttonId: `${prefix}pollito alimentar`,
@@ -65,7 +62,7 @@ export default {
       return m.reply(
         `🍎 *¡ALIMENTASTE A TU POLLITO!*
 
-🐣 Tu pollito está comiendo feliz.
+🐣 ${p.nombre} está comiendo feliz.
 ❤️ Felicidad: ${p.felicidad}/100
 🍎 Hambre: ${p.hambre}/100
 
@@ -90,7 +87,7 @@ export default {
       return m.reply(
         `🎮 *¡JUGASTE CON TU POLLITO!*
 
-🐣 Se divirtió muchísimo.
+🐣 ${p.nombre} se divirtió muchísimo.
 💖 Felicidad: ${p.felicidad}/100
 🍎 Hambre: ${p.hambre}/100
 
@@ -119,7 +116,7 @@ export default {
       return m.reply(
         `🎁 *¡RECOMPENSA DIARIA!*
 
-🐣 Tu pollito te regaló monedas.
+🐣 ${p.nombre} te regaló monedas.
 
 💰 +100 coins
 
@@ -127,7 +124,7 @@ export default {
       )
     }
 
-    // SUBIR NIVEL CON COINS
+    // SUBIR NIVEL
     if (accion === 'nivel') {
       const precio = p.nivel * 100
 
@@ -143,7 +140,8 @@ export default {
       return m.reply(
         `⭐ *¡TU POLLITO SUBIÓ DE NIVEL!*
 
-🐣 Nivel: ${p.nivel}
+🐣 Nombre: ${p.nombre}
+⭐ Nivel: ${p.nivel}
 💰 Gastaste: ${precio} coins
 
 ¡Tu pollito está creciendo!`
@@ -161,7 +159,9 @@ export default {
       }
 
       if (nombre.length > 20) {
-        return m.reply('❌ El nombre máximo es de 20 caracteres.')
+        return m.reply(
+          '❌ El nombre máximo es de 20 caracteres.'
+        )
       }
 
       p.nombre = nombre
@@ -171,7 +171,7 @@ export default {
       )
     }
 
-    // MENÚ PRINCIPAL
+    // MENU PRINCIPAL
     return conn.sendMessage(m.chat, {
       text: `🐣 *${config.botName} · POLLITO SIMULATOR*
 
@@ -192,7 +192,7 @@ export default {
 
 *Selecciona una opción:*`,
       footer: '🐣 Pollito Simulator',
-      buttons,
+      buttons: botones,
       headerType: 1
     }, { quoted: m.raw })
   }
