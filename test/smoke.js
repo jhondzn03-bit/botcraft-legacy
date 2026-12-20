@@ -536,6 +536,71 @@ const main = async () => {
   )
   check('El sorteo no se elige al propio bot', ganadorSorteo !== sorteoConn.user.id)
 
+  // Registro semanal: guarda datos, muestra botones y asigna el día.
+  const sorteoChat = '120363000000000000@g.us'
+  db.data.sorteos = db.data.sorteos || {}
+  delete db.data.sorteos[sorteoChat]
+  salida.length = 0
+  const enviosSorteo = []
+  const registroConn = { sendMessage: async (_chat, content) => { enviosSorteo.push(content) } }
+  await sorteoPlugin.run(fakeMsg('50311111111@s.whatsapp.net', ''), {
+    conn: registroConn,
+    metadata,
+    args: ['Ana', '|', '+503', '1111', '2222', '|', 'Netflix'],
+    text: 'Ana | +503 1111 2222 | Netflix'
+  })
+  const registroTexto = salida.join('\n')
+  check(
+    'El registro de sorteo guarda nombre, número y premio',
+    registroTexto.includes('SORTEO AGREGADO') &&
+      registroTexto.includes('Ana') &&
+      registroTexto.includes('+503 1111 2222') &&
+      registroTexto.includes('Netflix') &&
+      db.data.sorteos[sorteoChat]?.entries?.length === 1
+  )
+  const botonesDia = enviosSorteo.flatMap((content) => content.nativeFlow || [])
+  check(
+    'El registro muestra botones para los días de la semana',
+    botonesDia.length === 7 && botonesDia.some((button) => /^sorteo dia \d+ 0$/.test(button.id || ''))
+  )
+  salida.length = 0
+  await sorteoPlugin.run(fakeMsg('50322222222@s.whatsapp.net', ''), {
+    conn: registroConn,
+    metadata,
+    args: ['dia', '1', '0'],
+    text: 'dia 1 0'
+  })
+  check(
+    'Otro usuario no puede elegir el día de un sorteo ajeno',
+    salida.join('\n').includes('Solo la persona') && db.data.sorteos[sorteoChat].entries[0].day === null
+  )
+  salida.length = 0
+  await sorteoPlugin.run(fakeMsg('50311111111@s.whatsapp.net', ''), {
+    conn: registroConn,
+    metadata,
+    args: ['dia', '1', '0'],
+    text: 'dia 1 0'
+  })
+  check(
+    'El dueño del sorteo anota el día con el botón',
+    db.data.sorteos[sorteoChat].entries[0].day === 0 && salida.join('\n').includes('LUNES')
+  )
+  salida.length = 0
+  await sorteoPlugin.run(fakeMsg('50311111111@s.whatsapp.net', ''), {
+    conn: registroConn,
+    metadata,
+    args: ['list'],
+    text: 'list'
+  })
+  const listaTexto = salida.join('\n')
+  check(
+    'La lista semanal muestra el sorteo en su día',
+    listaTexto.includes('Registro de actividad semanal') &&
+      listaTexto.includes('LUNES') &&
+      listaTexto.includes('Ana | +503 1111 2222 | Netflix')
+  )
+  delete db.data.sorteos[sorteoChat]
+
   group('Tienda (.shop)')
   const shopPlugin = getPlugin('shop')
   check('El comando shop existe con todos sus alias', ['shop', 'menushop', 'setpago', 'netflix', 'addfactura', 'shopdel'].every((name) => getPlugin(name)?.name === 'shop'))

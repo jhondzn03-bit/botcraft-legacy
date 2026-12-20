@@ -3,6 +3,8 @@ import path from 'path'
 import { pathToFileURL } from 'url'
 import { commands as registeredCommands } from '../../lib/plugins.js'
 
+const SELF_FILE = path.resolve(path.dirname(new URL(import.meta.url).pathname), 'dixbot.js')
+const PLUGINS_ROOT = path.resolve(path.dirname(SELF_FILE), '..')
 const MODULES_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../vendor/dix-bot/modules')
 
 const commandMap = new Map() // lowercase name/alias -> run function
@@ -64,12 +66,28 @@ for (const file of files.sort()) {
   }
 }
 
-// Aliases used by plugins that load after this one (stickers, owner...).
-const LATE_RESERVED = new Set(['s', 'stiker', 'wm'])
+// Detect aliases taken by BOTCRAFT plugins: those already loaded and those
+// that load after this file (sistema, stickers, subbots...).
+const reserved = new Set(registeredCommands.keys())
+for (const file of (await walk(PLUGINS_ROOT)).sort()) {
+  if (file <= SELF_FILE) continue
+  try {
+    const mod = await import(pathToFileURL(file).href)
+    const plugin = mod.default || mod.plugin || mod
+    if (plugin?.name) reserved.add(String(plugin.name).toLowerCase().trim())
+    const aliases = Array.isArray(plugin?.alias) ? plugin.alias : String(plugin?.alias || '').split(',')
+    for (const a of aliases) {
+      const al = String(a).toLowerCase().trim()
+      if (al) reserved.add(al)
+    }
+  } catch {
+    /* si el plugin no se puede importar, loadPlugins reportará el error */
+  }
+}
 
 // Drop aliases already taken by BOTCRAFT plugins to avoid load errors.
 const allAliases = [...new Set([...commandMap.keys()])].filter(
-  (a) => a !== 'dixbot' && !registeredCommands.has(a) && !LATE_RESERVED.has(a)
+  (a) => a !== 'dixbot' && !reserved.has(a)
 )
 
 export default {
