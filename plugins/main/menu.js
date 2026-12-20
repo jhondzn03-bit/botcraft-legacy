@@ -3,10 +3,17 @@ import { getVisiblePlugins } from '../../lib/plugins.js'
 import { bannerContext } from '../../lib/banner.js'
 import { sendButtons } from '../../lib/buttons.js'
 
-const send = async ({ m, conn }, text, buttons = []) => {
+const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
   const contextInfo = await bannerContext()
-  if (!contextInfo) await m.reply(text)
-  else await conn.sendMessage(m.chat, { text, contextInfo }, { quoted: m.raw })
+  if (conn && (contextInfo || mentions.length)) {
+    await conn.sendMessage(
+      m.chat,
+      { text, ...(contextInfo ? { contextInfo } : {}), ...(mentions.length ? { mentions } : {}) },
+      { quoted: m.raw }
+    )
+  } else {
+    await m.reply(text)
+  }
 
   if (buttons.length && conn) {
     await sendButtons(conn, m.chat, {
@@ -59,16 +66,19 @@ export default {
       return send(ctx, buildCategoryMenu({ category, prefix }), categoryShortcuts())
     }
 
+    const senderNumber = m.senderNumber || String(m.sender || '').split('@')[0]
     return send(
       ctx,
       buildMainMenu({
         categories: list,
         prefix,
         userName: m.pushName || 'Usuario',
+        mention: senderNumber,
         mode: m.isGroup ? 'Grupo' : 'Privado',
         total
       }),
-      mainShortcuts()
+      mainShortcuts(),
+      m.sender ? [m.sender] : []
     )
   }
 }
