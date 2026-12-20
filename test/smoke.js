@@ -294,7 +294,7 @@ const main = async () => {
   group('Personalización rápida del bot')
   const defaults = brandDefaults()
   check('El emoji del bot viene configurado', config.botEmoji === defaults.botEmoji && Boolean(config.botEmoji))
-  check('El nombre de spam viene configurado', config.spamName === 'SPAM SPARKY')
+  check('El nombre de spam viene configurado', config.spamName === 'PLANKTON SPAM')
   await saveBrand({ botName: 'MI BOT TEST', botEmoji: '🤖', spamName: 'SPAM TEST' })
   check('setnamebot cambia el nombre del bot', config.botName === 'MI BOT TEST')
   check('setemojibot cambia el emoji del bot', config.botEmoji === '🤖' && config.headerEmoji === '🤖')
@@ -348,7 +348,7 @@ const main = async () => {
   check('La clase 1 existe', Boolean(getLesson(1)?.lesson))
   check('Una clase fuera de rango no existe', getLesson(999) === null)
   const lessonText = buildLessonMessage({ index: getLesson(2) })
-  check('La clase muestra el nombre de la academia', lessonText.includes('BOTCRAFT ACADEMY'))
+  check('La clase muestra el nombre de la academia', lessonText.includes('ACADEMIA DE BIKINI'))
   check('La clase muestra la tarea', lessonText.includes('TAREA'))
   const lessonList = buildLessonList()
   check(
@@ -1031,7 +1031,7 @@ const main = async () => {
   const diag = await answerQuestion({ chat: 'test-diag', question: 'porque no me deja nano', jid: '50375638328@s.whatsapp.net' })
   check('Una duda corta recibe el diagnóstico', diag.source === 'diagnóstico' && diag.parts.join('').includes('pantalla'))
   const prompt = buildSystemPrompt()
-  check('El prompt incluye el temario', prompt.includes('BOTCRAFT IA') && prompt.includes('Clase 1:'))
+  check('El prompt incluye el temario', prompt.includes('SPONGEBOB IA') && prompt.includes('Clase 1:'))
   check('El temario respeta el límite', buildKnowledgeBase(600).length <= 600)
   const tutorChat = {
     isGroup: false,

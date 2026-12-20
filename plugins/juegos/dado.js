@@ -9,7 +9,7 @@ const render = (rolls, faces, total) => {
   const symbols = faces === 6 ? rolls.map((value) => DICE[value - 1]).join(' ') : rolls.map((v) => `\`${v}\``).join(' + ')
   return [
     `╭${BOX}╮`,
-    '┃ 🎲 *BOTCRAFT LEGACY* · DADOS',
+    '┃ 🎲 *SPONGEBOB BOT 🧽* · DADOS DE BIKINI',
     `╰${BOX}╯`,
     '',
     `🎯 *Tirada*: ${rolls.length} ${rolls.length === 1 ? 'dado' : 'dados'} de ${faces} caras`,

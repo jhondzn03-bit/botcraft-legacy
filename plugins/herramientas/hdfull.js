@@ -35,7 +35,7 @@ export default {
       {
         document: enhanced,
         mimetype: 'image/png',
-        fileName: `botcraft-hdfull-${after.width}x${after.height}.png`,
+        fileName: `spongebob-hdfull-${after.width}x${after.height}.png`,
         caption: [
           '💎 *HD Full 4×*',
           '',

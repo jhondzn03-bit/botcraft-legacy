@@ -6,7 +6,7 @@ export default {
   name: 'info',
   alias: ['botinfo', 'estado'],
   category: 'main',
-  desc: 'Muestra la información y el estado de BOTCRAFT LEGACY',
+  desc: 'Muestra la información y el estado de SPONGEBOB BOT 🧽 (Fondo de Bikini)',
   usage: 'info',
   cooldown: 3,
   async run(m, { conn, prefix, db }) {
@@ -20,7 +20,8 @@ export default {
       `┃  ⚡ v${config.version}`,
       `╰${'═'.repeat(24)}╯`,
       '',
-      `👤 *Cuenta*     : ${user.name || 'BOTCRAFT'}`,
+      `👤 *Cuenta*     : ${user.name || 'SPONGEBOB BOT 🧽'}`,
+      '🍍 *Mundo*      : Fondo de Bikini',
       `📱 *Número*     : +${number || '-'}`,
       `📦 *Comandos*   : ${getVisiblePlugins().length}`,
       `🔑 *Prefijos*   : ${config.prefix.join(' ')}`,
@@ -34,7 +35,7 @@ export default {
       '',
       `👑 *Propietario*: +${config.owners[0]?.number || '-'}`,
       '',
-      `${config.headerEmoji} *${config.botName}* • ${formatDuration(process.uptime())} en línea`
+      `${config.headerEmoji} *${config.botName}* • 🍍 Fondo de Bikini • ${formatDuration(process.uptime())} en línea`
     ].join('\n')
     await m.reply(text)
   }

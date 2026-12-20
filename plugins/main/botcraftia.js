@@ -13,7 +13,7 @@ import {
 
 const HELP = (prefix) =>
   [
-    '🧠 *BOTCRAFT IA · tutor del taller*',
+    '🧠 *SPONGEBOB IA · tutor de Fondo de Bikini*',
     '',
     'Actívalo y luego escribe tu duda normal. El bot te responde con las clases.',
     '',
@@ -32,7 +32,7 @@ const HELP = (prefix) =>
   ].join('\n')
 
 const ON_TEXT = [
-  '🟢 *BOTCRAFT IA activada en este chat.*',
+  '🟢 *SPONGEBOB IA activada en este chat.*',
   '',
       'Escribe tu duda directamente. Por ejemplo:',
     '• "me sale error al instalar baileys"',
@@ -44,7 +44,7 @@ const ON_TEXT = [
   '_Responde solo mientras esté activa. Apágala con #botcraftia off._'
 ].join('\n')
 
-const OFF_TEXT = '🔴 *BOTCRAFT IA desactivada.* El chat vuelve a la normalidad. Puedes prenderla otra vez con *#botcraftia on*.'
+const OFF_TEXT = '🔴 *SPONGEBOB IA desactivada.* El chat vuelve a la normalidad. Puedes prenderla otra vez con *#botcraftia on*.'
 
 export default {
   name: 'botcraftia',
@@ -83,7 +83,7 @@ export default {
       const status = iaStatus()
       return m.reply(
         [
-          '🧠 *Estado de BOTCRAFT IA*',
+          '🧠 *Estado de SPONGEBOB IA*',
           '',
           `· Chat: *${isIaOn(m) ? 'activo' : 'apagado'}*`,
           `· Motor: *${status.mode}*`,

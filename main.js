@@ -185,7 +185,7 @@ const askPhoneNumber = async () => {
   const box = [
     '',
     chalk.cyanBright('╭──────────────────────────────────────────────────────╮'),
-    chalk.cyanBright('│ ') + chalk.bold.white('🔐 VINCULACIÓN POR PAIRING CODE — BOTCRAFT LEGACY'),
+    chalk.cyanBright('│ ') + chalk.bold.white('🍍 VINCULACIÓN POR PAIRING CODE — FONDO DE BIKINI'),
     chalk.cyanBright('├──────────────────────────────────────────────────────┤'),
     chalk.cyanBright('│ ') + ' Ingresa el número de WhatsApp del bot.',
     chalk.cyanBright('│ ') + ' Debe incluir el *código de país*, sin el símbolo +.',
@@ -557,7 +557,7 @@ const onConnectionUpdate = async (update) => {
     lastPongAt = Date.now()
     if (sock) sock.__linked = true
     const me = sock?.user || {}
-    const name = me.name || me.verifiedName || 'BOTCRAFT'
+    const name = me.name || me.verifiedName || 'SPONGEBOB BOT 🧽'
     const number = String(me.id || '').split('@')[0].split(':')[0]
     activity.connection({ status: 'open', user: me.id, number })
     connectedBox(name, number)
@@ -739,7 +739,7 @@ const shutdown = async (signal) => {
   if (stopping) return
   stopping = true
   stopWatchdog()
-  log.warn(`Recibido ${signal}. Cerrando BOTCRAFT LEGACY...`)
+  log.warn(`Recibido ${signal}. Cerrando SPONGEBOB BOT 🧽...`)
   activity.record('stop', { signal })
   activity.setStatus({ connected: false, stoppedAt: Date.now() })
   try {
@@ -769,7 +769,7 @@ const acquireInstanceLock = () => {
     if (pid && pid !== process.pid) {
       try {
         process.kill(pid, 0)
-        log.error(`Ya hay una instancia de BOTCRAFT LEGACY activa (PID ${pid}).`)
+        log.error(`Ya hay una instancia de SPONGEBOB BOT 🧽 activa (PID ${pid}).`)
         log.info('Detenla antes de iniciar otra, o usa: kill ' + pid)
         process.exit(1)
       } catch (error) {

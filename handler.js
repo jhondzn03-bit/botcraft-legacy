@@ -506,7 +506,7 @@ export const groupText = ({ chat, action, participant, groupName, groupSize, bot
       `👥 Miembros : *${groupSize || 1}*`,
       `📅 Fecha    : ${new Date().toLocaleDateString('es-ES')}`,
       ``,
-      `📚 Academia : *${config.prefix[0]}clase 1* · curso para crear tu bot`,
+      `🍍 Academia : *${config.prefix[0]}clase 1* · curso para crear tu bot en Fondo de Bikini`,
       `🧰 Comandos : *${config.prefix[0]}menucat*`,
       ``,
       `ℹ️ Lee las reglas del grupo y pasa por el taller.`,

@@ -1,5 +1,5 @@
 /**
- * BOTCRAFT LEGACY — Configuración principal
+ * SPONGEBOB BOT 🧽 — Configuración principal (Fondo de Bikini)
  * Todos los valores se pueden sobrescribir con variables de entorno
  * (definidas en el panel del hosting o en el archivo .env).
  */
@@ -29,13 +29,13 @@ const config = {
   botName: env.BOT_NAME || 'SPONGEBOB BOT',
   shortName: 'SPONGEBOB',
   version: '1.0.0',
-  author: 'BOTCRAFT',
-  description: 'Bot de WhatsApp multi-dispositivo con vinculación por Pairing Code',
+  author: 'Fondo de Bikini',
+  description: '🧽 Bot de WhatsApp de Fondo de Bikini con vinculación por Pairing Code y academia para crear tu bot',
   headerEmoji: env.BOT_EMOJI || '🧽',
   // Emoji de la marca del bot (menú, cajas, SPAM SPARKY). Se cambia con .setemojibot.
   botEmoji: env.BOT_EMOJI || '🧽',
   // Nombre de SPAM SPARKY. Se cambia con .setspamname.
-  spamName: env.SPAM_NAME || 'SPAM SPARKY',
+  spamName: env.SPAM_NAME || 'PLANKTON SPAM',
 
   // ─── Acceso ───────────────────────────────────────────────────
   owners: ownerNumbers,
@@ -182,8 +182,8 @@ const config = {
 
   // ─── Stickers ─────────────────────────────────────────────────
   sticker: {
-    packname: env.STICKER_PACK || 'BOTCRAFT LEGACY',
-    author: env.STICKER_AUTHOR || 'BOTCRAFT',
+    packname: env.STICKER_PACK || 'BOB ESPONJA 🧽',
+    author: env.STICKER_AUTHOR || 'Fondo de Bikini',
     maxVideoSeconds: 7,
     // Duración máxima del audio de un sticker con sonido.
     maxAudioSeconds: Number(env.STICKER_AUDIO_SECONDS || 10)
@@ -207,7 +207,7 @@ const config = {
 
   // ─── Menú ─────────────────────────────────────────────────────
   menu: {
-    footer: 'Bot de WhatsApp',
+    footer: 'Fondo de Bikini 🍍',
     bannerUrl: env.BANNER_URL || 'https://github.com',
     // Botones reales (nativeFlow). Se puede desactivar con MENU_BUTTONS=0.
     buttons: env.MENU_BUTTONS !== '0',
