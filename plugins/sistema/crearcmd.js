@@ -3,6 +3,7 @@ import path from 'path'
 import config from '../../config.js'
 import { CATEGORIES, categoryIds, getPlugin, getPluginList } from '../../lib/plugins.js'
 import { openUploadSession } from '../../lib/file-upload.js'
+import { sendFlow } from '../../lib/buttons.js'
 
 const COPY_MAX = 3000
 
@@ -149,30 +150,28 @@ const guideText = (prefix, total) =>
   ].join('\n')
 
 /**
- * Envía el texto de forma fiable. WhatsApp rechaza o ignora los mensajes
- * interactivos (nativeFlow) cuando el texto supera ~1000 caracteres, así que
- * los textos largos van primero como mensaje normal y el botón de copiar va
- * aparte en un mensaje corto.
+ * Envía el botón de copiar como mensaje interactivo aparte (el texto largo va
+ * antes como mensaje normal). Si el botón falla, avisa que copie del texto.
  */
 const sendCopyButton = async (conn, m, copy, label, footer) => {
   const values = [...new Set([String(copy), String(copy).slice(0, COPY_MAX)])]
   for (const value of values) {
     if (!value) continue
     try {
-      await conn.sendMessage(
-        m.chat,
-        {
-          text: `📋 ${label}`,
-          footer,
-          nativeFlow: [{ text: label, copy: value }]
-        },
-        { quoted: m.raw }
-      )
+      await sendFlow(conn, m.chat, {
+        text: `📋 ${label}`,
+        footer,
+        buttons: [{ text: label, copy: value }],
+        quoted: m.raw
+      })
       return true
     } catch {
       /* se intenta con la copia corta */
     }
   }
+  await conn
+    .sendMessage(m.chat, { text: `📋 ${label}: copia el código del mensaje anterior.` }, { quoted: m.raw })
+    .catch(() => {})
   return false
 }
 
@@ -185,15 +184,12 @@ const sendSingle = async (conn, m, text, { copy, label = '📋 Copiar código' }
     for (const value of values) {
       if (!value) continue
       try {
-        await conn.sendMessage(
-          m.chat,
-          {
-            text,
-            footer,
-            nativeFlow: [{ text: label, copy: value }]
-          },
-          { quoted: m.raw }
-        )
+        await sendFlow(conn, m.chat, {
+          text,
+          footer,
+          buttons: [{ text: label, copy: value }],
+          quoted: m.raw
+        })
         return true
       } catch {
         /* se intenta con la copia corta o con texto normal */
