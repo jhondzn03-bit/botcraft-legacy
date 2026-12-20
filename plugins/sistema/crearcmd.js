@@ -2,6 +2,7 @@ import fs from 'fs-extra'
 import path from 'path'
 import config from '../../config.js'
 import { CATEGORIES, categoryIds, getPlugin, getPluginList } from '../../lib/plugins.js'
+import { openUploadSession } from '../../lib/file-upload.js'
 
 const COPY_MAX = 3000
 
@@ -94,6 +95,11 @@ const guideText = (prefix, total) =>
     `▸ *${prefix}crearcmd <comando>* — muestra la estructura completa de un comando que ya existe (ej: *${prefix}crearcmd .play*)`,
     `▸ *${prefix}crearcmd <nuevo> [categoría]* — muestra la plantilla lista para copiar (ej: *${prefix}crearcmd .play descargas*)`,
     `▸ *${prefix}crearcmd* — esta guía y la lista de los ${total} comandos que existen`,
+    '',
+    '*Subir un comando pegado (solo dueño):*',
+    `1. Escribe *${prefix}crearcmd* o *${prefix}crearcmd <nombre> [categoría]*.`,
+    '2. Pega el código completo del comando en el siguiente mensaje.',
+    '3. El bot lo guarda en `plugins/<categoría>/<nombre>.js`, lo recarga y lo sube solo a GitHub.',
     '',
     '*Estructura mínima de un plugin:*',
     '```js',
@@ -215,6 +221,7 @@ export default {
     const category = categoryIds.includes(askedCategory) ? askedCategory : 'main'
 
     if (!target) {
+      openUploadSession(m, {})
       await sendSingle(conn, m, guideText(p, all.length), {
         copy: SIMPLE_TEMPLATE,
         label: '📋 Copiar plantilla'
@@ -224,6 +231,7 @@ export default {
 
     const plugin = getPlugin(target)
     if (plugin) {
+      openUploadSession(m, { name: plugin.name, category: plugin.category })
       const file = rel(plugin.file)
       const source = await fs.readFile(plugin.file, 'utf8').catch(() => '')
       const imports = importsOf(source).map((spec) => {
@@ -271,6 +279,7 @@ export default {
     }
 
     const file = `plugins/${category}/${target}.js`
+    openUploadSession(m, { name: target, category })
     const template = templateCode(target, category)
     const guide = [
       `🧩 *PLANTILLA PARA CREAR UN COMANDO — ${config.botName}*`,
@@ -291,6 +300,7 @@ export default {
       '9. Guarda: el watcher lo recarga solo. Si no, usa `.plugins reload ' + target + '`.',
       '',
       '✅ No hace falta registrar nada en `lib/plugins.js` ni en el menú: se detecta solo.',
+      '📤 *O más fácil:* pega el código completo en el siguiente mensaje y lo guardo en ese archivo, lo recargo y lo subo a GitHub.',
       '🧪 Prueba en el chat y ejecuta `npm test` si quieres revisar que no rompa nada.',
       '',
       '📋 *Toca el botón de abajo para copiar la plantilla.*',

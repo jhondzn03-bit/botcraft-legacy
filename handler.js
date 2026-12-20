@@ -20,6 +20,7 @@ import activity from './lib/activity.js'
 import { handleChannelMessage } from './lib/channel.js'
 import { runStickerShortcut } from './lib/group-stickers.js'
 import { handleVirtualReaction } from './lib/numerovirtual.js'
+import { handleUploadFlow } from './lib/file-upload.js'
 import {
   analyzeScreenshot,
   answerQuestion,
@@ -435,6 +436,11 @@ const handleMessage = async (conn, raw) => {
     const admin = isGroupAdmin(metadata, m.sender)
     if (await enforceAntiLink({ conn, m, chat, metadata, admin, owner })) return
     if (await enforceAntiSpam({ conn, m, chat, metadata, admin, owner })) return
+  }
+
+  // Modo "pega el código": tras .crearcmd se guarda y sube el plugin solo.
+  if (m.senderNumber && !parseCommand(m.body, db.prefix)) {
+    if (await handleUploadFlow(conn, m)) return
   }
 
   const handled = await handleCommand(conn, m, metadata)
