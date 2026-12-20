@@ -655,6 +655,22 @@ const main = async () => {
   delete db.data.users['50344444444']
   delete db.data.users['50355555555']
 
+  group('Extras')
+  const extraRun = async (command) => {
+    salida.length = 0
+    await getPlugin(command).run(fakeMsg(ecoUser, ''), { args: [], text: '', db, metadata, max: {}, prefix: '.' })
+    return salida.join('\n')
+  }
+  check('Los comandos extras están cargados', ['botwsp', 'numerovirtual', 'redes', 'multijuegos'].every((name) => getPlugin(name)?.category === 'extras'))
+  const extraBot = await extraRun('botwsp')
+  check('botwsp muestra el nombre del bot y los subbots', extraBot.includes(config.botName) && extraBot.includes('Subbots'))
+  const extraNumbers = await extraRun('numerovirtual')
+  check('numerovirtual lista webs de números temporales', extraNumbers.includes('sms24.me') && extraNumbers.includes('receive-smss.com'))
+  const extraLinks = await extraRun('redes')
+  check('redes muestra el grupo oficial', extraLinks.includes(config.menu.groupUrl))
+  const extraGames = await extraRun('multijuegos')
+  check('multijuegos lista los juegos reales', extraGames.includes('.moneda') && extraGames.includes('Total:'))
+
   group('Tienda (.shop)')
   const shopPlugin = getPlugin('shop')
   check('El comando shop existe con todos sus alias', ['shop', 'menushop', 'setpago', 'netflix', 'addfactura', 'shopdel'].every((name) => getPlugin(name)?.name === 'shop'))
