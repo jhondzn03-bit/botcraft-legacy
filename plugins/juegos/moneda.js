@@ -3,7 +3,7 @@ import { randomInt } from '../../lib/functions.js'
 
 export default {
   name: 'moneda',
-  alias: ['coinflip', 'caraocruz'],
+  alias: ['monedita'],
   category: 'juegos',
   desc: 'Lanza una moneda al aire',
   usage: 'moneda',

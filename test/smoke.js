@@ -601,6 +601,60 @@ const main = async () => {
   )
   delete db.data.sorteos[sorteoChat]
 
+  group('Economía')
+  const ecoUser = '50344444444@s.whatsapp.net'
+  const ecoOther = '50355555555@s.whatsapp.net'
+  delete db.data.users['50344444444']
+  delete db.data.users['50355555555']
+  const ecoRun = async (command, args = [], sender = ecoUser, isOwner = false) => {
+    salida.length = 0
+    const plugin = getPlugin(command)
+    await plugin.run(fakeMsg(sender, args.join(' ')), {
+      args,
+      text: args.join(' '),
+      db,
+      metadata,
+      isOwner,
+      max: {}
+    })
+    return salida.join('\n')
+  }
+  check('Los comandos de economía están cargados', ['balance', 'economyinfo', 'daily', 'work', 'deposit', 'withdraw', 'givecoins', 'economyboard', 'coinflip'].every((name) => getPlugin(name)?.category === 'economia'))
+  const ecoDaily = await ecoRun('daily')
+  const ecoUserData = db.user(ecoUser)
+  check('daily da 100 monedas la primera vez', ecoDaily.includes('+100') && ecoUserData.coins === 100)
+  const ecoDaily2 = await ecoRun('daily')
+  check('daily bloquea el segundo intento del día', ecoDaily2.includes('Ya reclamaste') && ecoUserData.coins === 100)
+  const ecoDeposit = await ecoRun('deposit', ['40'])
+  check('deposit pasa monedas a la cartera al banco', ecoDeposit.includes('40') && ecoUserData.coins === 60 && ecoUserData.bank === 40)
+  const ecoWithdraw = await ecoRun('withdraw', ['all'])
+  check('withdraw saca todo el banco a la cartera', ecoWithdraw.includes('40') && ecoUserData.coins === 100 && ecoUserData.bank === 0)
+  const ecoWork = await ecoRun('work')
+  check('work suma entre 20 y 60 monedas', ecoWork.includes('Trabajaste') && ecoUserData.coins >= 120 && ecoUserData.coins <= 160)
+  const ecoWork2 = await ecoRun('work')
+  check('work tiene tiempo de espera', ecoWork2.includes('cansado'))
+  const ecoMention = async (command, args) => {
+    salida.length = 0
+    const msg = fakeMsg(ecoUser, args.join(' '))
+    msg.mentionedJid = [ecoOther]
+    await getPlugin(command).run(msg, { args, text: args.join(' '), db, metadata, isOwner: false, max: {} })
+    return salida.join('\n')
+  }
+  const ecoGive = await ecoMention('givecoins', ['@Luis', '25'])
+  check('givecoins transfiere monedas al usuario mencionado', ecoGive.includes('Transferiste') && db.user(ecoOther).coins === 25)
+  const ecoGiveBad = await ecoMention('givecoins', ['@Luis', '99999'])
+  check('givecoins rechaza saldo insuficiente', ecoGiveBad.includes('Solo tienes'))
+  const ecoBalance = await ecoRun('balance')
+  check('balance muestra cartera, banco y total', ecoBalance.includes('Cartera') && ecoBalance.includes('Banco') && ecoBalance.includes('Total'))
+  const ecoBoard = await ecoRun('economyboard')
+  check('economyboard lista a los usuarios con monedas', ecoBoard.includes('50344444444') && ecoBoard.includes('50355555555'))
+  const ecoFlipBad = await ecoRun('coinflip', [])
+  check('coinflip pide una cantidad válida', ecoFlipBad.includes('Uso'))
+  const ecoCantidadMal = await ecoRun('coinflip', ['999999'])
+  check('coinflip rechaza apuestas mayores al saldo', ecoCantidadMal.includes('Solo tienes'))
+  delete db.data.users['50344444444']
+  delete db.data.users['50355555555']
+
   group('Tienda (.shop)')
   const shopPlugin = getPlugin('shop')
   check('El comando shop existe con todos sus alias', ['shop', 'menushop', 'setpago', 'netflix', 'addfactura', 'shopdel'].every((name) => getPlugin(name)?.name === 'shop'))
