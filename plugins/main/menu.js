@@ -55,11 +55,13 @@ const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
 
   if (buttons.length && supportsButtons()) {
     try {
+      const image = await getBannerBuffer()
       await sendFlow(conn, m.chat, {
         text,
         buttons,
         quoted: m.raw,
-        mentions
+        mentions,
+        image
       })
       return
     } catch {
