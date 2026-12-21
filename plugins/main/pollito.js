@@ -1,5 +1,5 @@
 import config from '../../config.js'
-import { sendFlow } from '../../lib/buttons.js'
+import { sendButtons } from '../../lib/buttons.js'
 
 export default {
   name: 'pollito',
@@ -52,38 +52,35 @@ export default {
 👇 *Selecciona una opción:*`
 
       const botones = [
-        {
-          text: '🍎 Alimentar',
-          command: `${prefix}pollito alimentar`
-        },
-        {
-          text: '🎮 Jugar',
-          command: `${prefix}pollito jugar`
-        },
-        {
-          text: '🎁 Premio diario',
-          command: `${prefix}pollito diario`
-        },
-        {
-          text: '⭐ Subir nivel',
-          command: `${prefix}pollito nivel`
-        },
-        {
-          text: '✏️ Cambiar nombre',
-          command: `${prefix}pollito nombre`
-        }
+        { text: '🍎 Alimentar', id: 'pollito alimentar' },
+        { text: '🎮 Jugar', id: 'pollito jugar' },
+        { text: '🎁 Premio diario', id: 'pollito diario' },
+        { text: '⭐ Subir nivel', id: 'pollito nivel' },
+        { text: '✏️ Cambiar nombre', id: 'pollito nombre' }
       ]
 
+      const lista = [
+        `▸ ${prefix}pollito alimentar`,
+        `▸ ${prefix}pollito jugar`,
+        `▸ ${prefix}pollito diario`,
+        `▸ ${prefix}pollito nivel`,
+        `▸ ${prefix}pollito nombre <nombre>`
+      ].join('\n')
+
+      if (!conn) return m.reply(`${texto}\n\n${lista}`)
+
       try {
-        return await sendFlow(conn, m.chat, {
-          text: texto,
+        const sent = await sendButtons(conn, m.chat, {
+          text: `${texto}\n\n${lista}`,
           footer: '🐣 Pollito Simulator',
           buttons: botones,
           quoted: m.raw
         })
-      } catch (e) {
-        return m.reply(texto)
+        if (sent) return sent
+      } catch {
+        /* cae a texto normal */
       }
+      return m.reply(`${texto}\n\n${lista}`)
     }
 
     // ALIMENTAR
