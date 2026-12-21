@@ -45,25 +45,26 @@ const sendBanner = async ({ m, conn }, text, mentions = []) => {
   return false
 }
 
+// El menú va como texto normal y los botones van aparte, en un mensaje corto:
+// así WhatsApp siempre muestra el panel de botones como en la referencia.
 const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
   if (!conn) {
     await m.reply(text)
     return
   }
 
+  await conn.sendMessage(
+    m.chat,
+    { text, ...(mentions.length ? { mentions } : {}) },
+    { quoted: m.raw }
+  )
+
   if (buttons.length) {
     await sendButtons(conn, m.chat, {
-      text,
+      text: `${config.botEmoji} *${config.botName}* • elige una opción 🍍`,
       buttons,
-      quoted: m.raw,
-      mentions
+      quoted: m.raw
     })
-  } else {
-    await conn.sendMessage(
-      m.chat,
-      { text, ...(mentions.length ? { mentions } : {}) },
-      { quoted: m.raw }
-    )
   }
 }
 
