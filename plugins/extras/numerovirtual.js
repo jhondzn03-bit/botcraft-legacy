@@ -5,7 +5,8 @@ import {
   fetchMessages,
   getFreeNumbers,
   assignEmojis,
-  createBoard
+  createBoard,
+  watchNumber
 } from '../../lib/numerovirtual.js'
 
 export { fetchMessages, extractCodes }
@@ -17,7 +18,7 @@ export default {
   name: 'numerovirtual',
   alias: ['numvirtual', 'numerostemporal', 'tempmail'],
   category: 'extras',
-  desc: 'Muestra números virtuales libres (sin SMS pedidos) por reacción, o los SMS de un número',
+  desc: 'Muestra números virtuales activos (con SMS recientes) por reacción, o los SMS de un número',
   usage: 'numerovirtual [número]',
   cooldown: 5,
   async run(m, ctx = {}) {
@@ -25,7 +26,7 @@ export default {
     const digits = raw.replace(/\D/g, '')
 
     if (!digits) {
-      await m.reply('⏳ Buscando números libres sin SMS pedidos...')
+      await m.reply('⏳ Buscando números activos con SMS recientes...')
       let numbers = []
       try {
         numbers = await getFreeNumbers({ limit: 8 })
@@ -59,15 +60,15 @@ export default {
           `│˚.${i + 1}. ${item.emoji} ${item.flag} *${item.pretty}*`
       )
       const text = [
-        '╭─ ୨୧ 𝐍ú𝐦𝐞𝐫𝐨𝐬 𝐥𝐢𝐛𝐫𝐞𝐬 ‹𝟹  ─ ─ ╮',
-        '│˚.📱 Números sin SMS pedidos todavía',
+        '╭─ ୨୧ 𝐍ú𝐦𝐞𝐫𝐨𝐬 𝐚𝐜𝐭𝐢𝐯𝐨𝐬 ‹𝟹  ─ ─ ╮',
+        '│˚.📱 Números que recibieron SMS hace poco',
         ...lines,
         '╰─ ─ ─ ─ ─ ─ ─ ─ ୨୧ ─ ─ ╯',
         '',
         '👉 Reacciona con el emoji de un número para recibirlo.',
         '✅ El bot marca ✅ cuando alguien lo usa.',
-        '📩 Luego pide tu SMS con ese número y lee el código con',
-        '   *.numerovirtual <número>*.',
+        '📩 Pide tu SMS con ese número y el bot te avisa',
+        '   cuando llegue el código.',
         '',
         '⚠️ Los SMS son públicos: no los uses para cuentas importantes.'
       ].join('\n')
@@ -82,6 +83,8 @@ export default {
     }
 
     await m.reply('⏳ Buscando SMS del número...')
+    const mention = m.sender ? [m.sender] : []
+    const watching = watchNumber({ conn: ctx.conn, chat: m.chat, digits, mention })
     try {
       const { title, messages } = await fetchMessages(digits)
       if (!messages.length) {
@@ -92,7 +95,12 @@ export default {
             '│˚.📭 Sin SMS recientes en ese número.',
             '╰─ ─ ─ ─ ─ ─ ─ ─ ୨୧ ─ ─ ╯',
             '',
-            '💡 Espera a que llegue el SMS y vuelve a intentar.',
+            watching
+              ? '👀 El bot vigila este número 5 minutos.'
+              : '💡 Espera a que llegue el SMS y vuelve a intentar.',
+            watching
+              ? '📩 Pide el código ahora y te aviso en cuanto llegue.'
+              : '💡 Vuelve a intentar en unos segundos.',
             `🌐 ${SOURCE}${digits}`
           ].join('\n')
         )
