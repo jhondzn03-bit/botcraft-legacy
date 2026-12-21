@@ -530,8 +530,8 @@ const main = async () => {
   await sorteoPlugin.run(fakeMsg('50311111111@s.whatsapp.net', ''), {
     conn: sorteoConn,
     metadata,
-    args: [],
-    text: ''
+    args: ['random'],
+    text: 'random'
   })
   const ganadorSorteo = sorteoMenciones[0]
   check(
@@ -557,7 +557,7 @@ const main = async () => {
     args: ['Ana', '|', '+503', '1111', '2222', '|', 'Netflix'],
     text: 'Ana | +503 1111 2222 | Netflix'
   })
-  const registroTexto = salida.join('\n')
+  const registroTexto = [salida.join('\n'), ...enviosSorteo.map((content) => content.text || '')].join('\n')
   check(
     'El registro de sorteo guarda nombre, número y premio',
     registroTexto.includes('SORTEO AGREGADO') &&
@@ -567,9 +567,12 @@ const main = async () => {
       db.data.sorteos[sorteoChat]?.entries?.length === 1
   )
   const botonesDia = enviosSorteo.flatMap((content) => content.nativeFlow || [])
+  const filasDia = botonesDia.find((button) => button.sections)?.sections?.[0]?.rows || []
   check(
-    'El registro muestra botones para los días de la semana',
-    botonesDia.length === 7 && botonesDia.some((button) => /^sorteo dia \d+ 0$/.test(button.id || ''))
+    'El registro muestra la lista Seleccionar día con Hoy y los días de la semana',
+    filasDia.length === 8 &&
+      filasDia[0].title.includes('Hoy') &&
+      filasDia.some((row) => /^sorteo dia \d+ 0$/.test(row.id || ''))
   )
   salida.length = 0
   await sorteoPlugin.run(fakeMsg('50322222222@s.whatsapp.net', ''), {

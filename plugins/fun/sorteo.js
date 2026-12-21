@@ -1,6 +1,7 @@
+import config from '../../config.js'
 import { displayName, randomInt } from '../../lib/functions.js'
 import { db } from '../../lib/database.js'
-import { sendButtons } from '../../lib/buttons.js'
+import { sendButtons, sendFlow } from '../../lib/buttons.js'
 
 /**
  * Sorteo: dos modos.
@@ -19,6 +20,7 @@ const MENSAJES = [
 ]
 
 const DIAS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO']
+const DIAS_LINDOS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
 const DIA_EMOJI = ['🪾', '🪾', '🪾', '🪾', '🪾', '🪾', '🪾']
 
 const chatStore = (chat) => {
@@ -92,21 +94,44 @@ const mensajeRegistro = (entries) => {
   return lineas.join('\n')
 }
 
-const botonesDia = (entry) =>
-  DIAS.map((dia, index) => ({
-    text: dia,
-    id: `sorteo dia ${entry.id} ${index}`
-  }))
+const ayudaSorteo = (prefix = '.') =>
+  '🕯️ *REGISTRAR SORTEO*\n\n' +
+  '*Ingresa* tu *nombre*, *numero* y el *premio* sorteado para *registrar*\n\n' +
+  '`Ejemplo:`\n' +
+  `➺ *${prefix}sorteo* nombre | numero | premio`
 
-const registrar = async (m, { conn, text }) => {
+// Fila "Hoy" + los 7 días, como en la lista "Seleccionar día".
+const filasDia = (entry) => {
+  const hoy = (new Date().getDay() + 6) % 7
+  return [
+    {
+      title: '✿ Hoy',
+      description: `Registra tu sorteo en ${DIAS_LINDOS[hoy]}`,
+      id: `sorteo dia ${entry.id} ${hoy}`
+    },
+    ...DIAS_LINDOS.map((dia, index) => ({
+      title: `✿ ${dia}`,
+      description: 'Registra tu sorteo en este día',
+      id: `sorteo dia ${entry.id} ${index}`
+    }))
+  ]
+}
+
+const botonDia = (entry) => ({
+  text: '📅 Seleccionar día',
+  title: 'Seleccionar día',
+  sections: [
+    {
+      title: 'Selecciona un día para registrar tu sorteo',
+      rows: filasDia(entry)
+    }
+  ]
+})
+
+const registrar = async (m, { conn, text, prefix = '.' }) => {
   const datos = parseDatos(text)
   if (!datos.length) {
-    return m.reply(
-      '🕯️ *REGISTRAR SORTEO*\n\n' +
-        '*Ingresa* tu *nombre*, *numero* y el *premio* sorteado para *registrar*\n\n' +
-        '`Ejemplo:`\n' +
-        '➺ *.sorteo* nombre | numero | premio'
-    )
+    return m.reply(ayudaSorteo(prefix))
   }
   const store = chatStore(m.chat)
   const entries = datos.map((item) => {
@@ -125,13 +150,21 @@ const registrar = async (m, { conn, text }) => {
     return entry
   })
   db.scheduleSave(1000)
-  await m.reply(mensajeRegistro(entries))
   for (const entry of entries) {
-    await sendButtons(conn, m.chat, {
-      text: `📅 *${entry.name}* — elige el día de tu sorteo:`,
-      buttons: botonesDia(entry),
-      quoted: m.raw
-    }).catch(() => {})
+    try {
+      await sendFlow(conn, m.chat, {
+        text: mensajeRegistro([entry]),
+        footer: `${config.botEmoji} ${config.botName}`,
+        buttons: [botonDia(entry)],
+        quoted: m.raw
+      })
+    } catch {
+      await sendButtons(conn, m.chat, {
+        text: mensajeRegistro([entry]),
+        buttons: [{ text: '📅 Seleccionar día', id: `sorteo dia ${entry.id} 0` }],
+        quoted: m.raw
+      }).catch(() => {})
+    }
   }
   return true
 }
@@ -185,7 +218,7 @@ export default {
   usage: 'sorteo [nombre | numero | premio] | sorteo list',
   group: true,
   cooldown: 4,
-  async run(m, { conn, metadata, text, args }) {
+  async run(m, { conn, metadata, text, args, prefix = '.' }) {
     const first = String(args?.[0] || '').toLowerCase()
     if (first === 'list' || first === 'lista') {
       return m.reply(listaSemanal(m.chat))
@@ -193,9 +226,9 @@ export default {
     if (first === 'dia') {
       return asignarDia(m, args)
     }
-    if (String(text || '').trim()) {
-      return registrar(m, { conn, text })
+    if (first === 'random' || first === 'azar' || first === 'rapido' || first === 'rápido') {
+      return sorteoRapido(m, { conn, metadata })
     }
-    return sorteoRapido(m, { conn, metadata })
+    return registrar(m, { conn, text, prefix })
   }
 }
