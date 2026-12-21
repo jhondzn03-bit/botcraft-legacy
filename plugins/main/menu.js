@@ -69,13 +69,33 @@ const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
   }
 }
 
-const mainShortcuts = () => [
-  { text: '🧰 Herramientas', id: 'menu herramientas' },
-  { text: '📥 Descargas', id: 'menu descargas' },
-  { text: '🌸 Anime', id: 'menu anime' },
-  { text: '🛡️ Admin', id: 'menu admin' },
-  { text: '📚 Todas las secciones', id: 'menucat all' }
-]
+const mainShortcuts = (categories = []) => {
+  const visible = (categories || []).filter((category) => category?.commands?.length)
+  const buttons = []
+  if (visible.length) {
+    buttons.push({
+      text: '📂 Seleccionar categoría',
+      title: 'Seleccionar categoría',
+      sections: [
+        {
+          title: 'Categorías',
+          rows: visible.map((category) => ({
+            title: `${category.emoji || '📁'} ${category.name}`,
+            description: `${category.commands.length} comandos`,
+            id: `menu ${category.id}`
+          }))
+        }
+      ]
+    })
+  }
+  buttons.push({ text: '🧰 Herramientas', id: 'menu herramientas' })
+  buttons.push({ text: '📥 Descargas', id: 'menu descargas' })
+  buttons.push({ text: '🌸 Anime', id: 'menu anime' })
+  buttons.push({ text: '🛡️ Admin', id: 'menu admin' })
+  buttons.push({ text: '📚 Todas las secciones', id: 'menucat all' })
+  if (config.menu.groupUrl) buttons.push({ text: '↗ Grupo oficial', url: config.menu.groupUrl })
+  return buttons
+}
 
 const categoryShortcuts = () => [
   { text: '🏠 Menú principal', id: 'menu' },
@@ -124,7 +144,7 @@ export default {
         mode: m.isGroup ? 'Grupo' : 'Privado',
         total
       }),
-      mainShortcuts(),
+      mainShortcuts(list),
       senderNumber ? [mentionJid] : []
     )
   }
