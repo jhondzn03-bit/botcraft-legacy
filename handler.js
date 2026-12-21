@@ -434,9 +434,15 @@ const handleMessage = async (conn, raw) => {
 
   if (m.isGroup && !m.fromMe) {
     const admin = isGroupAdmin(metadata, m.sender)
-    if (!owner && !admin && Array.isArray(chat?.mutedUsers) && chat.mutedUsers.includes(m.senderNumber)) {
-      await removeMessage(conn, m)
-      return
+    if (!owner && !admin && Array.isArray(chat?.mutedUsers)) {
+      const candidates = [m.sender, bareJid(m.sender), m.senderNumber].filter(Boolean)
+      const muted = chat.mutedUsers.some((stored) =>
+        candidates.some((candidate) => String(stored) === String(candidate) || bareJid(stored) === bareJid(candidate))
+      )
+      if (muted) {
+        await removeMessage(conn, m)
+        return
+      }
     }
     if (await enforceAntiLink({ conn, m, chat, metadata, admin, owner })) return
     if (await enforceAntiSpam({ conn, m, chat, metadata, admin, owner })) return

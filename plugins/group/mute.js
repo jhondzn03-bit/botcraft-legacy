@@ -1,14 +1,25 @@
 import config from '../../config.js'
-import { targetNumber, phoneFromJid, cleanPhoneNumber } from '../../lib/functions.js'
+import { targetNumber, phoneFromJid, cleanPhoneNumber, bareJid, sameJid } from '../../lib/functions.js'
 
-const resolveTarget = (m, text, metadata) => {
-  const fromMention = targetNumber(m, text, metadata)
-  if (fromMention) return fromMention
-  if (m.quoted?.sender) {
-    const fromQuote = phoneFromJid(m.quoted.sender, metadata)
-    if (fromQuote) return fromQuote
+const resolveIdentifiers = (m, text, metadata) => {
+  const ids = new Set()
+  if (m?.mentionedJid?.length) {
+    const jid = m.mentionedJid[0]
+    ids.add(jid)
+    ids.add(bareJid(jid))
+    const phone = targetNumber(m, text, metadata)
+    if (phone) ids.add(phone)
   }
-  return cleanPhoneNumber(text)
+  if (m?.quoted?.sender) {
+    const jid = m.quoted.sender
+    ids.add(jid)
+    ids.add(bareJid(jid))
+    const phone = phoneFromJid(jid, metadata)
+    if (phone) ids.add(phone)
+  }
+  const typed = cleanPhoneNumber(text)
+  if (typed) ids.add(typed)
+  return [...ids].filter(Boolean)
 }
 
 export default {
@@ -22,7 +33,8 @@ export default {
   group: true,
   cooldown: 3,
   async run(m, { command, text, chat, db, metadata }) {
-    const number = resolveTarget(m, text, metadata)
+    const ids = resolveIdentifiers(m, text, metadata)
+    const number = ids.find((item) => /^\d{8,}$/.test(item)) || ids[0] || ''
     if (!number || number.length < 8) {
       return m.reply('✏️ Menciona a un usuario o responde a su mensaje.\\nEjemplo: *#mute @usuario*')
     }
@@ -30,10 +42,13 @@ export default {
     chat.mutedUsers = Array.isArray(chat.mutedUsers) ? chat.mutedUsers : []
 
     if (command === 'mute') {
-      if (chat.mutedUsers.includes(number)) {
+      const already = ids.some((id) => (chat.mutedUsers || []).includes(id))
+      if (already) {
         return m.reply(`🔇 +${number} ya está silenciado.`)
       }
-      chat.mutedUsers.push(number)
+      for (const id of ids) {
+        if (!(chat.mutedUsers || []).includes(id)) chat.mutedUsers.push(id)
+      }
       db.scheduleSave(1000)
       return m.reply(
         [
@@ -50,7 +65,7 @@ export default {
 
     // unmute
     const before = chat.mutedUsers.length
-    chat.mutedUsers = chat.mutedUsers.filter((item) => String(item) !== String(number))
+    chat.mutedUsers = (chat.mutedUsers || []).filter((item) => !ids.includes(String(item)))
     if (chat.mutedUsers.length === before) {
       return m.reply(`🔊 +${number} no estaba silenciado.`)
     }
