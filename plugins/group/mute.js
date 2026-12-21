@@ -1,12 +1,14 @@
 import config from '../../config.js'
-import { digitsOf } from '../../lib/functions.js'
+import { targetNumber, phoneFromJid, cleanPhoneNumber } from '../../lib/functions.js'
 
-const resolveTarget = (m, text) => {
-  const mentioned = m.mentionedJid?.[0]
-  if (mentioned) return digitsOf(mentioned)
-  const quoted = m.quoted?.sender
-  if (quoted) return digitsOf(quoted)
-  return digitsOf(text)
+const resolveTarget = (m, text, metadata) => {
+  const fromMention = targetNumber(m, text, metadata)
+  if (fromMention) return fromMention
+  if (m.quoted?.sender) {
+    const fromQuote = phoneFromJid(m.quoted.sender, metadata)
+    if (fromQuote) return fromQuote
+  }
+  return cleanPhoneNumber(text)
 }
 
 export default {
@@ -19,8 +21,8 @@ export default {
   botAdmin: true,
   group: true,
   cooldown: 3,
-  async run(m, { command, text, chat, db }) {
-    const number = resolveTarget(m, text)
+  async run(m, { command, text, chat, db, metadata }) {
+    const number = resolveTarget(m, text, metadata)
     if (!number || number.length < 8) {
       return m.reply('✏️ Menciona a un usuario o responde a su mensaje.\\nEjemplo: *#mute @usuario*')
     }
