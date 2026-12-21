@@ -1,4 +1,37 @@
-import { muteUser } from '../../lib/mute-store.js'
+import { muteUser, isMuted } from '../../lib/mute-store.js'
+import { phoneFromJid, bareJid, cleanPhoneNumber, targetNumber } from '../../lib/functions.js'
+
+function resolveIdentifiers(m, text, metadata) {
+  const ids = new Set()
+  if (m?.mentionedJid?.length) {
+    const jid = m.mentionedJid[0]
+    ids.add(jid)
+    ids.add(bareJid(jid))
+    const phone = phoneFromJid(jid, metadata)
+    if (phone) {
+      ids.add(phone)
+      ids.add(`${phone}@s.whatsapp.net`)
+    }
+  }
+  if (m?.quoted?.sender) {
+    const jid = m.quoted.sender
+    ids.add(jid)
+    ids.add(bareJid(jid))
+    const phone = phoneFromJid(jid, metadata)
+    if (phone) {
+      ids.add(phone)
+      ids.add(`${phone}@s.whatsapp.net`)
+    }
+  }
+  const typed = cleanPhoneNumber(text || '')
+  if (typed && typed.length >= 8) ids.add(typed)
+  const tn = targetNumber(m, text || '', metadata)
+  if (tn) {
+    ids.add(tn)
+    ids.add(`${tn}@s.whatsapp.net`)
+  }
+  return [...ids].filter(Boolean)
+}
 
 export default {
   name: 'mute',
@@ -11,16 +44,20 @@ export default {
   admin: true,
   botAdmin: true,
 
-  async run(m, { conn }) {
+  async run(m, { conn, metadata, text }) {
     const user = m.mentionedJid?.[0] || m.quoted?.sender
 
-    if (!user)
-      return m.reply('⚠️ Etiqueta o responde al mensaje del usuario.')
+    if (!user) return m.reply('⚠️ Etiqueta o responde al mensaje del usuario.')
 
-    if (user === conn.user.id)
-      return m.reply('❌ No puedes mutear al bot.')
+    if (user === conn.user?.id) return m.reply('❌ No puedes mutear al bot.')
 
-    muteUser(m.chat, user)
+    const ids = resolveIdentifiers(m, text || '', metadata)
+
+    if (isMuted(m.chat, ids)) {
+      return m.reply(`🔇 @${user.split('@')[0]} ya está silenciado.`, { mentions: [user] })
+    }
+
+    muteUser(m.chat, ids)
 
     await m.reply(
       `🔇 @${user.split('@')[0]} ha sido muteado.\n\nSus mensajes serán eliminados automáticamente.`,
