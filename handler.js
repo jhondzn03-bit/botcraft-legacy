@@ -21,6 +21,7 @@ import { handleChannelMessage } from './lib/channel.js'
 import { runStickerShortcut } from './lib/group-stickers.js'
 import { handleVirtualReaction } from './lib/numerovirtual.js'
 import { handleUploadFlow } from './lib/file-upload.js'
+import { deleteIfMuted } from './lib/mute-store.js'
 import {
   analyzeScreenshot,
   answerQuestion,
@@ -384,6 +385,9 @@ const handleTutor = async (conn, m) => {
 const handleMessage = async (conn, raw) => {
   const m = serialize(conn, raw)
   if (!m) return
+
+  // Silencio a usuario: si está muteado, borrar su mensaje y no procesar.
+  if (await deleteIfMuted(m, conn)) return
 
   // Reacciones: los tableros de .numerovirtual eligen número con un emoji.
   if (m.mtype === 'reactionMessage') {
