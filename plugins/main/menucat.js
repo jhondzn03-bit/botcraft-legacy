@@ -38,7 +38,8 @@ const runMenu = async (m, { args, conn, prefix, categories, isOwner }) => {
     }
 
     if (option === 'all' || option === 'todo' || option === 'todos') {
-      return enviar({ m, conn, prefix }, buildAllCategoryMenus({ categories, prefix }))
+      const texto = buildAllCategoryMenus({ categories, prefix })
+      return conn.sendMessage(m.chat, { text: texto }, { quoted: m.raw })
     }
 
     const category = findCategory(visible, option)
