@@ -1,40 +1,65 @@
 import config from '../../config.js'
-import { saveActionSticker } from '../../lib/group-stickers.js'
+import { digitsOf } from '../../lib/functions.js'
+
+const resolveTarget = (m, text) => {
+  const mentioned = m.mentionedJid?.[0]
+  if (mentioned) return digitsOf(mentioned)
+  const quoted = m.quoted?.sender
+  if (quoted) return digitsOf(quoted)
+  return digitsOf(text)
+}
 
 export default {
   name: 'mute',
-  alias: ['unmute', 'cerrar', 'abrir'],
+  alias: ['unmute'],
   category: 'group',
-  desc: 'Cierra o abre el grupo (solo administradores pueden escribir) o guarda el sticker de abrir/cerrar',
-  usage: 'mute | unmute | abrir | cerrar | (responde a un sticker con .abrir o .cerrar)',
+  desc: 'Silencia a un usuario: el bot borra sus mensajes hasta que se use .unmute',
+  usage: 'mute @usuario | unmute @usuario',
   admin: true,
   botAdmin: true,
   group: true,
-  cooldown: 5,
-  async run(m, { command, conn, chat }) {
-    const isSticker = m.quoted?.mtype === 'stickerMessage'
-    const isAbrir = command === 'abrir'
-    const isCerrar = command === 'cerrar'
+  cooldown: 3,
+  async run(m, { command, text, chat, db }) {
+    const number = resolveTarget(m, text)
+    if (!number || number.length < 8) {
+      return m.reply('✏️ Menciona a un usuario o responde a su mensaje.\\nEjemplo: *#mute @usuario*')
+    }
 
-    // Responde a un sticker con .abrir o .cerrar para guardarlo como atajo del grupo.
-    if ((isAbrir || isCerrar) && isSticker) {
-      if (!chat) return m.reply('⚠️ No pude leer la configuración de este grupo.')
-      const buffer = await m.quoted.download()
-      const action = isAbrir ? 'abrir' : 'cerrar'
-      await saveActionSticker(chat, action, buffer)
+    chat.mutedUsers = Array.isArray(chat.mutedUsers) ? chat.mutedUsers : []
+
+    if (command === 'mute') {
+      if (chat.mutedUsers.includes(number)) {
+        return m.reply(`🔇 +${number} ya está silenciado.`)
+      }
+      chat.mutedUsers.push(number)
+      db.scheduleSave(1000)
       return m.reply(
-        action === 'abrir'
-          ? '✅ Sticker para *abrir* guardado en este grupo.\nCuando un admin lo mande, el grupo se abrirá 🔓.'
-          : '✅ Sticker para *cerrar* guardado en este grupo.\nCuando un admin lo mande, el grupo se cerrará 🔒.'
+        [
+          `🔇 *Usuario silenciado*`,
+          '',
+          `+${number} ya no puede enviar mensajes en este grupo.`,
+          'El bot borrará sus mensajes automáticamente.',
+          '',
+          `Para quitar el silencio: *#unmute @usuario*`,
+          `— ${config.botName}`
+        ].join('\\n')
       )
     }
 
-    const close = command === 'mute' || isCerrar
-    await conn.groupSettingUpdate(m.chat, close ? 'announcement' : 'not_announcement')
+    // unmute
+    const before = chat.mutedUsers.length
+    chat.mutedUsers = chat.mutedUsers.filter((item) => String(item) !== String(number))
+    if (chat.mutedUsers.length === before) {
+      return m.reply(`🔊 +${number} no estaba silenciado.`)
+    }
+    chat.scheduleSave?.(1000) || null
     return m.reply(
-      close
-        ? `🔒 *Grupo cerrado*\n\nSolo los administradores pueden enviar mensajes.\n\n— ${config.botName}`
-        : `🔓 *Grupo abierto*\n\nTodos los miembros pueden enviar mensajes.\n\n— ${config.botName}`
+      [
+        `🔊 *Silencio quitado*`,
+        '',
+        `+${number} ya puede enviar mensajes de nuevo.`,
+        `— ${config.botName}`
+      ].join('\\n')
     )
   }
 }
