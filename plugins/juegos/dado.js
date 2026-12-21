@@ -36,17 +36,22 @@ export default {
     const faces = Math.min(Math.max(Number(args[1]) || 6, 2), 100)
     const rolls = Array.from({ length: count }, () => randomInt(1, faces + 1))
     const total = rolls.reduce((sum, value) => sum + value, 0)
+    const simple = count === 1 && faces === 6
 
-    await m.reply(render(rolls, faces, total))
+    // Como en la referencia: una tirada normal (.dado) envía solo el sticker.
+    if (!simple) await m.reply(render(rolls, faces, total))
 
     if (faces === 6 && count <= 3) {
       try {
         const face = await diceFace(rolls[0])
         const sticker = await createSticker(face, { emojis: ['🎲'] })
         await conn.sendMessage(m.chat, { sticker }, { quoted: m.raw })
+        return
       } catch {
-        /* si el sticker falla, el resultado de texto ya se envió */
+        /* si el sticker falla y no hay texto, se manda el texto */
       }
     }
+
+    if (simple) await m.reply(render(rolls, faces, total))
   }
 }
