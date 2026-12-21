@@ -237,9 +237,12 @@ const main = async () => {
   const total = plugins.length
   const mainMenu = buildMainMenu({ categories, prefix, userName: 'Tester', mode: 'Grupo', total })
   check('El menú principal muestra el nombre del bot', mainMenu.includes(config.botName))
+  const mainMenuPlain = mainMenu.replace(/[\u{1D5D4}-\u{1D5ED}]/gu, (ch) =>
+    String.fromCharCode(ch.codePointAt(0) - 0x1d5d4 + 97)
+  )
   check(
     'El menú principal muestra todas las categorías',
-    categories.every((category) => mainMenu.toLowerCase().includes(category.name.toLowerCase()))
+    categories.every((category) => mainMenuPlain.toLowerCase().includes(category.name.toLowerCase()))
   )
   check('El menú principal muestra el total de comandos', mainMenu.includes(String(total)))
   check(
