@@ -46,26 +46,24 @@ const sendBanner = async ({ m, conn }, text, mentions = []) => {
 }
 
 const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
-  const sent = await sendBanner({ m, conn }, text, mentions)
-
-  if (!sent) {
-    if (conn) {
-      await conn.sendMessage(
-        m.chat,
-        { text, ...(mentions.length ? { mentions } : {}) },
-        { quoted: m.raw }
-      )
-    } else {
-      await m.reply(text)
-    }
+  if (!conn) {
+    await m.reply(text)
+    return
   }
 
-  if (buttons.length && conn) {
+  if (buttons.length) {
     await sendButtons(conn, m.chat, {
-      text: '📂 *Menú*',
+      text,
       buttons,
-      quoted: m.raw
+      quoted: m.raw,
+      mentions
     })
+  } else {
+    await conn.sendMessage(
+      m.chat,
+      { text, ...(mentions.length ? { mentions } : {}) },
+      { quoted: m.raw }
+    )
   }
 }
 
