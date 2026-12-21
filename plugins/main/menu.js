@@ -62,7 +62,7 @@ const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
 
   if (buttons.length && conn) {
     await sendButtons(conn, m.chat, {
-      text: '📂 *Accesos rápidos*',
+      text: '📂 *Menú*',
       buttons,
       quoted: m.raw
     })
@@ -88,11 +88,6 @@ const mainShortcuts = (categories = []) => {
       ]
     })
   }
-  buttons.push({ text: '🧰 Herramientas', id: 'menu herramientas' })
-  buttons.push({ text: '📥 Descargas', id: 'menu descargas' })
-  buttons.push({ text: '🌸 Anime', id: 'menu anime' })
-  buttons.push({ text: '🛡️ Admin', id: 'menu admin' })
-  buttons.push({ text: '📚 Todas las secciones', id: 'menucat all' })
   if (config.menu.groupUrl) buttons.push({ text: '↗ Grupo oficial', url: config.menu.groupUrl })
   return buttons
 }
