@@ -85,6 +85,15 @@ const mainShortcuts = (categories = []) => {
         }
       ]
     })
+    for (const id of ['herramientas', 'descargas', 'juegos']) {
+      const category = visible.find((item) => item.id === id)
+      if (!category) continue
+      buttons.push({
+        text: `${category.emoji || '🍍'} ${category.name}`,
+        id: `menu ${category.id}`
+      })
+    }
+    buttons.push({ text: '📚 Todas las secciones', id: 'menucat all' })
   }
   if (config.menu.groupUrl) buttons.push({ text: '↗ Grupo oficial', url: config.menu.groupUrl })
   return buttons
