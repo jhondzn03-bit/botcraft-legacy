@@ -1,4 +1,5 @@
 import config from '../../config.js'
+import db from '../../lib/database.js'
 
 export default {
   name: 'welcome',
@@ -20,10 +21,10 @@ export default {
             `✏️ Escribe el mensaje nuevo.`,
             '',
             'Variables disponibles:',
-            '• @user  → menciona al usuario',
-            '• @group → nombre del grupo',
-            '• @count → cantidad de miembros',
-            '• @bot   → nombre del bot',
+            '• @user / #user   → menciona al usuario',
+            '• @group / #group → nombre del grupo',
+            '• @count / #count → cantidad de miembros',
+            '• @bot / #bot     → nombre del bot',
             '',
             `Ejemplo: *${prefix}setwelcome Bienvenido @user a @group 🎉*`
           ].join('\n')
@@ -31,16 +32,19 @@ export default {
       }
       if (isGoodbye) chat.goodbyeText = text
       else chat.welcomeText = text
+      db.scheduleSave(500)
       return m.reply(`✅ Mensaje de ${isGoodbye ? 'despedida' : 'bienvenida'} guardado.`)
     }
 
     if (command === 'welcome' || command === 'bienvenida') {
       if (option === 'on') {
         chat.welcome = true
+        db.scheduleSave(500)
         return m.reply('✅ *Bienvenidas activadas*.')
       }
       if (option === 'off') {
         chat.welcome = false
+        db.scheduleSave(500)
         return m.reply('🚫 *Bienvenidas desactivadas*.')
       }
       return m.reply(
@@ -60,10 +64,12 @@ export default {
     if (command === 'goodbye' || command === 'despedida') {
       if (option === 'on') {
         chat.goodbye = true
+        db.scheduleSave(500)
         return m.reply('✅ *Despedidas activadas*.')
       }
       if (option === 'off') {
         chat.goodbye = false
+        db.scheduleSave(500)
         return m.reply('🚫 *Despedidas desactivadas*.')
       }
       return m.reply(

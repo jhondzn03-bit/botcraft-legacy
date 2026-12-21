@@ -8,6 +8,7 @@ import {
   formatDuration,
   getGroupMetadata,
   invalidateGroupMetadata,
+  mentionJid,
   isGroupAdmin,
   isBotGroupAdmin as botIsAdmin,
   isMod,
@@ -509,10 +510,10 @@ export const groupText = ({ chat, action, participant, groupName, groupSize, bot
   const mention = `@${digitsOf(number)}`
   if (typeof template === 'string' && template.trim()) {
     return template
-      .replace(/@user/g, mention)
-      .replace(/@group/g, groupName || 'este grupo')
-      .replace(/@count/g, String(groupSize || 0))
-      .replace(/@bot/g, botName)
+      .replace(/[@#]user/g, mention)
+      .replace(/[@#]group/g, groupName || 'este grupo')
+      .replace(/[@#]count/g, String(groupSize || 0))
+      .replace(/[@#]bot/g, botName)
   }
   if (isAdd) {
     return [
@@ -570,18 +571,20 @@ export const handleGroupParticipants = async (conn, update) => {
     }
 
     for (const participant of participants) {
-      const jid = typeof participant === 'string' ? participant : participant?.id
+      const jid = typeof participant === 'string' ? participant : participant?.id || participant?.lid || participant?.phoneNumber
       if (!jid) continue
+      // Con LID, menciona el teléfono real si está en los participantes del grupo.
+      const mention = mentionJid(jid, metadata) || jid
       const text = groupText({
         chat,
         action,
-        participant: jid,
+        participant: mention,
         groupName: metadata?.subject,
         groupSize: metadata?.participants?.length,
         botName: config.botName
       })
       await conn
-        .sendMessage(id, { text, mentions: [jid] })
+        .sendMessage(id, { text, mentions: [mention] })
         .catch((error) => activity.error(`bienvenida:${action}`, error))
     }
   } catch (error) {

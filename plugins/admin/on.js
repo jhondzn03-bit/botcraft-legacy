@@ -1,4 +1,5 @@
 import config from '../../config.js'
+import db from '../../lib/database.js'
 import { featureHelp, findFeature, FEATURES } from '../../lib/features.js'
 import { sendButtons } from '../../lib/buttons.js'
 
@@ -21,6 +22,7 @@ export const toggleFeature = async (m, { args, text, chat, prefix, command, conn
   if (!chat) return m.reply(config.messages.onlyGroup)
 
   feature.set(chat, value)
+  db.scheduleSave(500)
   const label = `${feature.emoji} *${feature.label}*`
   return m.reply(
     value
