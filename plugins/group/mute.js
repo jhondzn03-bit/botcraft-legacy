@@ -1,5 +1,5 @@
 import { muteUser, isMuted } from '../../lib/mute-store.js'
-import { phoneFromJid, bareJid, cleanPhoneNumber, targetNumber } from '../../lib/functions.js'
+import { phoneFromJid, bareJid, cleanPhoneNumber, targetNumber, isOwner } from '../../lib/functions.js'
 
 function resolveIdentifiers(m, text, metadata) {
   const ids = new Set()
@@ -50,6 +50,10 @@ export default {
     if (!user) return m.reply('⚠️ Etiqueta o responde al mensaje del usuario.')
 
     if (user === conn.user?.id) return m.reply('❌ No puedes mutear al bot.')
+
+    if (isOwner(user) || ids.some((id) => isOwner(id))) {
+      return m.reply('❌ No puedes mutear al owner.')
+    }
 
     const ids = resolveIdentifiers(m, text || '', metadata)
 
