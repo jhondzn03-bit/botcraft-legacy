@@ -2,7 +2,7 @@ import config from '../../config.js'
 import { buildAllCategoryMenus, buildCategoryMenu, buildMainMenu } from '../../lib/menu.js'
 import { getVisiblePlugins } from '../../lib/plugins.js'
 import { bannerContext, getBannerBuffer } from '../../lib/banner.js'
-import { sendButtons } from '../../lib/buttons.js'
+import { sendFlow, supportsButtons } from '../../lib/buttons.js'
 
 // Envía el banner y el texto del menú en UN solo mensaje: la foto lleva el
 // menú como pie de foto. Si WhatsApp rechaza un texto largo como pie de foto,
@@ -45,12 +45,26 @@ const sendBanner = async ({ m, conn }, text, mentions = []) => {
   return false
 }
 
-// El menú va como texto normal y los botones van aparte, en un mensaje corto:
-// así WhatsApp siempre muestra el panel de botones como en la referencia.
+// El texto del menú y los botones van en UN solo mensaje interactivo, como
+// en la referencia. Si el cliente no acepta botones, se manda solo el texto.
 const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
   if (!conn) {
     await m.reply(text)
     return
+  }
+
+  if (buttons.length && supportsButtons()) {
+    try {
+      await sendFlow(conn, m.chat, {
+        text,
+        buttons,
+        quoted: m.raw,
+        mentions
+      })
+      return
+    } catch {
+      /* cae a texto normal */
+    }
   }
 
   await conn.sendMessage(
@@ -58,14 +72,6 @@ const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
     { text, ...(mentions.length ? { mentions } : {}) },
     { quoted: m.raw }
   )
-
-  if (buttons.length) {
-    await sendButtons(conn, m.chat, {
-      text: `${config.botEmoji} *${config.botName}* • elige una opción 🍍`,
-      buttons,
-      quoted: m.raw
-    })
-  }
 }
 
 const ownerDigits = () => String(config.owners?.[0]?.number || '').replace(/\D/g, '')
