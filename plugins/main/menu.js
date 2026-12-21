@@ -67,35 +67,30 @@ const send = async ({ m, conn }, text, buttons = [], mentions = []) => {
   }
 }
 
+const ownerDigits = () => String(config.owners?.[0]?.number || '').replace(/\D/g, '')
+
 const mainShortcuts = (categories = []) => {
   const visible = (categories || []).filter((category) => category?.commands?.length)
   const buttons = []
   if (visible.length) {
     buttons.push({
-      text: '📂 Seleccionar categoría',
-      title: 'Seleccionar categoría',
+      text: '☰ Abrir categorías',
+      title: 'Menu categorias',
       sections: [
         {
-          title: 'Categorías',
+          title: '🍍 Seleccionar menu',
           rows: visible.map((category) => ({
             title: `${category.emoji || '📁'} ${category.name}`,
-            description: `${category.commands.length} comandos`,
+            description: `→ ${category.commands.length} comandos disponibles`,
             id: `menu ${category.id}`
           }))
         }
       ]
     })
-    for (const id of ['herramientas', 'descargas', 'juegos']) {
-      const category = visible.find((item) => item.id === id)
-      if (!category) continue
-      buttons.push({
-        text: `${category.emoji || '🍍'} ${category.name}`,
-        id: `menu ${category.id}`
-      })
-    }
-    buttons.push({ text: '📚 Todas las secciones', id: 'menucat all' })
   }
-  if (config.menu.groupUrl) buttons.push({ text: '↗ Grupo oficial', url: config.menu.groupUrl })
+  buttons.push({ text: '↩ Ver dueño del bot', id: 'owner' })
+  if (config.menu.channelUrl) buttons.push({ text: '↗ Canal oficial', url: config.menu.channelUrl })
+  if (ownerDigits()) buttons.push({ text: '📞 Contact Owner', url: `https://wa.me/${ownerDigits()}` })
   return buttons
 }
 

@@ -1413,7 +1413,14 @@ const main = async () => {
     conn: { sendMessage: async (_chat, payload) => menuBtnCalls.push(payload) }
   })
   const menuFlow = menuBtnCalls.find((payload) => payload.nativeFlow)?.nativeFlow || []
-  check('El menú principal trae botones de secciones', menuFlow.some((btn) => btn.id === 'menu herramientas') && menuFlow.some((btn) => btn.id === 'menucat all'))
+  const menuRows = menuFlow.find((btn) => btn.sections)?.sections?.[0]?.rows || []
+  check(
+    'El menú principal trae botones de secciones, dueño, canal y contacto',
+    menuRows.some((row) => row.id === 'menu herramientas') &&
+      menuFlow.some((btn) => btn.id === 'owner') &&
+      menuFlow.some((btn) => /whatsapp\.com\/channel/.test(btn.url || '')) &&
+      menuFlow.some((btn) => /wa\.me\/50375638328/.test(btn.url || ''))
+  )
 
   const passCalls = []
   const passwordPlugin = (await import('../plugins/herramientas/password.js')).default

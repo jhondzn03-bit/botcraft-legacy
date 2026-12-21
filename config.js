@@ -212,6 +212,8 @@ const config = {
     bannerUrl: env.BANNER_URL || '',
     // Botones reales (nativeFlow). Se puede desactivar con MENU_BUTTONS=0.
     buttons: env.MENU_BUTTONS !== '0',
+    // Canal oficial del bot (botón "Canal oficial").
+    channelUrl: env.CHANNEL_URL || 'https://whatsapp.com/channel/0029Vb96OL1AjPXTNXiTxT47',
     // Grupo oficial de la academia: el tutor lo comparte cuando alguien se traba.
     groupUrl: env.GROUP_URL || 'https://chat.whatsapp.com/HhtHXuiEHspHikTCiBmOiv'
   }
