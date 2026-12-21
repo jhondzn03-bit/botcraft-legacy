@@ -21,6 +21,7 @@ import activity from './lib/activity.js'
 import { handleChannelMessage } from './lib/channel.js'
 import { runStickerShortcut } from './lib/group-stickers.js'
 import { handleVirtualReaction } from './lib/numerovirtual.js'
+import { handleVsReaction } from './lib/vs.js'
 import { handleUploadFlow } from './lib/file-upload.js'
 import { deleteIfMuted } from './lib/mute-store.js'
 import {
@@ -392,7 +393,8 @@ const handleMessage = async (conn, raw) => {
 
   // Reacciones: los tableros de .numerovirtual eligen número con un emoji.
   if (m.mtype === 'reactionMessage') {
-    await handleVirtualReaction(conn, m).catch(() => {})
+    const virtualHandled = await handleVirtualReaction(conn, m).catch(() => false)
+    if (!virtualHandled) await handleVsReaction(conn, m).catch(() => false)
     return
   }
 

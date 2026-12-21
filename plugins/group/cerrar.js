@@ -11,10 +11,11 @@ export default {
   botAdmin: true,
   group: true,
   cooldown: 5,
-  async run(m, { command, conn, chat }) {
+  async run(m, { command, args, conn, chat }) {
     const isSticker = m.quoted?.mtype === 'stickerMessage'
-    const isAbrir = command === 'abrir' || command === 'open'
-    const isCerrar = command === 'cerrar' || command === 'close'
+    const option = String(args?.[0] || '').toLowerCase()
+    const isAbrir = command === 'abrir' || command === 'open' || (command === 'grupo' && option === 'abrir')
+    const isCerrar = command === 'cerrar' || command === 'close' || (command === 'grupo' && option === 'cerrar')
 
     if ((isAbrir || isCerrar) && isSticker) {
       if (!chat) return m.reply('⚠️ No pude leer la configuración de este grupo.')
@@ -25,6 +26,12 @@ export default {
         action === 'abrir'
           ? '✅ Sticker para *abrir* guardado en este grupo.\\nCuando un admin lo mande, el grupo se abrirá 🔓.'
           : '✅ Sticker para *cerrar* guardado en este grupo.\\nCuando un admin lo mande, el grupo se cerrará 🔒.'
+      )
+    }
+
+    if (command === 'grupo' && !isAbrir && !isCerrar) {
+      return m.reply(
+        `👥 *GRUPO — ${config.botName}*\n\n• ${config.prefix[0]}grupo abrir\n• ${config.prefix[0]}grupo cerrar`
       )
     }
 

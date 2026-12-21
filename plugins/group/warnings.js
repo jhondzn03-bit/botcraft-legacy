@@ -3,7 +3,7 @@ import { bareJid, digitsOf, mentionText, resolveTargetJid } from '../../lib/func
 
 export default {
   name: 'warn',
-  alias: ['unwarn', 'resetwarn', 'warnings', 'advertencias'],
+  alias: ['unwarn', 'resetwarn', 'warnings', 'warns', 'resetwarns', 'advertencias'],
   category: 'group',
   desc: 'Gestiona las advertencias de los miembros del grupo',
   usage: 'warn @usuario | unwarn @usuario | resetwarn | warnings',
@@ -13,7 +13,7 @@ export default {
   async run(m, { command, text, chat, metadata }) {
     chat.warns = chat.warns || {}
 
-    if (command === 'warnings') {
+    if (command === 'warnings' || command === 'warns') {
       const entries = Object.entries(chat.warns).filter(([, count]) => Number(count) > 0)
       return m.reply(
         entries.length
@@ -26,7 +26,7 @@ export default {
       )
     }
 
-    if (command === 'resetwarn') {
+    if (command === 'resetwarn' || command === 'resetwarns') {
       chat.warns = {}
       return m.reply('♻️ Todas las advertencias fueron eliminadas.')
     }

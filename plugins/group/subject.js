@@ -2,7 +2,7 @@ import config from '../../config.js'
 
 export default {
   name: 'subject',
-  alias: ['nombre', 'setname'],
+  alias: ['nombre', 'setname', 'setnombregp'],
   category: 'group',
   desc: 'Muestra o cambia el nombre del grupo',
   usage: 'subject [nuevo nombre]',

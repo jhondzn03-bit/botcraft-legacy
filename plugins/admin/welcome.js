@@ -3,18 +3,54 @@ import db from '../../lib/database.js'
 
 export default {
   name: 'welcome',
-  alias: ['bienvenida', 'goodbye', 'despedida', 'setwelcome', 'setgoodbye'],
+  alias: [
+    'bienvenida',
+    'goodbye',
+    'despedida',
+    'setwelcome',
+    'setgoodbye',
+    'setbienvenida',
+    'setdespedida',
+    'testebienvenida',
+    'testedespedida'
+  ],
   category: 'admin',
   desc: 'Activa, desactiva y personaliza los mensajes de bienvenida y despedida',
   usage: 'welcome <on|off|status> | setwelcome <texto> | goodbye <on|off> | setgoodbye <texto>',
   admin: true,
   group: true,
   cooldown: 3,
-  async run(m, { command, args, text, chat, prefix }) {
+  async run(m, { command, args, text, chat, prefix, metadata }) {
     const option = (args[0] || '').toLowerCase()
     const isGoodbye = command === 'goodbye' || command === 'despedida' || command === 'setgoodbye'
 
-    if (command === 'setwelcome' || command === 'setgoodbye') {
+    if (command === 'testebienvenida' || command === 'testedespedida') {
+      const bye = command === 'testedespedida'
+      const template = bye ? chat.goodbyeText : chat.welcomeText
+      const mention = `@${String(m.senderNumber || m.sender).split('@')[0]}`
+      const preview = template
+        ? template
+            .replace(/[@#]user/g, mention)
+            .replace(/[@#]group/g, metadata?.subject || 'este grupo')
+            .replace(/[@#]count/g, String(metadata?.participants?.length || 1))
+            .replace(/[@#]bot/g, config.botName)
+        : [
+            `╭${'═'.repeat(22)}╮`,
+            `┃  ${config.headerEmoji}  *${config.botName}*`,
+            `╰${'═'.repeat(22)}╯`,
+            '',
+            bye
+              ? `👋 ${mention} ha salido del grupo.`
+              : `👋 ¡Bienvenido/a ${mention} a ${metadata?.subject || 'este grupo'}!`,
+            '',
+            `— ${config.botName}`
+          ].join('\n')
+      return m.reply(preview, { mentions: [m.sender] })
+    }
+
+    if (command === 'setwelcome' || command === 'setgoodbye' || command === 'setbienvenida' || command === 'setdespedida') {
+      if (command === 'setbienvenida') command = 'setwelcome'
+      if (command === 'setdespedida') command = 'setgoodbye'
       if (!text) {
         return m.reply(
           [
@@ -30,7 +66,7 @@ export default {
           ].join('\n')
         )
       }
-      if (isGoodbye) chat.goodbyeText = text
+      if (isGoodbye || command === 'setgoodbye') chat.goodbyeText = text
       else chat.welcomeText = text
       db.scheduleSave(500)
       return m.reply(`✅ Mensaje de ${isGoodbye ? 'despedida' : 'bienvenida'} guardado.`)

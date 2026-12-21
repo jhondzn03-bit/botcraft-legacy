@@ -51,11 +51,11 @@ export default {
 
     if (user === conn.user?.id) return m.reply('❌ No puedes mutear al bot.')
 
+    const ids = resolveIdentifiers(m, text || '', metadata)
+
     if (isOwner(user) || ids.some((id) => isOwner(id))) {
       return m.reply('❌ No puedes mutear al owner.')
     }
-
-    const ids = resolveIdentifiers(m, text || '', metadata)
 
     if (isMuted(m.chat, ids)) {
       return m.reply(`🔇 @${user.split('@')[0]} ya está silenciado.`, { mentions: [user] })

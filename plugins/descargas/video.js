@@ -4,7 +4,7 @@ import { getYouTubeVideo } from '../../lib/youtube.js'
 
 export default {
   name: 'video',
-  alias: ['ytmp4', 'mp4'],
+  alias: ['ytmp4', 'mp4', 'yt'],
   category: 'descargas',
   desc: 'Busca un video en YouTube y lo envía en formato MP4',
   usage: 'video <nombre o enlace>',

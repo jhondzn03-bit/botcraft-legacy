@@ -71,7 +71,7 @@ const sendQuotedMedia = async (conn, chat, quoted, mentions) => {
 
 export default {
   name: 'n',
-  alias: ['notificar', 'fantasma', 'hidetag'],
+  alias: ['notificar', 'fantasma', 'hidetag', 'notify', 'hidelabel'],
   category: 'group',
   desc: 'Envía un texto o reenvía un mensaje respondido con mención oculta a todos (mención fantasma)',
   usage: 'n <texto> | responde a un mensaje con n',

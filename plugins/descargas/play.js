@@ -5,7 +5,7 @@ import { toMp3 } from '../../lib/sticker.js'
 
 export default {
   name: 'play',
-  alias: ['ytmp3', 'audio', 'musica'],
+  alias: ['ytmp3', 'musica'],
   category: 'descargas',
   desc: 'Busca una canción en YouTube y la envía como audio',
   usage: 'play <nombre o enlace>',
