@@ -801,11 +801,11 @@ const main = async () => {
   const toolsPage = buildCategoryPage({ category: toolsCategory, prefix: '.', total: menuVisible.length })
   check(
     'La página de sección lista solo sus comandos',
-    toolsCategory.commands.every((plugin) => toolsPage.includes(`#${plugin.name}`)) &&
-      !toolsPage.includes('#sorteo')
+    toolsCategory.commands.every((plugin) => toolsPage.includes(`.${plugin.name}`)) &&
+      !toolsPage.includes('.sorteo')
   )
-  check('La página usa bloque de código', toolsPage.includes('```'))
-  check('La página muestra la cantidad', toolsPage.includes(`· ${toolsCategory.commands.length}`))
+  check('La página lista los comandos con la flecha ➺', toolsPage.includes('🍍 ➺ .') || toolsPage.includes('🧰 ➺ .'))
+  check('La página muestra la cantidad', toolsPage.includes(`*${toolsCategory.commands.length}* 𝐜𝐨𝐦𝐚𝐧𝐝𝐨𝐬`))
 
   const ownerCategory = findCategory(menuVisible, 'owner')
   const ownerPage = buildOwnerPage({ category: ownerCategory, prefix: '.', isOwner: true })
