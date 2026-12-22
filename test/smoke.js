@@ -457,6 +457,39 @@ const main = async () => {
     'Al enviar se autorizan todos los grupos y se manda el mensaje',
     spamResult.sent === 1 && sentTo.length === 1 && sentTo[0].jid === '120363000000000001@g.us'
   )
+  await fs.remove(path.join(config.dataDir, 'spam', 'subbots', '99999999991'))
+  const pendingSub = '99999999992'
+  const pendingDir = path.join(config.dataDir, 'spam', 'subbots', pendingSub)
+  await fs.ensureDir(pendingDir)
+  await fs.writeJson(path.join(pendingDir, 'store.json'), {
+    groups: {
+      '120363000000000002@g.us': {
+        id: '120363000000000002@g.us',
+        name: 'PENDIENTE',
+        status: 'pendiente',
+        selected: true,
+        addedAt: Date.now(),
+        sendsToday: 0
+      }
+    }
+  })
+  const sentPending = []
+  const pendingSock = {
+    __subbot: pendingSub,
+    user: { id: `${pendingSub}@s.whatsapp.net` },
+    groupFetchAllParticipating: async () => ({}),
+    sendMessage: async (jid, payload) => {
+      sentPending.push({ jid, payload })
+    }
+  }
+  const pendingResult = await spamBotRun(pendingSock, () =>
+    broadcast(pendingSock, { id: 'c_test2', name: 'Prueba', type: 'texto', content: { text: 'hola' } })
+  )
+  check(
+    'Un grupo pendiente de un subbot se autoriza solo y recibe el mensaje',
+    pendingResult.sent === 1 && sentPending.length === 1 && sentPending[0].jid === '120363000000000002@g.us'
+  )
+  await fs.remove(pendingDir)
 
   group('BOTCRAFT Academy')
   check('Hay al menos 10 clases', totalLessons >= 10, `${totalLessons} clases`)
