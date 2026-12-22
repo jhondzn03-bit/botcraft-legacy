@@ -29,8 +29,10 @@ export default {
       `👥 Integrantes: *${participants.length}*`,
       '',
       '╭•┈┈•┈┈🌟┈•┈┈•',
-      ...participants.map((participant) => {
-        const name = db.user(participant.id)?.name || displayName(participant.id, metadata)
+      ...participants.map((participant, i) => {
+        const stored = db.user(participant.id)?.name
+        const fallback = displayName(participant.id, metadata)
+        const name = stored || (/^\d+$/.test(fallback) ? `Miembro ${i + 1}` : fallback)
         return `│ ꕤ @${name}`
       }),
       '╰─┐ • •ㅤ•',
