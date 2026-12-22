@@ -9,6 +9,7 @@ export default {
   desc: 'Lista o expulsa miembros inactivos',
   usage: 'inactivos [list|kick]',
   admin: true,
+  botAdmin: true,
   group: true,
   cooldown: 8,
   async run(m, { db, metadata, conn, text }) {
