@@ -19,17 +19,15 @@ export default {
     const line = '═'.repeat(20)
 
     const body = [
-      `╭${line}╮`,
-      `┃ ${config.headerEmoji} *${config.botName}*`,
-      `╰${line}╯`,
+      '🛷﹒𝙁𝙀𝙇𝙄𝙕 𝙉𝘼𝙑𝙄𝘿𝘼𝘿  ⊹ ࣪ ˖𐂂 ֹ',
+      `✮⋆˙ Integrantes : *${participants.length}*`,
       '',
+      'ˑ   𐔌 ```GROUP TAGALL``` ͡꒱ ۫',
       `💬 ${message}`,
       '',
-      `👥 Integrantes: *${participants.length}*`,
-      '',
-      '╭•┈┈•┈┈🌟┈•┈┈•',
-      ...participants.map((participant) => `│ ꕤ @${displayName(participant.id, metadata)}`),
-      '╰─┐ • •ㅤ•',
+      ...participants.map((participant, i) =>
+        `${i % 2 === 0 ? '｡🎅🏻°‧' : '｡🦌°‧'} @${displayName(participant.id, metadata)}`
+      ),
       '',
       `— *${config.botName}*`
     ].join('\n')
