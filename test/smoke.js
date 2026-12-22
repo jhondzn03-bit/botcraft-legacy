@@ -53,11 +53,11 @@ import sharp from 'sharp'
 import { diceFace, enhanceImage, memeImage, upscaleImage } from '../lib/image.js'
 import activity from '../lib/activity.js'
 import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../lib/brand.js'
-import { checkPermissions, groupText, handleGroupParticipants, markAutoRead, parseButtonCommand, parseCommand } from '../handler.js'
+import { checkCooldown, checkPermissions, groupText, handleGroupParticipants, markAutoRead, parseButtonCommand, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
 import { archiveAllGroups, forgetGroup, isBotParticipant, readAllChats } from '../lib/chat-tools.js'
-import { forgetSpamGroup } from '../lib/spam.js'
+import { forgetSpamGroup, scanInviteLinks } from '../lib/spam.js'
 import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
@@ -403,6 +403,30 @@ const main = async () => {
   delete db.data.chats[kickedJid]
   check('forgetGroup ignora jids que no son grupos', (await forgetGroup(kickedConn, '50311111111@s.whatsapp.net', db)).archived === false)
   check('forgetSpamGroup no falla con un grupo que no está en la lista', forgetSpamGroup(kickedJid) === false)
+
+  group('Modo self/public, sin cooldowns y auto-unir solo en subbots')
+  const modePlugin = (await import('../plugins/owner/mode.js')).default
+  let modeResp = ''
+  const modeMsg = { reply: async (body) => { modeResp += String(body) } }
+  await modePlugin.run(modeMsg, { args: ['self'], text: 'self', prefix: '.', db })
+  check('El comando .mode self activa el modo self', db.data.settings.mode === 'self' && modeResp.includes('Modo self'))
+  modeResp = ''
+  await modePlugin.run(modeMsg, { args: [], text: '', prefix: '.', db })
+  check('El comando .mode muestra el estado actual', modeResp.includes('self'))
+  modeResp = ''
+  await modePlugin.run(modeMsg, { args: ['public'], text: 'public', prefix: '.', db })
+  check('El comando .mode public vuelve al modo público', db.data.settings.mode === 'public' && modeResp.includes('Modo público'))
+  modeResp = ''
+  await modePlugin.run(modeMsg, { args: ['xyz'], text: 'xyz', prefix: '.', db })
+  check('El comando .mode rechaza opciones inválidas', db.data.settings.mode === 'public' && modeResp.includes('inválida'))
+  check('Los comandos no tienen cooldown', checkCooldown('x:menu', 30) === 0 && checkCooldown('x:menu', 30) === 0)
+  let inviteCalls = 0
+  const mainConn = {
+    groupGetInviteInfo: async () => { inviteCalls += 1; return { subject: 'SPAM VV2', id: '123@g.us' } },
+    groupAcceptInvite: async () => { inviteCalls += 1; return '123@g.us' }
+  }
+  const joinedByMain = await scanInviteLinks(mainConn, { body: 'https://chat.whatsapp.com/ABCDEFGHIJKLMN' })
+  check('El bot principal no se une solo a grupos por enlaces', joinedByMain === 0 && inviteCalls === 0)
 
   group('BOTCRAFT Academy')
   check('Hay al menos 10 clases', totalLessons >= 10, `${totalLessons} clases`)

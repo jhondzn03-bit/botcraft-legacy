@@ -36,7 +36,6 @@ import {
   shouldAnswer
 } from './lib/ia.js'
 
-const cooldowns = new Map()
 const spamWindows = new Map()
 const botStart = Date.now()
 
@@ -197,14 +196,8 @@ const enforceAntiSpam = async ({ conn, m, chat, metadata, admin, owner }) => {
   return true
 }
 
-export const checkCooldown = (key, seconds) => {
-  if (!seconds) return 0
-  const last = cooldowns.get(key) || 0
-  const remaining = seconds * 1000 - (Date.now() - last)
-  if (remaining > 0) return Math.ceil(remaining / 1000)
-  cooldowns.set(key, Date.now())
-  return 0
-}
+/** Los comandos no tienen espera: siempre devuelve 0. */
+export const checkCooldown = () => 0
 
 /**
  * Comprueba los permisos del plugin para el usuario y el chat.
@@ -286,6 +279,12 @@ const handleCommand = async (conn, m, metadata) => {
   if (chat?.disabled?.includes(plugin.name)) {
     trackCommand(m, parsed, 'bloqueado', { reason: 'comando desactivado en el chat' })
     await m.reply(`🚫 El comando *${plugin.name}* está desactivado en este chat.`)
+    return true
+  }
+
+  if (db.data.settings.mode === 'self' && !context.isOwner) {
+    trackCommand(m, parsed, 'bloqueado', { reason: 'modo self' })
+    await m.reply('🔒 El bot está en modo *self*. Solo el propietario puede usar comandos.')
     return true
   }
 
