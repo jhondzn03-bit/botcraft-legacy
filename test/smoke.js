@@ -57,7 +57,7 @@ import { checkCooldown, checkPermissions, groupText, handleGroupParticipants, ma
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
 import { archiveAllGroups, forgetGroup, isBotParticipant, readAllChats } from '../lib/chat-tools.js'
-import { forgetSpamGroup, scanInviteLinks } from '../lib/spam.js'
+import { forgetSpamGroup, matchesJoinWords, scanInviteLinks } from '../lib/spam.js'
 import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
@@ -427,6 +427,18 @@ const main = async () => {
   }
   const joinedByMain = await scanInviteLinks(mainConn, { body: 'https://chat.whatsapp.com/ABCDEFGHIJKLMN' })
   check('El bot principal no se une solo a grupos por enlaces', joinedByMain === 0 && inviteCalls === 0)
+  check(
+    'No se une a grupos RECLU ni RECLUTAMIENTO',
+    matchesJoinWords('RECLUTAMIENTO FREE') === false &&
+      matchesJoinWords('RECLU VS') === false &&
+      matchesJoinWords('spam reclu123') === false
+  )
+  check(
+    'Sí se une a grupos SPAM y VV2',
+    matchesJoinWords('SPAM VV2') === true &&
+      matchesJoinWords('GRUPO VV2') === true &&
+      matchesJoinWords('SPAM FULL') === true
+  )
 
   group('BOTCRAFT Academy')
   check('Hay al menos 10 clases', totalLessons >= 10, `${totalLessons} clases`)

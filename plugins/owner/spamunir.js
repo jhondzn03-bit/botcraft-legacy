@@ -37,7 +37,8 @@ export default {
       }
       if (['agregar', 'add', 'palabra'].includes(action)) {
         if (!word) return m.reply('⚠️ Uso: `.spamgpunir agregar <palabra>`')
-        autoJoinWordAdd(word)
+        const added = autoJoinWordAdd(word)
+        if (!added) return m.reply(`❌ No se puede agregar *${word}*.\n\nLos grupos RECLU y RECLUTAMIENTO son de teams y no se aceptan.`)
         return m.reply(`✅ Palabra agregada: *${word}*\n\n${autoJoinMenu()}`)
       }
       if (['quitar', 'remove', 'del', 'borrar'].includes(action)) {
