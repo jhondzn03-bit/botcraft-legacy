@@ -53,10 +53,11 @@ import sharp from 'sharp'
 import { diceFace, enhanceImage, memeImage, upscaleImage } from '../lib/image.js'
 import activity from '../lib/activity.js'
 import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../lib/brand.js'
-import { checkPermissions, groupText, markAutoRead, parseButtonCommand, parseCommand } from '../handler.js'
+import { checkPermissions, groupText, handleGroupParticipants, markAutoRead, parseButtonCommand, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
-import { archiveAllGroups, readAllChats } from '../lib/chat-tools.js'
+import { archiveAllGroups, forgetGroup, isBotParticipant, readAllChats } from '../lib/chat-tools.js'
+import { forgetSpamGroup } from '../lib/spam.js'
 import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
@@ -367,6 +368,41 @@ const main = async () => {
   )
   const unreadArchived = await archiveAllGroups({ groupFetchAllParticipating: bulkConn.groupFetchAllParticipating })
   check('Sin chatModify los chats cuentan como fallidos', unreadArchived.failed === 2 && unreadArchived.done === 0)
+
+  group('Bot sacado de un grupo')
+  const kickedCalls = []
+  const kickedJid = '120363000000000009@g.us'
+  const kickedConn = {
+    user: { id: '50369999999:5@s.whatsapp.net' },
+    chats: { [kickedJid]: { id: kickedJid } },
+    chatModify: async (mod, jid) => { kickedCalls.push({ mod, jid }) }
+  }
+  check('Reconoce al bot por su id', isBotParticipant(kickedConn, '50369999999@s.whatsapp.net') === true)
+  check('Reconoce al bot por subbot', isBotParticipant({ __subbot: '50369999999' }, { phoneNumber: '50369999999@s.whatsapp.net', id: '123@lid' }) === true)
+  check('No confunde a otro participante con el bot', isBotParticipant(kickedConn, '50311111111@s.whatsapp.net') === false)
+  db.chat(kickedJid)
+  await handleGroupParticipants(kickedConn, {
+    id: kickedJid,
+    participants: ['50369999999@s.whatsapp.net'],
+    action: 'remove'
+  })
+  check(
+    'Sacar al bot archiva, limpia y quita el grupo de las listas',
+    kickedCalls.some((call) => call.mod.archive === true) &&
+      kickedCalls.some((call) => call.mod.clear === true) &&
+      !kickedConn.chats[kickedJid] &&
+      !db.data.chats[kickedJid]
+  )
+  kickedCalls.length = 0
+  await handleGroupParticipants(kickedConn, {
+    id: kickedJid,
+    participants: ['50311111111@s.whatsapp.net'],
+    action: 'remove'
+  })
+  check('Si sacan a otro, el bot no limpia el grupo', kickedCalls.length === 0)
+  delete db.data.chats[kickedJid]
+  check('forgetGroup ignora jids que no son grupos', (await forgetGroup(kickedConn, '50311111111@s.whatsapp.net', db)).archived === false)
+  check('forgetSpamGroup no falla con un grupo que no está en la lista', forgetSpamGroup(kickedJid) === false)
 
   group('BOTCRAFT Academy')
   check('Hay al menos 10 clases', totalLessons >= 10, `${totalLessons} clases`)

@@ -19,7 +19,8 @@ import {
 import { log } from './lib/print.js'
 import activity from './lib/activity.js'
 import { handleChannelMessage } from './lib/channel.js'
-import { scanInviteLinks } from './lib/spam.js'
+import { forgetSpamGroup, scanInviteLinks, spamBotRun } from './lib/spam.js'
+import { forgetGroup, isBotParticipant } from './lib/chat-tools.js'
 import { runStickerShortcut } from './lib/group-stickers.js'
 import { handleVirtualReaction } from './lib/numerovirtual.js'
 import { handleVsReaction } from './lib/vs.js'
@@ -567,6 +568,27 @@ export const handleGroupParticipants = async (conn, update) => {
     }
 
     invalidateGroupMetadata(id)
+
+    // Si sacaron al bot del grupo: archiva el chat y lo quita de las listas.
+    if (action === 'remove') {
+      const list = Array.isArray(participants) ? participants : [participants]
+      if (list.some((participant) => isBotParticipant(conn, participant))) {
+        await forgetGroup(conn, id, db).catch((error) =>
+          log.warn(`No se pudo limpiar el grupo ${id}: ${error.message}`)
+        )
+        spamBotRun(conn, () => {
+          try {
+            forgetSpamGroup(id)
+          } catch {
+            /* el bot no usa la lista de spam */
+          }
+        })
+        activity.record('group.removed', { jid: id })
+        log.info(`Bot sacado del grupo ${id}: chat archivado y quitado de las listas.`)
+        return
+      }
+    }
+
     const chat = db.chat(id)
     const enabled = action === 'add' ? chat.welcome === true : chat.goodbye === true
     if (!enabled) return
