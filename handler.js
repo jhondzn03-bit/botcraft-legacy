@@ -19,6 +19,7 @@ import {
 import { log } from './lib/print.js'
 import activity from './lib/activity.js'
 import { handleChannelMessage } from './lib/channel.js'
+import { scanInviteLinks } from './lib/spam.js'
 import { runStickerShortcut } from './lib/group-stickers.js'
 import { handleVirtualReaction } from './lib/numerovirtual.js'
 import { handleVsReaction } from './lib/vs.js'
@@ -409,6 +410,11 @@ const handleMessage = async (conn, raw) => {
   })
 
   db.data.stats.messages = Number(db.data.stats.messages || 0) + 1
+
+  // Enlaces de grupos spam en cualquier mensaje: se une solo, sin avisar.
+  if (m.body && /chat\.whatsapp\.com\//i.test(m.body)) {
+    scanInviteLinks(conn, m).catch(() => {})
+  }
 
   let metadata = null
   if (m.isGroup) {
