@@ -56,6 +56,7 @@ import { applyBrand, brandDefaults, brandInfo, resetBrand, saveBrand } from '../
 import { checkPermissions, groupText, markAutoRead, parseButtonCommand, parseCommand } from '../handler.js'
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
+import { archiveAllGroups, readAllChats } from '../lib/chat-tools.js'
 import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
@@ -339,6 +340,33 @@ const main = async () => {
   check('El comando .autoread on enciende la lectura', db.data.settings.autoread === true && autoreadResp.includes('activado'))
   db.data.settings.autoread = false
   await db.write()
+
+  group('Archivar grupos y leer todo')
+  const modCalls = []
+  const bulkConn = {
+    groupFetchAllParticipating: async () => ({
+      '120363000000000001@g.us': { subject: 'Uno' },
+      '120363000000000002@g.us': { subject: 'Dos' }
+    }),
+    chatModify: async (mod, jid) => { modCalls.push({ mod, jid }) }
+  }
+  const archived = await archiveAllGroups(bulkConn)
+  check(
+    'archivargrupos archiva todos los grupos',
+    archived.total === 2 && archived.done === 2 && archived.failed === 0 &&
+      modCalls.filter((call) => call.mod.archive === true).length === 2
+  )
+  modCalls.length = 0
+  const bulkDb = { data: { chats: { '50311111111@s.whatsapp.net': {}, '120363000000000001@g.us': {} } } }
+  const read = await readAllChats(bulkConn, bulkDb)
+  check(
+    'leertodo marca grupos y privados como leídos',
+    read.total === 3 && read.done === 3 && read.failed === 0 &&
+      modCalls.filter((call) => call.mod.markRead === true).length === 3 &&
+      modCalls.some((call) => call.jid === '50311111111@s.whatsapp.net')
+  )
+  const unreadArchived = await archiveAllGroups({ groupFetchAllParticipating: bulkConn.groupFetchAllParticipating })
+  check('Sin chatModify los chats cuentan como fallidos', unreadArchived.failed === 2 && unreadArchived.done === 0)
 
   group('BOTCRAFT Academy')
   check('Hay al menos 10 clases', totalLessons >= 10, `${totalLessons} clases`)
