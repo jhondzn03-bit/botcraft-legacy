@@ -491,6 +491,20 @@ const main = async () => {
   )
   await fs.remove(pendingDir)
 
+  group('Tarot y signo del zodiaco')
+  const tarotPlugin = (await import('../plugins/fun/tarot.js')).default
+  let tarotResp = ''
+  await tarotPlugin.run(
+    { reply: async (body) => { tarotResp += String(body) } },
+    { text: 'Que soy Géminis? Nací en 4 de junio', prefix: '.' }
+  )
+  check('El tarot detecta el signo por la fecha de nacimiento', tarotResp.includes('Géminis'))
+  check('El tarot muestra tres cartas', tarotResp.includes('Pasado') && tarotResp.includes('Presente') && tarotResp.includes('Futuro'))
+  check(
+    'El tarot detecta el signo por fecha numérica',
+    (await import('../plugins/fun/tarot.js')).signFromText('nací 04/06/2000')?.name === 'Géminis'
+  )
+
   group('BOTCRAFT Academy')
   check('Hay al menos 10 clases', totalLessons >= 10, `${totalLessons} clases`)
   check('Todas las clases tienen título y tarea', LESSONS.every((lesson) => lesson.title && lesson.task))
