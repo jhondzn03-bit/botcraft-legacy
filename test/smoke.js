@@ -62,6 +62,7 @@ import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
 import { linkGuardRule, resetLinkGuardCache } from '../lib/link-guard.js'
+import { listKickedGroups, removeKickedGroup } from '../lib/kicked-groups.js'
 import { evaluate } from '../plugins/herramientas/calc.js'
 import {
   analyzeScreenshot,
@@ -385,7 +386,8 @@ const main = async () => {
   await handleGroupParticipants(kickedConn, {
     id: kickedJid,
     participants: ['50369999999@s.whatsapp.net'],
-    action: 'remove'
+    action: 'remove',
+    subject: 'Grupo de Prueba'
   })
   check(
     'Sacar al bot archiva, limpia y quita el grupo de las listas',
@@ -394,6 +396,20 @@ const main = async () => {
       !kickedConn.chats[kickedJid] &&
       !db.data.chats[kickedJid]
   )
+  const kickedList = await listKickedGroups()
+  check(
+    'El grupo expulsado se guarda en el historial con su nombre y bot',
+    kickedList.some((item) => item.jid === kickedJid && item.subject === 'Grupo de Prueba' && item.bot === '50369999999')
+  )
+  const kicklistPlugin = (await import('../plugins/owner/kicklist.js')).default
+  let kicklistReply = ''
+  await kicklistPlugin.run({ reply: async (body) => { kicklistReply += String(body) } }, { args: [], prefix: '.' })
+  check(
+    'El comando .kicklist muestra el grupo expulsado',
+    kicklistPlugin.owner === true && kicklistPlugin.alias.includes('kicklits') &&
+      kicklistReply.includes('Grupo de Prueba') && kicklistReply.includes(kickedJid)
+  )
+  await removeKickedGroup(kickedJid)
   kickedCalls.length = 0
   await handleGroupParticipants(kickedConn, {
     id: kickedJid,

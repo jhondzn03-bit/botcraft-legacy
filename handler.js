@@ -27,6 +27,7 @@ import { handleVsReaction } from './lib/vs.js'
 import { handleUploadFlow } from './lib/file-upload.js'
 import { deleteIfMuted } from './lib/mute-store.js'
 import { linkGuardRule } from './lib/link-guard.js'
+import { recordKickedGroup } from './lib/kicked-groups.js'
 import {
   analyzeScreenshot,
   answerQuestion,
@@ -583,26 +584,37 @@ export const handleGroupParticipants = async (conn, update) => {
       return
     }
 
+    const list = Array.isArray(participants) ? participants : [participants]
+    const botRemoved = action === 'remove' && list.some((participant) => isBotParticipant(conn, participant))
+    let kickedSubject = update?.subject || null
+    if (botRemoved) {
+      const cached = await getGroupMetadata(conn, id).catch(() => null)
+      kickedSubject = cached?.subject || kickedSubject
+    }
+
     invalidateGroupMetadata(id)
 
     // Si sacaron al bot del grupo: archiva el chat y lo quita de las listas.
-    if (action === 'remove') {
-      const list = Array.isArray(participants) ? participants : [participants]
-      if (list.some((participant) => isBotParticipant(conn, participant))) {
-        await forgetGroup(conn, id, db).catch((error) =>
-          log.warn(`No se pudo limpiar el grupo ${id}: ${error.message}`)
-        )
-        spamBotRun(conn, () => {
-          try {
-            forgetSpamGroup(id)
-          } catch {
-            /* el bot no usa la lista de spam */
-          }
-        })
-        activity.record('group.removed', { jid: id })
-        log.info(`Bot sacado del grupo ${id}: chat archivado y quitado de las listas.`)
-        return
-      }
+    if (action === 'remove' && botRemoved) {
+      const botNumber = conn?.__subbot || conn?.user?.id || ''
+      await recordKickedGroup({
+        jid: id,
+        subject: kickedSubject,
+        bot: botNumber
+      }).catch((error) => log.warn(`No se pudo guardar el grupo expulsado ${id}: ${error.message}`))
+      await forgetGroup(conn, id, db).catch((error) =>
+        log.warn(`No se pudo limpiar el grupo ${id}: ${error.message}`)
+      )
+      spamBotRun(conn, () => {
+        try {
+          forgetSpamGroup(id)
+        } catch {
+          /* el bot no usa la lista de spam */
+        }
+      })
+      activity.record('group.removed', { jid: id, subject: kickedSubject || undefined })
+      log.info(`Bot sacado del grupo ${id}: chat archivado y quitado de las listas.`)
+      return
     }
 
     const chat = db.chat(id)
