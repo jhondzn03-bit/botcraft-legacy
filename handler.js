@@ -26,6 +26,7 @@ import { handleVirtualReaction } from './lib/numerovirtual.js'
 import { handleVsReaction } from './lib/vs.js'
 import { handleUploadFlow } from './lib/file-upload.js'
 import { deleteIfMuted } from './lib/mute-store.js'
+import { linkGuardRule } from './lib/link-guard.js'
 import {
   analyzeScreenshot,
   answerQuestion,
@@ -107,6 +108,21 @@ const removeMessage = async (conn, m) => {
   } catch {
     /* el mensaje ya no existe o el bot no es administrador */
   }
+}
+
+/**
+ * Bloqueo puntual: un número concreto no puede mandar enlaces en un grupo
+ * concreto. Borra el mensaje y responde solo "No puedes enviar links".
+ */
+const enforceLinkGuard = async ({ conn, m, owner }) => {
+  if (owner || !m.isGroup) return false
+  const text = m.body || ''
+  if (!text || !config.security.linkPattern.test(text)) return false
+  const rule = await linkGuardRule(conn, m)
+  if (!rule) return false
+  await removeMessage(conn, m)
+  await conn.sendMessage(m.chat, { text: rule.message }).catch(() => {})
+  return true
 }
 
 /**
@@ -457,6 +473,7 @@ const handleMessage = async (conn, raw) => {
         return
       }
     }
+    if (await enforceLinkGuard({ conn, m, owner })) return
     if (await enforceAntiLink({ conn, m, chat, metadata, admin, owner })) return
     if (await enforceAntiSpam({ conn, m, chat, metadata, admin, owner })) return
   }

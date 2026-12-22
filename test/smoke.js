@@ -61,6 +61,7 @@ import { broadcast, forgetSpamGroup, matchesJoinWords, scanInviteLinks, spamBotR
 import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
+import { linkGuardRule, resetLinkGuardCache } from '../lib/link-guard.js'
 import { evaluate } from '../plugins/herramientas/calc.js'
 import {
   analyzeScreenshot,
@@ -1619,6 +1620,32 @@ const main = async () => {
     'revelar sin argumentos muestra botones de stickers',
     stickerHelpCalls[0]?.nativeFlow?.length === 3 && stickerHelpCalls[0].nativeFlow.some((btn) => btn.id === 'revelar abrir')
   )
+
+  group('Bloqueo de enlaces por número y grupo')
+  resetLinkGuardCache()
+  const guardJid = '120363000000000001@g.us'
+  const guardConn = { groupGetInviteInfo: async () => ({ id: guardJid }) }
+  const guardRule = await linkGuardRule(guardConn, {
+    isGroup: true,
+    chat: guardJid,
+    sender: '56927308426@s.whatsapp.net',
+    senderNumber: '56927308426'
+  })
+  check('El número bloqueado coincide en el grupo indicado', guardRule?.message === 'No puedes enviar links')
+  const guardOther = await linkGuardRule(guardConn, {
+    isGroup: true,
+    chat: '120363000000000002@g.us',
+    sender: '56927308426@s.whatsapp.net',
+    senderNumber: '56927308426'
+  })
+  check('La regla no aplica en otros grupos', guardOther === null)
+  const guardWrong = await linkGuardRule(guardConn, {
+    isGroup: true,
+    chat: guardJid,
+    sender: '50300000000@s.whatsapp.net',
+    senderNumber: '50300000000'
+  })
+  check('La regla no aplica a otros números', guardWrong === null)
 
   console.log(`\n${'─'.repeat(52)}`)
   console.log(`✅ Correctas: ${passed}`)

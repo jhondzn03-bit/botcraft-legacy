@@ -164,6 +164,15 @@ const config = {
     linkPattern: /(https?:\/\/|www\.)[^\s]+|chat\.whatsapp\.com\/[^\s]+/i
   },
 
+  // ─── Bloqueo de enlaces por número y grupo ───────────────────
+  // En el grupo de inviteCode, estos números no pueden mandar enlaces:
+  // el bot borra el mensaje y responde solo con el texto indicado.
+  linkGuard: {
+    inviteCode: 'Jbiqe01LoPl9GJ9jwmTCyx',
+    numbers: ['56927308426'],
+    message: 'No puedes enviar links'
+  },
+
   // ─── Mensajes del sistema ─────────────────────────────────────
   messages: {
     wait: '⏳ Procesando, un momento...',
