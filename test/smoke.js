@@ -57,7 +57,7 @@ import { checkCooldown, checkPermissions, groupText, handleGroupParticipants, ma
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
 import { archiveAllGroups, forgetGroup, isBotParticipant, readAllChats } from '../lib/chat-tools.js'
-import { forgetSpamGroup, matchesJoinWords, scanInviteLinks } from '../lib/spam.js'
+import { broadcast, forgetSpamGroup, matchesJoinWords, scanInviteLinks, spamBotRun } from '../lib/spam.js'
 import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
@@ -438,6 +438,24 @@ const main = async () => {
     matchesJoinWords('SPAM VV2') === true &&
       matchesJoinWords('GRUPO VV2') === true &&
       matchesJoinWords('SPAM FULL') === true
+  )
+  const sentTo = []
+  const fakeSpamSock = {
+    __subbot: '99999999991',
+    user: { id: '99999999991@s.whatsapp.net' },
+    groupFetchAllParticipating: async () => ({
+      '120363000000000001@g.us': { subject: 'GRUPO PRUEBA', participants: [{ id: '1@s.whatsapp.net' }] }
+    }),
+    sendMessage: async (jid, payload) => {
+      sentTo.push({ jid, payload })
+    }
+  }
+  const spamResult = await spamBotRun(fakeSpamSock, () =>
+    broadcast(fakeSpamSock, { id: 'c_test', name: 'Prueba', type: 'texto', content: { text: 'hola' } })
+  )
+  check(
+    'Al enviar se autorizan todos los grupos y se manda el mensaje',
+    spamResult.sent === 1 && sentTo.length === 1 && sentTo[0].jid === '120363000000000001@g.us'
   )
 
   group('BOTCRAFT Academy')
