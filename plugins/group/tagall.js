@@ -1,4 +1,5 @@
 import config from '../../config.js'
+import { db } from '../../lib/database.js'
 import { displayName } from '../../lib/functions.js'
 
 export default {
@@ -28,7 +29,10 @@ export default {
       `👥 Integrantes: *${participants.length}*`,
       '',
       '╭•┈┈•┈┈🌟┈•┈┈•',
-      ...participants.map((participant) => `│ ꕤ @${displayName(participant.id, metadata)}`),
+      ...participants.map((participant) => {
+        const name = db.user(participant.id)?.name || displayName(participant.id, metadata)
+        return `│ ꕤ @${name}`
+      }),
       '╰─┐ • •ㅤ•',
       '',
       `— *${config.botName}*`

@@ -439,6 +439,8 @@ const handleMessage = async (conn, raw) => {
   }
 
   const chat = m.isGroup ? db.chat(m.chat) : null
+  const user = db.user(m.sender)
+  if (m.pushName && !user.name) { user.name = m.pushName; db.scheduleSave() }
   const owner = isOwner(m.senderNumber || m.sender)
 
   if (chat?.muted && !owner && !(m.isGroup && isGroupAdmin(metadata, conn.user?.id))) return
