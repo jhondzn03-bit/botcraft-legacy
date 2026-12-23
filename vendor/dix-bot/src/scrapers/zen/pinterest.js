@@ -10,6 +10,7 @@ import { join } from 'node:path';
 const execFileAsync = promisify(execFile);
 
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const IMG_HEADERS = {
   'User-Agent': UA,
   Referer: 'https://www.pinterest.com/',
@@ -22,19 +23,35 @@ let _sesion = null;
 
 async function obtenerSesion() {
   if (_sesion && Date.now() - _sesion.t < 8 * 60 * 1000) return _sesion;
-  const res = await axios.get('https://www.pinterest.com/', {
-    headers: {
-      'User-Agent': UA,
-      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-      'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
-    },
-    timeout: 10000
-  });
-  const cookies = (res.headers['set-cookie'] || []).map(c => c.split(';')[0]).join('; ');
-  const csrf = (cookies.match(/csrftoken=([^;]+)/) || [])[1] || '';
-  if (!cookies || !csrf) throw new Error('No se pudo iniciar la sesión anónima de Pinterest.');
-  _sesion = { cookies, csrf, t: Date.now() };
-  return _sesion;
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const res = await axios.get('https://www.pinterest.com/', {
+        headers: {
+          'User-Agent': UA,
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
+        },
+        timeout: 10000,
+        validateStatus: () => true
+      });
+      if (res.status !== 200) {
+        throw new Error(`Pinterest respondió ${res.status} al iniciar sesión.`);
+      }
+      const cookies = (res.headers['set-cookie'] || []).map((c) => c.split(';')[0]).join('; ');
+      const csrf = (cookies.match(/csrftoken=([^;]+)/) || [])[1] || '';
+      if (!cookies || !csrf) {
+        throw new Error('No se pudo iniciar la sesión anónima de Pinterest.');
+      }
+      _sesion = { cookies, csrf, t: Date.now() };
+      return _sesion;
+    } catch (error) {
+      lastError = error;
+      _sesion = null;
+      await delay(1000 * (attempt + 1));
+    }
+  }
+  throw lastError || new Error('No se pudo iniciar la sesión anónima de Pinterest.');
 }
 
 const esEnlacePin = (input) => input.includes('pinterest.com/pin/') || input.includes('pin.it/');
@@ -65,15 +82,33 @@ async function pedirBusqueda(query, pageSize, scope = 'pins') {
 }
 
 async function buscarPines(query, pageSize, scope = 'pins') {
-  let res = await pedirBusqueda(query, pageSize, scope);
-  let results = res.data?.resource_response?.data?.results;
-  if (!Array.isArray(results) || !results.length) {
-    _sesion = null;
-    res = await pedirBusqueda(query, pageSize, scope);
-    results = res.data?.resource_response?.data?.results;
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      let res = await pedirBusqueda(query, pageSize, scope);
+      if (res.status === 403 || res.status === 429) {
+        _sesion = null;
+        await delay(1500 * (attempt + 1));
+        res = await pedirBusqueda(query, pageSize, scope);
+      }
+      let results = res.data?.resource_response?.data?.results;
+      if (!Array.isArray(results) || !results.length) {
+        _sesion = null;
+        await delay(1000);
+        res = await pedirBusqueda(query, pageSize, scope);
+        results = res.data?.resource_response?.data?.results;
+      }
+      if (!Array.isArray(results) || !results.length) {
+        throw new Error('Sin resultados en Pinterest.');
+      }
+      return results;
+    } catch (error) {
+      lastError = error;
+      _sesion = null;
+      if (attempt < 2) await delay(1500 * (attempt + 1));
+    }
   }
-  if (!Array.isArray(results) || !results.length) throw new Error('Sin resultados en Pinterest.');
-  return results;
+  throw lastError || new Error('Sin resultados en Pinterest.');
 }
 
 function extraerAutor(pin) {
