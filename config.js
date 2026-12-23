@@ -220,7 +220,9 @@ const config = {
     // Se puede cambiar con YOUTUBE_FREE o vaciar para desactivarla.
     youtubeFree: env.YOUTUBE_FREE === undefined ? 'https://ytv.xcasper.tech' : env.YOUTUBE_FREE,
     youtubeApi: env.YOUTUBE_API || '',
-    tiktokApi: env.TIKTOK_API || 'https://www.tikwm.com/api/'
+    tiktokApi: env.TIKTOK_API || 'https://www.tikwm.com/api/',
+    // API pública de AnimeAV1 para el comando .av1 (buscador y descargas).
+    animeApi: env.ANIME_API || 'https://animeav1.ahmedrangel.com'
   },
 
   // ─── Menú ─────────────────────────────────────────────────────

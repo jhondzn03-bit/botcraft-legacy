@@ -34,6 +34,7 @@ import { getUptime, sleep } from './lib/functions.js'
 import activity from './lib/activity.js'
 import { startWatchdog, stopWatchdog } from './lib/watchdog.js'
 import { startSubs, stopSubs } from './lib/subbots.js'
+import { hook as hookRstc } from './lib/rstc.cjs'
 
 let sock = null
 let connecting = false
@@ -672,6 +673,8 @@ export const connect = async () => {
       keepAliveIntervalMs: 25000,
       retryRequestDelayMs: 2000
     })
+
+    hookRstc(sock)
 
     globalThis.__botcraft = {
       get sock() {
