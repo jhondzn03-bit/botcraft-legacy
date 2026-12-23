@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './pin.js'
 
 export default {
+  ...base,
   name: 'pin2',
   alias: [],
-  category: 'descargas',
-  desc: 'Comando pin2',
-  usage: 'pin2',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.pin2*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'pin' })
   }
 }

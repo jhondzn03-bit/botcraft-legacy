@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'zodiac',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando zodiac',
   usage: 'zodiac',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.zodiac*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('zodiac', m, ctx)
   }
 }

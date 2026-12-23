@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'cosplayer',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando cosplayer',
   usage: 'cosplayer',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.cosplayer*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('cosplayer', m, ctx)
   }
 }

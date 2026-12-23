@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'bot',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando bot',
   usage: 'bot',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.bot* disponible. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('bot', m, ctx)
   }
 }

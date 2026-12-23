@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from '../herramientas/translate.js'
 
 export default {
+  ...base,
   name: 'traduc',
   alias: [],
-  category: 'fun',
-  desc: 'Comando traduc',
-  usage: 'traduc',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.traduc* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'translate' })
   }
 }

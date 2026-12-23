@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { sendCharacter } from '../../lib/anime-characters.js'
 
 export default {
   name: 'shina',
   alias: [],
   category: 'anime',
-  desc: 'Comando shina',
+  desc: 'Imagen aleatoria de shina',
   usage: 'shina',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.shina*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return sendCharacter('shina', m, ctx)
   }
 }

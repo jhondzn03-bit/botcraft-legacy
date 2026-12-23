@@ -1,14 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'exit',
   alias: [],
   category: 'owner',
-  desc: 'Comando exit',
+  desc: 'Comando de owner: exit',
   usage: 'exit',
-  cooldown: 2,
   owner: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.exit* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('exit', m, ctx)
   }
 }

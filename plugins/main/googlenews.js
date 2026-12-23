@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraMain } from '../../lib/extra-main.js'
 
 export default {
   name: 'googlenews',
   alias: [],
   category: 'main',
-  desc: 'Comando googlenews',
+  desc: 'Comando principal: googlenews',
   usage: 'googlenews',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.googlenews*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraMain('googlenews', m, ctx)
   }
 }

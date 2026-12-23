@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from '../herramientas/removebg.js'
 
 export default {
+  ...base,
   name: 'sremovebg',
   alias: [],
-  category: 'stickers',
-  desc: 'Comando sremovebg',
-  usage: 'sremovebg',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.sremovebg*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'removebg' })
   }
 }

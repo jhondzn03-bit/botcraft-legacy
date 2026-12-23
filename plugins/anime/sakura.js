@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { sendCharacter } from '../../lib/anime-characters.js'
 
 export default {
   name: 'sakura',
   alias: [],
   category: 'anime',
-  desc: 'Comando sakura',
+  desc: 'Imagen aleatoria de sakura',
   usage: 'sakura',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.sakura*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return sendCharacter('sakura', m, ctx)
   }
 }

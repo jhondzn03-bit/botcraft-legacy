@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './redes.js'
 
 export default {
+  ...base,
   name: 'facebook',
   alias: [],
-  category: 'descargas',
-  desc: 'Comando facebook',
-  usage: 'facebook',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.facebook* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'fb' })
   }
 }

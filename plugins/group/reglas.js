@@ -1,14 +1,15 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'reglas',
   alias: [],
   category: 'group',
-  desc: 'Comando reglas',
+  desc: 'Comando de grupo: reglas',
   usage: 'reglas',
-  cooldown: 2,
+  admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.reglas* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('reglas', m, ctx)
   }
 }

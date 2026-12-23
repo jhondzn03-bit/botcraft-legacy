@@ -1,15 +1,15 @@
-import config from '../../config.js'
+import { antiCommand } from '../../lib/anti.js'
 
 export default {
   name: 'antiimg',
   alias: [],
   category: 'admin',
-  desc: 'Comando antiimg',
-  usage: 'antiimg',
-  cooldown: 2,
+  desc: 'Activa o desactiva antiimg en este grupo',
+  usage: 'antiimg <on|off>',
   admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.antiimg* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return antiCommand('antiimg', m, ctx)
   }
 }

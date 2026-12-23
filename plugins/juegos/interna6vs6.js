@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraJuegos } from '../../lib/extra-juegos.js'
 
 export default {
   name: 'interna6vs6',
@@ -6,8 +6,8 @@ export default {
   category: 'juegos',
   desc: 'Comando interna6vs6',
   usage: 'interna6vs6',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.interna6vs6* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraJuegos('interna6vs6', m, ctx)
   }
 }

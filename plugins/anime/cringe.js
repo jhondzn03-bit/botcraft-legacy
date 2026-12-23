@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { runAction } from '../../lib/actions.js'
 
 export default {
   name: 'cringe',
   alias: [],
   category: 'anime',
-  desc: 'Comando cringe',
-  usage: 'cringe',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.cringe*. Implementación en progreso.`)
+  desc: 'Acción de anime: cringe',
+  usage: 'cringe [@usuario]',
+  cooldown: 4,
+  async run(m, ctx) {
+    return runAction('cringe', m, ctx)
   }
 }

@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraMain } from '../../lib/extra-main.js'
 
 export default {
   name: 'dashboard',
   alias: [],
   category: 'main',
-  desc: 'Comando dashboard',
+  desc: 'Comando principal: dashboard',
   usage: 'dashboard',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.dashboard*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraMain('dashboard', m, ctx)
   }
 }

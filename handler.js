@@ -1,3 +1,5 @@
+import path from 'path'
+import fs from 'fs-extra'
 import config from './config.js'
 import db from './lib/database.js'
 import serialize, { downloadMessageMedia } from './lib/serialize.js'
@@ -221,6 +223,48 @@ const enforceAntiSpam = async ({ conn, m, chat, metadata, admin, owner }) => {
   return true
 }
 
+/**
+ * Anti-contenido: borra imágenes, videos, audios, stickers, documentos,
+ * contactos, menciones, malas palabras, prefijos ajenos y spam de símbolos.
+ */
+const enforceAntiContent = async ({ conn, m, chat, metadata, admin, owner }) => {
+  if (!chat || !m.isGroup || m.fromMe) return false
+  if (owner || admin) return false
+
+  const type = String(m.mtype || '')
+  const body = String(m.body || '').trim()
+  const lower = body.toLowerCase()
+  let hit = false
+
+  if (chat.antiimg && type === 'imageMessage') hit = true
+  else if (chat.antivideo && (type === 'videoMessage' || type === 'ptvMessage')) hit = true
+  else if (chat.antiaudio && type === 'audioMessage') hit = true
+  else if (chat.antisticker && type === 'stickerMessage') hit = true
+  else if (chat.antidocument && type === 'documentMessage') hit = true
+  else if (chat.anticontact && (type === 'contactMessage' || type === 'contactsArrayMessage')) hit = true
+  else if (chat.antimention && Array.isArray(m.mentionedJid) && m.mentionedJid.length > 0) hit = true
+  else if (chat.antipalabra && body) {
+    const words = Array.isArray(chat.antipalabras) && chat.antipalabras.length
+      ? chat.antipalabras
+      : ['puta', 'puto', 'mierda', 'pendejo', 'pendeja', 'cabron', 'cabrón', 'zorra', 'maricon', 'maricón', 'verga', 'chinga']
+    hit = words.some((word) => word && new RegExp(`(^|[\\s.,!¡?¿])${String(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[\\s.,!¡?¿])`, 'i').test(lower))
+  } else if (chat.antiprefijo && body && /^[./!#$%&,+*~-]/.test(body)) {
+    let ownCommand = false
+    try {
+      ownCommand = Boolean(parseCommand?.(body, db.prefix))
+    } catch {
+      ownCommand = false
+    }
+    if (!ownCommand) hit = true
+  } else if (chat.anticaracter && body) {
+    hit = /(.)\1{7,}/u.test(body) || /[^\p{L}\p{N}\s]{8,}/u.test(body)
+  }
+
+  if (!hit) return false
+  await removeMessage(conn, m)
+  return true
+}
+
 /** Los comandos no tienen espera: siempre devuelve 0. */
 export const checkCooldown = () => 0
 
@@ -293,6 +337,20 @@ const handleCommand = async (conn, m, metadata) => {
 
   const plugin = getPlugin(parsed.command)
   if (!plugin) {
+    const custom = db.data.customCommands?.[parsed.command]
+    if (custom?.text) {
+      const owner = isOwner(m.senderNumber || m.sender)
+      const admin = m.isGroup ? isGroupAdmin(metadata, m.sender) : false
+      if (custom.locked && !owner && !admin) {
+        await m.reply('🔒 Este comando está bloqueado. Solo admins u owner pueden usarlo.')
+        return true
+      }
+      await m.reply(custom.text)
+      db.data.stats.commands = Number(db.data.stats.commands || 0) + 1
+      db.scheduleSave()
+      trackCommand(m, parsed, 'ok', { ms: 0 })
+      return true
+    }
     trackCommand(m, parsed, 'desconocido')
     return true
   }
@@ -451,6 +509,17 @@ const handleMessage = async (conn, raw) => {
   if (m.pushName && !user.name) { user.name = m.pushName; db.scheduleSave() }
   const owner = isOwner(m.senderNumber || m.sender)
 
+  // Chats y usuarios bloqueados por el owner: el bot los ignora.
+  const bannedChats = Array.isArray(db.data.settings.bannedChats) ? db.data.settings.bannedChats : []
+  if (
+    !owner &&
+    (bannedChats.includes(m.chat) ||
+      bannedChats.includes(String(m.senderNumber || '')) ||
+      bannedChats.includes(bareJid(m.chat)))
+  ) {
+    return
+  }
+
   if (chat?.muted && !owner && !(m.isGroup && isGroupAdmin(metadata, conn.user?.id))) return
 
   // Anti-+252: borra los mensajes de números de ese prefijo en grupos.
@@ -487,6 +556,7 @@ const handleMessage = async (conn, raw) => {
     if (await enforceLinkGuard({ conn, m, owner })) return
     if (await enforceAntiLink({ conn, m, chat, metadata, admin, owner })) return
     if (await enforceAntiSpam({ conn, m, chat, metadata, admin, owner })) return
+    if (await enforceAntiContent({ conn, m, chat, metadata, admin, owner })) return
   }
 
   // Modo "pega el código": tras .crearcmd se guarda y sube el plugin solo.
@@ -654,6 +724,22 @@ export const handleGroupParticipants = async (conn, update) => {
       await conn
         .sendMessage(id, { text, mentions: [mention] })
         .catch((error) => activity.error(`bienvenida:${action}`, error))
+
+      // Audio opcional de bienvenida/despedida guardado con .setaudwel / .setaudbye.
+      const audioField = action === 'add' ? 'welcomeAudio' : 'goodbyeAudio'
+      const mimeField = action === 'add' ? 'welcomeAudioMime' : 'goodbyeAudioMime'
+      const audioPath = chat[audioField] ? path.resolve(chat[audioField]) : ''
+      if (audioPath && (await fs.pathExists(audioPath))) {
+        try {
+          await conn.sendMessage(id, {
+            audio: await fs.readFile(audioPath),
+            mimetype: chat[mimeField] || 'audio/mpeg',
+            ptt: false
+          })
+        } catch (error) {
+          activity.error(`audio-bienvenida:${action}`, error)
+        }
+      }
     }
   } catch (error) {
     log.error(`Error en bienvenidas/despedidas: ${error.message}`)

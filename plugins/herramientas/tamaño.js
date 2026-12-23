@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'tamaño',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando tamaño',
   usage: 'tamaño',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.tamaño*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('tamaño', m, ctx)
   }
 }

@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'lockcmd',
   alias: [],
   category: 'owner',
-  desc: 'Comando lockcmd',
+  desc: 'Comando de owner: lockcmd',
   usage: 'lockcmd',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.lockcmd*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('lockcmd', m, ctx)
   }
 }

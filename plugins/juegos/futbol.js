@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraJuegos } from '../../lib/extra-juegos.js'
 
 export default {
   name: 'futbol',
@@ -6,8 +6,8 @@ export default {
   category: 'juegos',
   desc: 'Comando futbol',
   usage: 'futbol',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.futbol* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraJuegos('futbol', m, ctx)
   }
 }

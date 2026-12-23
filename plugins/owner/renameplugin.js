@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'renameplugin',
   alias: [],
   category: 'owner',
-  desc: 'Comando renameplugin',
+  desc: 'Comando de owner: renameplugin',
   usage: 'renameplugin',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.renameplugin*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('renameplugin', m, ctx)
   }
 }

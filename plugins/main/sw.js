@@ -1,13 +1,11 @@
-import config from '../../config.js'
+import base from '../admin/welcome.js'
 
 export default {
+  ...base,
   name: 'sw',
   alias: [],
   category: 'main',
-  desc: 'Comando sw',
-  usage: 'sw',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.sw* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'setwelcome' })
   }
 }

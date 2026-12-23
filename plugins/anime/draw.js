@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { runAction } from '../../lib/actions.js'
 
 export default {
   name: 'draw',
   alias: [],
   category: 'anime',
-  desc: 'Comando draw',
-  usage: 'draw',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.draw*. Implementación en progreso.`)
+  desc: 'Acción de anime: draw',
+  usage: 'draw [@usuario]',
+  cooldown: 4,
+  async run(m, ctx) {
+    return runAction('draw', m, ctx)
   }
 }

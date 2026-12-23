@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'banuser',
   alias: [],
   category: 'owner',
-  desc: 'Comando banuser',
+  desc: 'Comando de owner: banuser',
   usage: 'banuser',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.banuser*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('banuser', m, ctx)
   }
 }

@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraStickers } from '../../lib/extra-stickers.js'
 
 export default {
   name: 'stickersearch',
@@ -6,8 +6,8 @@ export default {
   category: 'stickers',
   desc: 'Comando stickersearch',
   usage: 'stickersearch',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.stickersearch*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraStickers('stickersearch', m, ctx)
   }
 }

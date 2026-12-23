@@ -1,15 +1,15 @@
-import config from '../../config.js'
+import { antiCommand } from '../../lib/anti.js'
 
 export default {
   name: 'antipalabra',
   alias: [],
   category: 'admin',
-  desc: 'Comando antipalabra',
-  usage: 'antipalabra',
-  cooldown: 2,
+  desc: 'Activa o desactiva antipalabra en este grupo',
+  usage: 'antipalabra <on|off>',
   admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.antipalabra* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return antiCommand('antipalabra', m, ctx)
   }
 }

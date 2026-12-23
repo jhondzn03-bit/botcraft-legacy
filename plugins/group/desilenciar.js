@@ -1,14 +1,10 @@
-import config from '../../config.js'
+import base from './unmute.js'
 
 export default {
+  ...base,
   name: 'desilenciar',
   alias: [],
-  category: 'group',
-  desc: 'Comando desilenciar',
-  usage: 'desilenciar',
-  cooldown: 2,
-  group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.desilenciar* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, ctx)
   }
 }

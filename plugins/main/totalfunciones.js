@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraMain } from '../../lib/extra-main.js'
 
 export default {
   name: 'totalfunciones',
   alias: [],
   category: 'main',
-  desc: 'Comando totalfunciones',
+  desc: 'Comando principal: totalfunciones',
   usage: 'totalfunciones',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.totalfunciones*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraMain('totalfunciones', m, ctx)
   }
 }

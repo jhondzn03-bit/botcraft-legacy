@@ -1,14 +1,10 @@
-import config from '../../config.js'
+import base from './delete.js'
 
 export default {
+  ...base,
   name: 'clear',
   alias: [],
-  category: 'group',
-  desc: 'Comando clear',
-  usage: 'clear',
-  cooldown: 2,
-  group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.clear* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, ctx)
   }
 }

@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { sendCharacter } from '../../lib/anime-characters.js'
 
 export default {
   name: 'miku',
   alias: [],
   category: 'anime',
-  desc: 'Comando miku',
+  desc: 'Imagen aleatoria de miku',
   usage: 'miku',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.miku*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return sendCharacter('miku', m, ctx)
   }
 }

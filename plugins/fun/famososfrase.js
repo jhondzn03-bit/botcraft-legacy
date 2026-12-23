@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraFun } from '../../lib/extra-fun.js'
 
 export default {
   name: 'famososfrase',
@@ -6,8 +6,8 @@ export default {
   category: 'fun',
   desc: 'Comando famososfrase',
   usage: 'famososfrase',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.famososfrase*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraFun('famososfrase', m, ctx)
   }
 }

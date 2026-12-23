@@ -1,13 +1,15 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'simular',
   alias: [],
   category: 'group',
-  desc: 'Comando simular',
+  desc: 'Comando de grupo: simular',
   usage: 'simular',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.simular*. Implementación en progreso.`)
+  admin: true,
+  group: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('simular', m, ctx)
   }
 }

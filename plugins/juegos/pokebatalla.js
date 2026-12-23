@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraJuegos } from '../../lib/extra-juegos.js'
 
 export default {
   name: 'pokebatalla',
@@ -6,8 +6,8 @@ export default {
   category: 'juegos',
   desc: 'Comando pokebatalla',
   usage: 'pokebatalla',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.pokebatalla* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraJuegos('pokebatalla', m, ctx)
   }
 }

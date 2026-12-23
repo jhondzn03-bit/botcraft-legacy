@@ -1,14 +1,15 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'menubienvenidas',
   alias: [],
   category: 'group',
-  desc: 'Comando menubienvenidas',
+  desc: 'Comando de grupo: menubienvenidas',
   usage: 'menubienvenidas',
-  cooldown: 2,
+  admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.menubienvenidas* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('menubienvenidas', m, ctx)
   }
 }

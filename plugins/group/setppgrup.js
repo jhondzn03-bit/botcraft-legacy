@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './setfotogp.js'
 
 export default {
+  ...base,
   name: 'setppgrup',
   alias: [],
-  category: 'group',
-  desc: 'Comando setppgrup',
-  usage: 'setppgrup',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.setppgrup*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, ctx)
   }
 }

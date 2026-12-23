@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraDownloads } from '../../lib/extra-downloads.js'
 
 export default {
   name: 'gitclone',
@@ -6,8 +6,8 @@ export default {
   category: 'descargas',
   desc: 'Comando gitclone',
   usage: 'gitclone',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.gitclone*. Implementación en progreso.`)
+  cooldown: 8,
+  async run(m, ctx) {
+    return extraDownloads('gitclone', m, ctx)
   }
 }

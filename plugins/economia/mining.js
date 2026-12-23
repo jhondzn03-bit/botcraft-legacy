@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './extras.js'
 
 export default {
+  ...base,
   name: 'mining',
   alias: [],
-  category: 'economia',
-  desc: 'Comando mining',
-  usage: 'mining',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.mining*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'minar' })
   }
 }

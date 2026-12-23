@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'logololi',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando logololi',
   usage: 'logololi',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.logololi*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('logololi', m, ctx)
   }
 }

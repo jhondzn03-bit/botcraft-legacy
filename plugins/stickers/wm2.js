@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraStickers } from '../../lib/extra-stickers.js'
 
 export default {
   name: 'wm2',
@@ -6,8 +6,8 @@ export default {
   category: 'stickers',
   desc: 'Comando wm2',
   usage: 'wm2',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.wm2*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraStickers('wm2', m, ctx)
   }
 }

@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraEconomy } from '../../lib/extra-economy.js'
 
 export default {
   name: 'repair',
@@ -6,8 +6,8 @@ export default {
   category: 'economia',
   desc: 'Comando repair',
   usage: 'repair',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.repair*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraEconomy('repair', m, ctx)
   }
 }

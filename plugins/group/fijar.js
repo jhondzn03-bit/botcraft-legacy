@@ -1,14 +1,15 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'fijar',
   alias: [],
   category: 'group',
-  desc: 'Comando fijar',
+  desc: 'Comando de grupo: fijar',
   usage: 'fijar',
-  cooldown: 2,
+  admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.fijar* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('fijar', m, ctx)
   }
 }

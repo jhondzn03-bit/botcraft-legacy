@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { sendCharacter } from '../../lib/anime-characters.js'
 
 export default {
   name: 'kotori',
   alias: [],
   category: 'anime',
-  desc: 'Comando kotori',
+  desc: 'Imagen aleatoria de kotori',
   usage: 'kotori',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.kotori*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return sendCharacter('kotori', m, ctx)
   }
 }

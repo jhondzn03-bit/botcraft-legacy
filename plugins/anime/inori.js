@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { sendCharacter } from '../../lib/anime-characters.js'
 
 export default {
   name: 'inori',
   alias: [],
   category: 'anime',
-  desc: 'Comando inori',
+  desc: 'Imagen aleatoria de inori',
   usage: 'inori',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.inori*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return sendCharacter('inori', m, ctx)
   }
 }

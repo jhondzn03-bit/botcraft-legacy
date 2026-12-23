@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'bcgc2',
   alias: [],
   category: 'owner',
-  desc: 'Comando bcgc2',
+  desc: 'Comando de owner: bcgc2',
   usage: 'bcgc2',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.bcgc2*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('bcgc2', m, ctx)
   }
 }

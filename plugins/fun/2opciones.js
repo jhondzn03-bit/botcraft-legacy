@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraFun } from '../../lib/extra-fun.js'
 
 export default {
   name: '2opciones',
@@ -6,8 +6,8 @@ export default {
   category: 'fun',
   desc: 'Comando 2opciones',
   usage: '2opciones',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.2opciones*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraFun('2opciones', m, ctx)
   }
 }

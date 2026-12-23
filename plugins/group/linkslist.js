@@ -1,14 +1,13 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'linkslist',
   alias: [],
   category: 'group',
-  desc: 'Comando linkslist',
+  desc: 'Comando de grupo: linkslist',
   usage: 'linkslist',
-  cooldown: 2,
-  group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.linkslist* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('linkslist', m, ctx)
   }
 }

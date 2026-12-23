@@ -1,14 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'replugin',
   alias: [],
   category: 'owner',
-  desc: 'Comando replugin',
+  desc: 'Comando de owner: replugin',
   usage: 'replugin',
-  cooldown: 2,
   owner: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.replugin* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('replugin', m, ctx)
   }
 }

@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'setcmd',
   alias: [],
   category: 'owner',
-  desc: 'Comando setcmd',
+  desc: 'Comando de owner: setcmd',
   usage: 'setcmd',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.setcmd*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('setcmd', m, ctx)
   }
 }

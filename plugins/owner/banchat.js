@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'banchat',
   alias: [],
   category: 'owner',
-  desc: 'Comando banchat',
+  desc: 'Comando de owner: banchat',
   usage: 'banchat',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.banchat*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('banchat', m, ctx)
   }
 }

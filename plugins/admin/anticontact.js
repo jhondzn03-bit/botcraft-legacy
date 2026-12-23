@@ -1,15 +1,15 @@
-import config from '../../config.js'
+import { antiCommand } from '../../lib/anti.js'
 
 export default {
   name: 'anticontact',
   alias: [],
   category: 'admin',
-  desc: 'Comando anticontact',
-  usage: 'anticontact',
-  cooldown: 2,
+  desc: 'Activa o desactiva anticontact en este grupo',
+  usage: 'anticontact <on|off>',
   admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.anticontact* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return antiCommand('anticontact', m, ctx)
   }
 }

@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './play.js'
 
 export default {
+  ...base,
   name: 'getaud',
   alias: [],
-  category: 'descargas',
-  desc: 'Comando getaud',
-  usage: 'getaud',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.getaud*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'play' })
   }
 }

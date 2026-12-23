@@ -1,15 +1,15 @@
-import config from '../../config.js'
+import { antiCommand } from '../../lib/anti.js'
 
 export default {
   name: 'antisticker',
   alias: [],
   category: 'admin',
-  desc: 'Comando antisticker',
-  usage: 'antisticker',
-  cooldown: 2,
+  desc: 'Activa o desactiva antisticker en este grupo',
+  usage: 'antisticker <on|off>',
   admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.antisticker* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return antiCommand('antisticker', m, ctx)
   }
 }

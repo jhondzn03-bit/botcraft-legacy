@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './redes.js'
 
 export default {
+  ...base,
   name: 'instagram',
   alias: [],
-  category: 'descargas',
-  desc: 'Comando instagram',
-  usage: 'instagram',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.instagram* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'ig' })
   }
 }

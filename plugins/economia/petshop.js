@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraEconomy } from '../../lib/extra-economy.js'
 
 export default {
   name: 'petshop',
@@ -6,8 +6,8 @@ export default {
   category: 'economia',
   desc: 'Comando petshop',
   usage: 'petshop',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.petshop*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraEconomy('petshop', m, ctx)
   }
 }

@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { sendCharacter } from '../../lib/anime-characters.js'
 
 export default {
   name: 'akira',
   alias: [],
   category: 'anime',
-  desc: 'Comando akira',
+  desc: 'Imagen aleatoria de akira',
   usage: 'akira',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.akira*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return sendCharacter('akira', m, ctx)
   }
 }

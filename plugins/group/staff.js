@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './admins.js'
 
 export default {
+  ...base,
   name: 'staff',
   alias: [],
-  category: 'group',
-  desc: 'Comando staff',
-  usage: 'staff',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.staff*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, ctx)
   }
 }

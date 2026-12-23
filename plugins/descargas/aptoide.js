@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraDownloads } from '../../lib/extra-downloads.js'
 
 export default {
   name: 'aptoide',
@@ -6,8 +6,8 @@ export default {
   category: 'descargas',
   desc: 'Comando aptoide',
   usage: 'aptoide',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.aptoide* disponible. Implementación en progreso.`)
+  cooldown: 8,
+  async run(m, ctx) {
+    return extraDownloads('aptoide', m, ctx)
   }
 }

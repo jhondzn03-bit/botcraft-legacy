@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'difuminar',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando difuminar',
   usage: 'difuminar',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.difuminar*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('difuminar', m, ctx)
   }
 }

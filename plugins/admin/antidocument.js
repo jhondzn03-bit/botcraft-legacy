@@ -1,15 +1,15 @@
-import config from '../../config.js'
+import { antiCommand } from '../../lib/anti.js'
 
 export default {
   name: 'antidocument',
   alias: [],
   category: 'admin',
-  desc: 'Comando antidocument',
-  usage: 'antidocument',
-  cooldown: 2,
+  desc: 'Activa o desactiva antidocument en este grupo',
+  usage: 'antidocument <on|off>',
   admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.antidocument* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return antiCommand('antidocument', m, ctx)
   }
 }

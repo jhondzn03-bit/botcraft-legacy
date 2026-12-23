@@ -1,14 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'nameplugins',
   alias: [],
   category: 'owner',
-  desc: 'Comando nameplugins',
+  desc: 'Comando de owner: nameplugins',
   usage: 'nameplugins',
-  cooldown: 2,
   owner: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.nameplugins* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('nameplugins', m, ctx)
   }
 }

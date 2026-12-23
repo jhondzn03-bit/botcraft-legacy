@@ -1,14 +1,10 @@
-import config from '../../config.js'
+import base from './subject.js'
 
 export default {
+  ...base,
   name: 'namegp',
   alias: [],
-  category: 'group',
-  desc: 'Comando namegp',
-  usage: 'namegp',
-  cooldown: 2,
-  group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.namegp* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, ctx)
   }
 }

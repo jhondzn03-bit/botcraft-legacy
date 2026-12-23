@@ -1,14 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'difusiongrupos',
   alias: [],
   category: 'owner',
-  desc: 'Comando difusiongrupos',
+  desc: 'Comando de owner: difusiongrupos',
   usage: 'difusiongrupos',
-  cooldown: 2,
   owner: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.difusiongrupos* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('difusiongrupos', m, ctx)
   }
 }

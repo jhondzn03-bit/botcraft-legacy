@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraMain } from '../../lib/extra-main.js'
 
 export default {
   name: 'admin',
   alias: [],
   category: 'main',
-  desc: 'Comando admin',
+  desc: 'Comando principal: admin',
   usage: 'admin',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.admin* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraMain('admin', m, ctx)
   }
 }

@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './link.js'
 
 export default {
+  ...base,
   name: 'resetlink',
   alias: [],
-  category: 'group',
-  desc: 'Comando resetlink',
-  usage: 'resetlink',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.resetlink*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'revoke' })
   }
 }

@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraEconomy } from '../../lib/extra-economy.js'
 
 export default {
   name: 'dungeon',
@@ -6,8 +6,8 @@ export default {
   category: 'economia',
   desc: 'Comando dungeon',
   usage: 'dungeon',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.dungeon*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraEconomy('dungeon', m, ctx)
   }
 }

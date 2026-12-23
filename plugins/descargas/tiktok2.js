@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './tiktok.js'
 
 export default {
+  ...base,
   name: 'tiktok2',
   alias: [],
-  category: 'descargas',
-  desc: 'Comando tiktok2',
-  usage: 'tiktok2',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.tiktok2* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'tiktok' })
   }
 }

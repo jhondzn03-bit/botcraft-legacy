@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'creategroup',
   alias: [],
   category: 'owner',
-  desc: 'Comando creategroup',
+  desc: 'Comando de owner: creategroup',
   usage: 'creategroup',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.creategroup*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('creategroup', m, ctx)
   }
 }

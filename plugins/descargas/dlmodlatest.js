@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraDownloads } from '../../lib/extra-downloads.js'
 
 export default {
   name: 'dlmodlatest',
@@ -6,8 +6,8 @@ export default {
   category: 'descargas',
   desc: 'Comando dlmodlatest',
   usage: 'dlmodlatest',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.dlmodlatest*. Implementación en progreso.`)
+  cooldown: 8,
+  async run(m, ctx) {
+    return extraDownloads('dlmodlatest', m, ctx)
   }
 }

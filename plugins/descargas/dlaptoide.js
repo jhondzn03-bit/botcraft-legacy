@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraDownloads } from '../../lib/extra-downloads.js'
 
 export default {
   name: 'dlaptoide',
@@ -6,8 +6,8 @@ export default {
   category: 'descargas',
   desc: 'Comando dlaptoide',
   usage: 'dlaptoide',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.dlaptoide*. Implementación en progreso.`)
+  cooldown: 8,
+  async run(m, ctx) {
+    return extraDownloads('dlaptoide', m, ctx)
   }
 }

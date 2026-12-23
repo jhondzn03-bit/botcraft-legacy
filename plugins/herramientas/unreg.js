@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from '../economia/extras.js'
 
 export default {
+  ...base,
   name: 'unreg',
   alias: [],
-  category: 'herramientas',
-  desc: 'Comando unreg',
-  usage: 'unreg',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.unreg*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'delreg' })
   }
 }

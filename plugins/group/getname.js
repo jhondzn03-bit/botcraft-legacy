@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'getname',
   alias: [],
   category: 'group',
-  desc: 'Comando getname',
+  desc: 'Comando de grupo: getname',
   usage: 'getname',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.getname*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('getname', m, ctx)
   }
 }

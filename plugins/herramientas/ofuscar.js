@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'ofuscar',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando ofuscar',
   usage: 'ofuscar',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.ofuscar*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('ofuscar', m, ctx)
   }
 }

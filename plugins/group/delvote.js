@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'delvote',
   alias: [],
   category: 'group',
-  desc: 'Comando delvote',
+  desc: 'Comando de grupo: delvote',
   usage: 'delvote',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.delvote*. Implementación en progreso.`)
+  group: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('delvote', m, ctx)
   }
 }

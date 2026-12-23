@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraMain } from '../../lib/extra-main.js'
 
 export default {
   name: 'setaudbye',
   alias: [],
   category: 'main',
-  desc: 'Comando setaudbye',
+  desc: 'Comando principal: setaudbye',
   usage: 'setaudbye',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.setaudbye* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraMain('setaudbye', m, ctx)
   }
 }

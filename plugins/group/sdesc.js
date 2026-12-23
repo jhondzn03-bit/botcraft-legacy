@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './desc.js'
 
 export default {
+  ...base,
   name: 'sdesc',
   alias: [],
-  category: 'group',
-  desc: 'Comando sdesc',
-  usage: 'sdesc',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.sdesc*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, ctx)
   }
 }

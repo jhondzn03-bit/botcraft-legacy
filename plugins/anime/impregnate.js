@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { runAction } from '../../lib/actions.js'
 
 export default {
   name: 'impregnate',
   alias: [],
   category: 'anime',
-  desc: 'Comando impregnate',
-  usage: 'impregnate',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.impregnate*. Implementación en progreso.`)
+  desc: 'Acción de anime: impregnate',
+  usage: 'impregnate [@usuario]',
+  cooldown: 4,
+  async run(m, ctx) {
+    return runAction('impregnate', m, ctx)
   }
 }

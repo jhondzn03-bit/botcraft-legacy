@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'deleteplugin',
   alias: [],
   category: 'owner',
-  desc: 'Comando deleteplugin',
+  desc: 'Comando de owner: deleteplugin',
   usage: 'deleteplugin',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.deleteplugin*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('deleteplugin', m, ctx)
   }
 }

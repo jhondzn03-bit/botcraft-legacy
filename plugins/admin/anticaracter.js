@@ -1,15 +1,15 @@
-import config from '../../config.js'
+import { antiCommand } from '../../lib/anti.js'
 
 export default {
   name: 'anticaracter',
   alias: [],
   category: 'admin',
-  desc: 'Comando anticaracter',
-  usage: 'anticaracter',
-  cooldown: 2,
+  desc: 'Activa o desactiva anticaracter en este grupo',
+  usage: 'anticaracter <on|off>',
   admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.anticaracter* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return antiCommand('anticaracter', m, ctx)
   }
 }

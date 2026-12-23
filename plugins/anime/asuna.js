@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { sendCharacter } from '../../lib/anime-characters.js'
 
 export default {
   name: 'asuna',
   alias: [],
   category: 'anime',
-  desc: 'Comando asuna',
+  desc: 'Imagen aleatoria de asuna',
   usage: 'asuna',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.asuna*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return sendCharacter('asuna', m, ctx)
   }
 }

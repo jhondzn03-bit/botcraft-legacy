@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraDownloads } from '../../lib/extra-downloads.js'
 
 export default {
   name: 'modlatest',
   alias: [],
   category: 'herramientas',
-  desc: 'Comando modlatest',
-  usage: 'modlatest',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.modlatest*. Implementación en progreso.`)
+  desc: 'Busca los APK mod más recientes en Aptoide',
+  usage: 'modlatest <app>',
+  cooldown: 6,
+  async run(m, ctx) {
+    return extraDownloads('dlmodlatest', m, ctx)
   }
 }

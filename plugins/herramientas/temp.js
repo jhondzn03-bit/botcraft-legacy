@@ -1,13 +1,10 @@
-import config from '../../config.js'
+import base from './clima.js'
 
 export default {
+  ...base,
   name: 'temp',
   alias: [],
-  category: 'herramientas',
-  desc: 'Comando temp',
-  usage: 'temp',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.temp* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'clima' })
   }
 }

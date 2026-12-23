@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'kora',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando kora',
   usage: 'kora',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.kora* disponible. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('kora', m, ctx)
   }
 }

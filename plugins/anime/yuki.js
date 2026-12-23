@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { sendCharacter } from '../../lib/anime-characters.js'
 
 export default {
   name: 'yuki',
   alias: [],
   category: 'anime',
-  desc: 'Comando yuki',
+  desc: 'Imagen aleatoria de yuki',
   usage: 'yuki',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.yuki*. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return sendCharacter('yuki', m, ctx)
   }
 }

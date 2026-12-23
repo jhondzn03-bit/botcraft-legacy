@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraFun } from '../../lib/extra-fun.js'
 
 export default {
   name: 'setbirth',
@@ -6,8 +6,8 @@ export default {
   category: 'fun',
   desc: 'Comando setbirth',
   usage: 'setbirth',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.setbirth* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraFun('setbirth', m, ctx)
   }
 }

@@ -1,14 +1,11 @@
-import config from '../../config.js'
+import base from './autoread.js'
 
 export default {
+  ...base,
   name: 'setvist',
   alias: [],
-  category: 'owner',
-  desc: 'Comando setvist',
-  usage: 'setvist',
-  cooldown: 2,
   owner: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.setvist* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'autoread' })
   }
 }

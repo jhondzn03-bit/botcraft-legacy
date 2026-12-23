@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'leavegcall',
   alias: [],
   category: 'group',
-  desc: 'Comando leavegcall',
+  desc: 'Comando de grupo: leavegcall',
   usage: 'leavegcall',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.leavegcall*. Implementación en progreso.`)
+  group: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('leavegcall', m, ctx)
   }
 }

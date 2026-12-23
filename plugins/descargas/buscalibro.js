@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraDownloads } from '../../lib/extra-downloads.js'
 
 export default {
   name: 'buscalibro',
@@ -6,8 +6,8 @@ export default {
   category: 'descargas',
   desc: 'Comando buscalibro',
   usage: 'buscalibro',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.buscalibro* disponible. Implementación en progreso.`)
+  cooldown: 8,
+  async run(m, ctx) {
+    return extraDownloads('buscalibro', m, ctx)
   }
 }

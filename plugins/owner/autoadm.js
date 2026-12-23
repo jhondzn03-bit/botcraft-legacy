@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'autoadm',
   alias: [],
   category: 'owner',
-  desc: 'Comando autoadm',
+  desc: 'Comando de owner: autoadm',
   usage: 'autoadm',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.autoadm*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('autoadm', m, ctx)
   }
 }

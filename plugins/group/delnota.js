@@ -1,14 +1,15 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'delnota',
   alias: [],
   category: 'group',
-  desc: 'Comando delnota',
+  desc: 'Comando de grupo: delnota',
   usage: 'delnota',
-  cooldown: 2,
+  admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.delnota* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('delnota', m, ctx)
   }
 }

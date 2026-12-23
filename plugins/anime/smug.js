@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { runAction } from '../../lib/actions.js'
 
 export default {
   name: 'smug',
   alias: [],
   category: 'anime',
-  desc: 'Comando smug',
-  usage: 'smug',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.smug*. Implementación en progreso.`)
+  desc: 'Acción de anime: smug',
+  usage: 'smug [@usuario]',
+  cooldown: 4,
+  async run(m, ctx) {
+    return runAction('smug', m, ctx)
   }
 }

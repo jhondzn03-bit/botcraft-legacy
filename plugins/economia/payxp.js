@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraEconomy } from '../../lib/extra-economy.js'
 
 export default {
   name: 'payxp',
@@ -6,8 +6,8 @@ export default {
   category: 'economia',
   desc: 'Comando payxp',
   usage: 'payxp',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.payxp*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraEconomy('payxp', m, ctx)
   }
 }

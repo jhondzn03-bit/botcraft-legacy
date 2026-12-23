@@ -1,14 +1,11 @@
-import config from '../../config.js'
+import base from './code.js'
 
 export default {
+  ...base,
   name: 'subme',
   alias: [],
-  category: 'owner',
-  desc: 'Comando subme',
-  usage: 'subme',
-  cooldown: 2,
   owner: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.subme* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'code' })
   }
 }

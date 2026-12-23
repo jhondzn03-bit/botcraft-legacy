@@ -1,13 +1,11 @@
-import config from '../../config.js'
+import base from '../owner/ban.js'
 
 export default {
+  ...base,
   name: 'blocklist',
   alias: [],
   category: 'main',
-  desc: 'Comando blocklist',
-  usage: 'blocklist',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.blocklist*. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'banlist' })
   }
 }

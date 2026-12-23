@@ -1,15 +1,15 @@
-import config from '../../config.js'
+import { antiCommand } from '../../lib/anti.js'
 
 export default {
   name: 'antiprefijo',
   alias: [],
   category: 'admin',
-  desc: 'Comando antiprefijo',
-  usage: 'antiprefijo',
-  cooldown: 2,
+  desc: 'Activa o desactiva antiprefijo en este grupo',
+  usage: 'antiprefijo <on|off>',
   admin: true,
   group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.antiprefijo* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return antiCommand('antiprefijo', m, ctx)
   }
 }

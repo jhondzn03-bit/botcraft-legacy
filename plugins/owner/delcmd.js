@@ -1,13 +1,14 @@
-import config from '../../config.js'
+import { extraOwner } from '../../lib/extra-owner.js'
 
 export default {
   name: 'delcmd',
   alias: [],
   category: 'owner',
-  desc: 'Comando delcmd',
+  desc: 'Comando de owner: delcmd',
   usage: 'delcmd',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.delcmd*. Implementación en progreso.`)
+  owner: true,
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraOwner('delcmd', m, ctx)
   }
 }

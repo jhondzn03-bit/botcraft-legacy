@@ -1,14 +1,10 @@
-import config from '../../config.js'
+import base from './warnings.js'
 
 export default {
+  ...base,
   name: 'delwarn',
   alias: [],
-  category: 'group',
-  desc: 'Comando delwarn',
-  usage: 'delwarn',
-  cooldown: 2,
-  group: true,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.delwarn* disponible. Implementación en progreso.`)
+  async run(m, ctx) {
+    return base.run(m, { ...ctx, command: 'unwarn' })
   }
 }

@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'gpt',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando gpt',
   usage: 'gpt',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.gpt* disponible. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('gpt', m, ctx)
   }
 }

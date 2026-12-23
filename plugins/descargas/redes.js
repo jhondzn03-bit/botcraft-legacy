@@ -24,7 +24,7 @@ const detect = (command = '') => {
 }
 
 /** Pide el archivo a instancias públicas de Cobalt (sin clave). */
-const resolveLink = async (url, audio) => {
+export const resolveLink = async (url, audio) => {
   for (const base of INSTANCES) {
     try {
       const response = await fetch(base.replace(/\/?$/, '/'), {

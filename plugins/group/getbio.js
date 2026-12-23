@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraGroup } from '../../lib/extra-group.js'
 
 export default {
   name: 'getbio',
   alias: [],
   category: 'group',
-  desc: 'Comando getbio',
+  desc: 'Comando de grupo: getbio',
   usage: 'getbio',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.getbio*. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraGroup('getbio', m, ctx)
   }
 }

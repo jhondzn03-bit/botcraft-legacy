@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { runAction } from '../../lib/actions.js'
 
 export default {
   name: 'waifu2',
   alias: [],
   category: 'herramientas',
-  desc: 'Comando waifu2',
+  desc: 'Imagen aleatoria de waifu',
   usage: 'waifu2',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.waifu2* disponible. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return runAction('waifu', m, ctx)
   }
 }

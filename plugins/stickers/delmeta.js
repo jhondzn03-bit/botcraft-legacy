@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraStickers } from '../../lib/extra-stickers.js'
 
 export default {
   name: 'delmeta',
@@ -6,8 +6,8 @@ export default {
   category: 'stickers',
   desc: 'Comando delmeta',
   usage: 'delmeta',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.delmeta* disponible. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraStickers('delmeta', m, ctx)
   }
 }

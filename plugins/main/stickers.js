@@ -1,13 +1,13 @@
-import config from '../../config.js'
+import { extraMain } from '../../lib/extra-main.js'
 
 export default {
   name: 'stickers',
   alias: [],
   category: 'main',
-  desc: 'Comando stickers',
+  desc: 'Comando principal: stickers',
   usage: 'stickers',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.stickers* disponible. Implementación en progreso.`)
+  cooldown: 3,
+  async run(m, ctx) {
+    return extraMain('stickers', m, ctx)
   }
 }

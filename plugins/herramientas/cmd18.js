@@ -1,4 +1,4 @@
-import config from '../../config.js'
+import { extraTools } from '../../lib/extra-tools.js'
 
 export default {
   name: 'cmd18',
@@ -6,8 +6,8 @@ export default {
   category: 'herramientas',
   desc: 'Comando cmd18',
   usage: 'cmd18',
-  cooldown: 2,
-  async run(m) {
-    await m.reply(`🧽 *${config.headerEmoji} ${config.botName}*\n\nComando *.cmd18* disponible. Implementación en progreso.`)
+  cooldown: 4,
+  async run(m, ctx) {
+    return extraTools('cmd18', m, ctx)
   }
 }
