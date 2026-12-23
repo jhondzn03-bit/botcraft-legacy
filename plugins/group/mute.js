@@ -1,4 +1,4 @@
-import { muteUser, isMuted } from '../../lib/mute-store.js'
+import { muteUser, isMuted, mutedList } from '../../lib/mute-store.js'
 import { phoneFromJid, bareJid, cleanPhoneNumber, targetNumber, isOwner } from '../../lib/functions.js'
 
 function resolveIdentifiers(m, text, metadata) {
@@ -45,6 +45,21 @@ export default {
   botAdmin: true,
 
   async run(m, { conn, metadata, text }) {
+    const arg = String(text || '').trim().toLowerCase()
+    if (arg === 'list' || arg === 'lista') {
+      const list = mutedList(m.chat)
+      if (!list.length) return m.reply('🔊 No hay usuarios silenciados en este grupo.')
+      return m.reply(
+        [
+          '🔇 *USUARIOS SILENCIADOS*',
+          '',
+          ...list.map((id, index) => `${index + 1}. +${String(id).split('@')[0]}`),
+          '',
+          `Total: *${list.length}*`
+        ].join('\n')
+      )
+    }
+
     const user = m.mentionedJid?.[0] || m.quoted?.sender
 
     if (!user) return m.reply('⚠️ Etiqueta o responde al mensaje del usuario.')
