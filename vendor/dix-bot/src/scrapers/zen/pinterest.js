@@ -9,7 +9,12 @@ import { join } from 'node:path';
 
 const execFileAsync = promisify(execFile);
 
-const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+const UA_LIST = [
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/123.0.0.0 Safari/537.36',
+  'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36'
+];
+const UA = UA_LIST[0];
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const IMG_HEADERS = {
   'User-Agent': UA,
@@ -22,19 +27,25 @@ const ERROR_PIN_INDIVIDUAL = 'Pinterest ya no muestra pins individuales sin sesi
 let _sesion = null;
 
 async function obtenerSesion() {
-  if (_sesion && Date.now() - _sesion.t < 8 * 60 * 1000) return _sesion;
+  if (_sesion && Date.now() - _sesion.t < 30 * 60 * 1000) return _sesion;
   let lastError = null;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
+  for (let attempt = 0; attempt < 5; attempt += 1) {
     try {
+      const ua = UA_LIST[attempt % UA_LIST.length];
+      await delay(attempt === 0 ? 0 : 2000 * attempt);
       const res = await axios.get('https://www.pinterest.com/', {
         headers: {
-          'User-Agent': UA,
-          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
-          'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8'
+          'User-Agent': ua,
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+          'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8',
+          'Accept-Encoding': 'gzip, deflate, br'
         },
-        timeout: 10000,
+        timeout: 15000,
         validateStatus: () => true
       });
+      if (res.status === 429) {
+        throw new Error('Pinterest respondió 429 al iniciar sesión.');
+      }
       if (res.status !== 200) {
         throw new Error(`Pinterest respondió ${res.status} al iniciar sesión.`);
       }
@@ -43,12 +54,12 @@ async function obtenerSesion() {
       if (!cookies || !csrf) {
         throw new Error('No se pudo iniciar la sesión anónima de Pinterest.');
       }
-      _sesion = { cookies, csrf, t: Date.now() };
+      _sesion = { cookies, csrf, ua, t: Date.now() };
       return _sesion;
     } catch (error) {
       lastError = error;
       _sesion = null;
-      await delay(1000 * (attempt + 1));
+      await delay(3000 * (attempt + 1));
     }
   }
   throw lastError || new Error('No se pudo iniciar la sesión anónima de Pinterest.');
@@ -57,7 +68,7 @@ async function obtenerSesion() {
 const esEnlacePin = (input) => input.includes('pinterest.com/pin/') || input.includes('pin.it/');
 
 async function pedirBusqueda(query, pageSize, scope = 'pins') {
-  const { cookies, csrf } = await obtenerSesion();
+  const { cookies, csrf, ua } = await obtenerSesion();
   const sourceUrl = `/search/pins/?q=${encodeURIComponent(query)}`;
   const data = JSON.stringify({
     options: { query, scope, page_size: pageSize, bookmarks: [], no_fetch_context_on_feed: false },
@@ -66,7 +77,7 @@ async function pedirBusqueda(query, pageSize, scope = 'pins') {
   return axios.get('https://www.pinterest.com/resource/BaseSearchResource/get/', {
     params: { source_url: sourceUrl, data },
     headers: {
-      'User-Agent': UA,
+      'User-Agent': ua || UA,
       Accept: 'application/json, text/javascript, */*, q=0.01',
       'X-Requested-With': 'XMLHttpRequest',
       'X-CSRFToken': csrf,

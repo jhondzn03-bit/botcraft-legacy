@@ -40,15 +40,27 @@ async function buscarBing(query, limit = 6) {
     timeout: 15000
   })
   const html = String(res.data || '')
-  const matches = [...html.matchAll(/https:\/\/th\.bing\.com\/th\/id\/[^"']+/g)]
+  const matches = [...html.matchAll(/murl&quot;:&quot;([^&]+?)&quot;/g)]
   const urls = []
   const seen = new Set()
   for (const m of matches) {
-    let url = m[0].replace(/&amp;/g, '&')
-    if (seen.has(url)) continue
+    let url = ''
+    try { url = decodeURIComponent(m[1].replace(/&amp;/g, '&')) } catch (_) { url = m[1].replace(/&amp;/g, '&') }
+    if (!url || seen.has(url)) continue
     seen.add(url)
     urls.push(url)
     if (urls.length >= limit) break
+  }
+  // Fallback al patrón antiguo por si Bing cambia el formato.
+  if (!urls.length) {
+    const legacy = [...html.matchAll(/https:\/\/th\.bing\.com\/th\/id\/[^"']+/g)]
+    for (const m of legacy) {
+      let url = m[0].replace(/&amp;/g, '&')
+      if (seen.has(url)) continue
+      seen.add(url)
+      urls.push(url)
+      if (urls.length >= limit) break
+    }
   }
   return urls
 }
@@ -70,7 +82,7 @@ export default {
 
     // Intentar Pinterest con reintentos y espera creciente.
     let lastError = null
-    for (let attempt = 0; attempt < 3; attempt += 1) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
         const items = await pinimg(query, 6)
         const imageUrls = (items || []).map((item) => item?.url).filter(Boolean)
@@ -83,7 +95,10 @@ export default {
         return
       } catch (error) {
         lastError = error
-        if (attempt < 2) await delay(3000 * (attempt + 1))
+        const msg = String(error?.message || '')
+        // Si Pinterest bloquea con 429, no tiene sentido reintentar muchas veces.
+        if (msg.includes('429')) break
+        if (attempt < 1) await delay(2000)
       }
     }
 
