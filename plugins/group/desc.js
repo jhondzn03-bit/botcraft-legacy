@@ -3,7 +3,7 @@ import { DESCRIPTION_HELP, DESCRIPTION_PRESETS } from '../../lib/community.js'
 
 export default {
   name: 'desc',
-  alias: ['descripcion', 'descripción', 'setdescripciongp'],
+  alias: ['descripcion', 'descripción', 'setdescripciongp', 'groupdesc'],
   category: 'group',
   desc: 'Muestra o cambia la descripción del grupo, con textos de comunidad y academia',
   usage: 'desc [texto|comunidad|academia]',

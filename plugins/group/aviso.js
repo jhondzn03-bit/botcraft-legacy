@@ -2,8 +2,8 @@ import config from '../../config.js'
 import { displayName } from '../../lib/functions.js'
 
 export default {
-  name: 'aviso',
-  alias: ['anuncio', 'broadcastgp'],
+  name: 'Aviso',
+  alias: ['aviso', 'anuncio', 'broadcastgp'],
   category: 'group',
   desc: 'Envía un aviso mencionando a todos',
   usage: 'aviso [mensaje]',
