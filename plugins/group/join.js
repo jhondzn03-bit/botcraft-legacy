@@ -1,4 +1,5 @@
 import config from '../../config.js'
+import { minJoinMembers, tooSmallToJoin } from '../../lib/group-join.js'
 
 const inviteCode = (input = '') => {
   const match = String(input).match(/(?:chat\.whatsapp\.com\/|invite=)([a-zA-Z0-9_-]+)/)
@@ -25,6 +26,15 @@ export default {
     await m.react('⏳').catch(() => {})
     try {
       const info = await conn.groupGetInviteInfo(code).catch(() => null)
+      if (tooSmallToJoin(info, code)) {
+        await m.react('❌').catch(() => {})
+        const size = Number(info?.size || 0)
+        return m.reply(
+          `⚠️ No me uno a grupos pequeños.\n\n` +
+            `👥 Miembros: *${size || 'desconocidos'}* (mínimo ${minJoinMembers()}).\n` +
+            `💡 Si es un grupo propio, agrega su código en OWN_GROUP_CODES.`
+        )
+      }
       const result = await conn.groupAcceptInvite(code)
       const jid = typeof result === 'string' ? result : info?.id || ''
       await m.react('✅').catch(() => {})

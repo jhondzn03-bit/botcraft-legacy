@@ -164,6 +164,15 @@ const config = {
     linkPattern: /(https?:\/\/|www\.)[^\s]+|chat\.whatsapp\.com\/[^\s]+/i
   },
 
+  // ─── Unión a grupos ───────────────────────────────────────────
+  // El bot y los subbots no se unen a grupos con menos de estos miembros,
+  // salvo en nuestros propios grupos (códigos en OWN_GROUP_CODES o el grupo
+  // oficial de config.menu.groupUrl).
+  groupJoin: {
+    minMembers: Number(env.MIN_GROUP_MEMBERS || 10),
+    ownCodes: list(env.OWN_GROUP_CODES)
+  },
+
   // ─── Bloqueo de enlaces por número y grupo ───────────────────
   // En el grupo de inviteCode, estos números no pueden mandar enlaces:
   // el bot borra el mensaje y responde solo con el texto indicado.
