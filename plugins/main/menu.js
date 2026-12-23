@@ -116,7 +116,7 @@ export default {
   desc: 'Muestra el menú principal y los menús por categoría',
   usage: 'menu [categoría|all]',
   cooldown: 3,
-  async run(m, { args, prefix, categories, conn }) {
+  async run(m, { args, prefix, categories, conn, chat }) {
     const ctx = { m, conn }
     const option = (args[0] || '').toLowerCase()
     const total = getVisiblePlugins().length
@@ -148,7 +148,8 @@ export default {
         userName: m.pushName || 'Usuario',
         mention: senderNumber,
         mode: m.isGroup ? 'Grupo' : 'Privado',
-        total
+        total,
+        sectionEmojis: m.isGroup && chat?.menuConfig ? (chat.menuEmojis || []) : []
       }),
       mainShortcuts(list),
       senderNumber ? [mentionJid] : []
