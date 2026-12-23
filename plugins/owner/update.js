@@ -1,6 +1,12 @@
 import { execFile } from 'child_process'
+import fs from 'fs-extra'
+import path from 'path'
 import config from '../../config.js'
 import { sleep } from '../../lib/functions.js'
+
+const REPO = 'jhondzn03-bit/botcraft-legacy'
+const BRANCH = 'main'
+const ZIP_URL = `https://codeload.github.com/${REPO}/zip/refs/heads/${BRANCH}`
 
 const run = (command, args, timeout = 120000) =>
   new Promise((resolve) => {
@@ -44,11 +50,91 @@ const short = (text, max = 260) => {
   return clean.length > max ? `${clean.slice(0, max)}…` : clean
 }
 
+const SKIP_DIRS = new Set(['session', 'data', 'backups', 'logs', 'tmp', 'node_modules', '.git'])
+
+const shouldSkip = (rel) => {
+  const parts = rel.split(path.sep)
+  if (parts.some((part) => SKIP_DIRS.has(part) || part.startsWith('session-'))) return true
+  if (rel.endsWith('.zip')) return true
+  if (parts[0] === 'database' && rel.endsWith('.json')) return true
+  return false
+}
+
+const listFiles = async (dir, base = dir) => {
+  const out = []
+  const entries = await fs.readdir(dir, { withFileTypes: true })
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...(await listFiles(full, base)))
+    else out.push(path.relative(base, full))
+  }
+  return out
+}
+
+const extractZip = async (zipPath, dest) => {
+  await fs.remove(dest)
+  await fs.ensureDir(dest)
+  const unzip = await run('unzip', ['-q', '-o', zipPath, '-d', dest], 120000)
+  if (unzip.ok) return { ok: true }
+  try {
+    const mod = await import('adm-zip')
+    const AdmZip = mod.default || mod
+    new AdmZip(zipPath).extractAllTo(dest, true)
+    return { ok: true }
+  } catch (err) {
+    return { ok: false, message: unzip.stderr || unzip.message || String(err) }
+  }
+}
+
+const syncFromZip = async () => {
+  const tmpDir = path.join(process.cwd(), 'tmp', 'update')
+  const zipPath = path.join(tmpDir, 'main.zip')
+  await fs.remove(tmpDir)
+  await fs.ensureDir(tmpDir)
+
+  const res = await fetch(ZIP_URL, { headers: { 'User-Agent': 'botcraft-legacy' } })
+  if (!res.ok) return { ok: false, message: `GitHub respondió ${res.status}` }
+  await fs.writeFile(zipPath, Buffer.from(await res.arrayBuffer()))
+
+  const extract = await extractZip(zipPath, path.join(tmpDir, 'src'))
+  if (!extract.ok) return { ok: false, message: `No pude descomprimir: ${short(extract.message, 120)}` }
+
+  const entries = await fs.readdir(path.join(tmpDir, 'src'))
+  const rootName = entries.find((name) => name.startsWith('botcraft-legacy-'))
+  const root = rootName ? path.join(tmpDir, 'src', rootName) : path.join(tmpDir, 'src')
+  if (!(await fs.pathExists(path.join(root, 'package.json')))) {
+    return { ok: false, message: 'El ZIP descargado no contiene package.json' }
+  }
+
+  const cwd = process.cwd()
+  const files = (await listFiles(root)).filter((rel) => !shouldSkip(rel))
+  const changed = []
+  for (const rel of files) {
+    const src = path.join(root, rel)
+    const dest = path.join(cwd, rel)
+    const next = await fs.readFile(src)
+    let prev = null
+    if (await fs.pathExists(dest)) {
+      try {
+        prev = await fs.readFile(dest)
+      } catch {
+        prev = null
+      }
+    }
+    if (prev && prev.equals(next)) continue
+    await fs.ensureDir(path.dirname(dest))
+    await fs.writeFile(dest, next)
+    changed.push(rel)
+  }
+  await fs.remove(tmpDir)
+  return { ok: true, files: changed }
+}
+
 export default {
   name: 'update',
   alias: ['actualizar'],
   category: 'owner',
-  desc: 'Actualiza el bot desde GitHub (git pull + dependencias) y lo reinicia',
+  desc: 'Actualiza el bot desde GitHub y lo reinicia',
   usage: 'update',
   owner: true,
   cooldown: 15,
@@ -56,73 +142,101 @@ export default {
     await m.reply(`🔄 *Buscando actualizaciones...*\n\n— ${config.botName}`)
 
     const inside = await git(['rev-parse', '--is-inside-work-tree'])
-    if (!inside.ok || inside.stdout !== 'true') {
-      return m.reply('⚠️ Esta carpeta no es un repositorio Git. No puedo actualizar con git.')
-    }
+    if (inside.ok && inside.stdout === 'true') {
+      const branch = (await git(['rev-parse', '--abbrev-ref', 'HEAD'])).stdout || 'main'
+      const oldHead = (await git(['rev-parse', 'HEAD'])).stdout
 
-    const branch = (await git(['rev-parse', '--abbrev-ref', 'HEAD'])).stdout || 'main'
-    const oldHead = (await git(['rev-parse', 'HEAD'])).stdout
-
-    const fetch = await git(['fetch', 'origin', 'main'], 90000)
-    if (!fetch.ok) {
-      return m.reply(`❌ No pude consultar GitHub:\n\n${short(fetch.stderr || fetch.message)}`)
-    }
-
-    const remote = await git(['rev-parse', 'origin/main'])
-    if (!remote.ok || !remote.stdout) {
-      return m.reply(`❌ No pude leer la rama origin/main:\n\n${short(remote.stderr || remote.message)}`)
-    }
-
-    if (oldHead && remote.stdout === oldHead) {
-      return m.reply(`✅ *${config.botName}* ya está en la última versión.\n\n🔖 Commit: \`${oldHead.slice(0, 7)}\``)
-    }
-
-    const pull = await git(['merge', '--ff-only', 'origin/main'], 90000)
-    if (!pull.ok) {
-      const reset = await git(['reset', '--hard', 'origin/main'], 60000)
-      if (!reset.ok) {
-        return m.reply(`❌ No pude aplicar la actualización:\n\n${short(pull.stderr || pull.message)}`)
+      const fetch = await git(['fetch', 'origin', 'main'], 90000)
+      if (!fetch.ok) {
+        return m.reply(`❌ No pude consultar GitHub:\n\n${short(fetch.stderr || fetch.message)}`)
       }
+
+      const remote = await git(['rev-parse', 'origin/main'])
+      if (!remote.ok || !remote.stdout) {
+        return m.reply(`❌ No pude leer la rama origin/main:\n\n${short(remote.stderr || remote.message)}`)
+      }
+
+      if (oldHead && remote.stdout === oldHead) {
+        return m.reply(`✅ *${config.botName}* ya está en la última versión.\n\n🔖 Commit: \`${oldHead.slice(0, 7)}\``)
+      }
+
+      const pull = await git(['merge', '--ff-only', 'origin/main'], 90000)
+      if (!pull.ok) {
+        const reset = await git(['reset', '--hard', 'origin/main'], 60000)
+        if (!reset.ok) {
+          return m.reply(`❌ No pude aplicar la actualización:\n\n${short(pull.stderr || pull.message)}`)
+        }
+      }
+
+      const newHead = (await git(['rev-parse', 'HEAD'])).stdout
+      const changed = await git(['diff', '--name-only', oldHead, newHead])
+      const files = changed.stdout ? changed.stdout.split('\n').filter(Boolean) : []
+      const pkgChanged = files.some((file) => file === 'package.json' || file === 'package-lock.json')
+
+      await applyDeps(m, pkgChanged)
+
+      const log = await git(['log', '--oneline', '-5', `${oldHead}..${newHead}`])
+      const commits = log.ok && log.stdout ? log.stdout.split('\n').slice(0, 5) : []
+
+      return finish(m, db, {
+        branch,
+        before: `${oldHead.slice(0, 7)}`,
+        after: `${newHead.slice(0, 7)}`,
+        files: files.length,
+        commits
+      })
     }
 
-    const newHead = (await git(['rev-parse', 'HEAD'])).stdout
-    const changed = await git(['diff', '--name-only', oldHead, newHead])
-    const files = changed.stdout ? changed.stdout.split('\n').filter(Boolean) : []
-    const pkgChanged = files.some((file) => file === 'package.json' || file === 'package-lock.json')
-
-    let npmLine = '📦 Dependencias: sin cambios.'
-    if (pkgChanged) {
-      await m.reply('📦 *Instalando dependencias nuevas...*')
-      const install = await run('npm', ['install', '--omit=dev', '--no-audit', '--no-fund'], 240000)
-      npmLine = install.ok
-        ? '📦 Dependencias: instaladas ✅'
-        : `📦 Dependencias: error ⚠️ (${short(install.stderr || install.message, 120)})`
+    // Sin git (por ejemplo, hosting con archivos subidos por ZIP): descarga la rama main.
+    const sync = await syncFromZip()
+    if (!sync.ok) {
+      return m.reply(`❌ No pude actualizar desde GitHub:\n\n${short(sync.message)}`)
     }
+    if (!sync.files.length) {
+      return m.reply(`✅ *${config.botName}* ya está en la última versión.`)
+    }
+    const pkgChanged = sync.files.includes('package.json') || sync.files.includes('package-lock.json')
+    await applyDeps(m, pkgChanged)
 
-    const log = await git(['log', '--oneline', '-5', `${oldHead}..${newHead}`])
-    const commits = log.ok && log.stdout ? log.stdout.split('\n').slice(0, 5) : []
-
-    await m.reply(
-      [
-        '✅ *Actualización aplicada*',
-        '',
-        `🔖 Antes : \`${oldHead.slice(0, 7)}\``,
-        `🔖 Ahora : \`${newHead.slice(0, 7)}\``,
-        `🌿 Rama  : ${branch}`,
-        npmLine,
-        files.length ? `📝 Archivos: ${files.length}` : '',
-        commits.length ? ['', '📜 *Cambios recientes*', ...commits.map((line) => `• ${line}`)].join('\n') : '',
-        '',
-        '♻️ Reiniciando el bot...',
-        '',
-        `— ${config.botName}`
-      ]
-        .filter((line) => line !== '')
-        .join('\n')
-    )
-
-    await db.flush()
-    await sleep(1500)
-    process.exit(0)
+    return finish(m, db, {
+      branch: BRANCH,
+      before: '—',
+      after: 'GitHub main',
+      files: sync.files.length,
+      commits: []
+    })
   }
+}
+
+async function applyDeps(m, pkgChanged) {
+  if (!pkgChanged) return '📦 Dependencias: sin cambios.'
+  await m.reply('📦 *Instalando dependencias nuevas...*')
+  const install = await run('npm', ['install', '--omit=dev', '--no-audit', '--no-fund'], 240000)
+  return install.ok
+    ? '📦 Dependencias: instaladas ✅'
+    : `📦 Dependencias: error ⚠️ (${short(install.stderr || install.message, 120)})`
+}
+
+async function finish(m, db, info) {
+  await m.reply(
+    [
+      '✅ *Actualización aplicada*',
+      '',
+      `🔖 Antes : \`${info.before}\``,
+      `🔖 Ahora : \`${info.after}\``,
+      `🌿 Rama  : ${info.branch}`,
+      `📝 Archivos: ${info.files}`,
+      info.commits.length ? ['', '📜 *Cambios recientes*', ...info.commits.map((line) => `• ${line}`)].join('\n') : '',
+      '',
+      '♻️ Reiniciando el bot...',
+      '',
+      `— ${config.botName}`
+    ]
+      .filter((line) => line !== '')
+      .join('\n')
+  )
+
+  await db.flush()
+  await sleep(1500)
+  process.exit(0)
 }
