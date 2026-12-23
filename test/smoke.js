@@ -61,7 +61,7 @@ import { broadcast, forgetSpamGroup, matchesJoinWords, scanInviteLinks, spamBotR
 import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
-import { linkGuardRule, resetLinkGuardCache } from '../lib/link-guard.js'
+import { blockedLinkRule, linkGuardRule, resetLinkGuardCache } from '../lib/link-guard.js'
 import { listKickedGroups, removeKickedGroup } from '../lib/kicked-groups.js'
 import { evaluate } from '../plugins/herramientas/calc.js'
 import {
@@ -1378,7 +1378,7 @@ const main = async () => {
   check('Los alias en inglés funcionan', findAction('hug')?.key === 'abrazar' && findAction('dance')?.key === 'bailar')
   check(
     'Los comandos de anime se cargan en su categoría',
-    plugins.filter((plugin) => plugin.category === 'anime').length === 25
+    plugins.filter((plugin) => plugin.category === 'anime').length === 85
   )
   const abrazarPlugin = await import('../plugins/anime/abrazar.js')
   check('El archivo de abrazar es un plugin válido', abrazarPlugin.default?.name === 'abrazar')
@@ -1662,6 +1662,29 @@ const main = async () => {
     senderNumber: '50300000000'
   })
   check('La regla no aplica a otros números', guardWrong === null)
+  resetLinkGuardCache()
+  const blockedJid = '120363000000000003@g.us'
+  const blockedConn = {
+    groupGetInviteInfo: async (code) => (code === 'JYk2T1ZjRdXDL1I2Ewa2E3' ? { id: blockedJid } : null)
+  }
+  const blockedRule = await blockedLinkRule(blockedConn, {
+    isGroup: true,
+    chat: blockedJid,
+    body: 'mira https://chat.whatsapp.com/FpMHHUH0lVD1MuMAb9wl1i?s=cl&p=a&ilr=0'
+  })
+  check('Borra el enlace prohibido en el grupo indicado', Boolean(blockedRule))
+  const blockedOtherGroup = await blockedLinkRule(blockedConn, {
+    isGroup: true,
+    chat: '120363000000000004@g.us',
+    body: 'https://chat.whatsapp.com/FpMHHUH0lVD1MuMAb9wl1i'
+  })
+  check('El enlace prohibido no se toca en otros grupos', blockedOtherGroup === null)
+  const blockedOtherLink = await blockedLinkRule(blockedConn, {
+    isGroup: true,
+    chat: blockedJid,
+    body: 'https://chat.whatsapp.com/OtroCodigo123456'
+  })
+  check('Otros enlaces no se bloquean', blockedOtherLink === null)
 
   console.log(`\n${'─'.repeat(52)}`)
   console.log(`✅ Correctas: ${passed}`)

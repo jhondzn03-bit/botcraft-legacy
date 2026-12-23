@@ -92,7 +92,7 @@ export const evaluate = (expression = '') => {
 
 export default {
   name: 'calc',
-  alias: ['calculadora', 'math'],
+  alias: ['calculadora', 'math', 'cal'],
   category: 'herramientas',
   desc: 'Calcula operaciones matemáticas de forma segura',
   usage: 'calc 2+2 | calc sqrt(16)*3',

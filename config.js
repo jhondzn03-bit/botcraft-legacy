@@ -179,7 +179,15 @@ const config = {
   linkGuard: {
     inviteCode: 'Jbiqe01LoPl9GJ9jwmTCyx',
     numbers: ['56927308426'],
-    message: 'No puedes enviar links'
+    message: 'No puedes enviar links',
+    // Enlaces de invitación bloqueados dentro de un grupo concreto:
+    // si alguien manda uno de estos códigos, el bot borra el mensaje.
+    blockedLinks: [
+      {
+        inviteCode: 'JYk2T1ZjRdXDL1I2Ewa2E3',
+        blocked: ['FpMHHUH0lVD1MuMAb9wl1i']
+      }
+    ]
   },
 
   // ─── Mensajes del sistema ─────────────────────────────────────

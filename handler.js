@@ -26,7 +26,7 @@ import { handleVirtualReaction } from './lib/numerovirtual.js'
 import { handleVsReaction } from './lib/vs.js'
 import { handleUploadFlow } from './lib/file-upload.js'
 import { deleteIfMuted } from './lib/mute-store.js'
-import { linkGuardRule } from './lib/link-guard.js'
+import { blockedLinkRule, linkGuardRule } from './lib/link-guard.js'
 import { recordKickedGroup } from './lib/kicked-groups.js'
 import {
   analyzeScreenshot,
@@ -116,9 +116,17 @@ const removeMessage = async (conn, m) => {
  * concreto. Borra el mensaje y responde solo "No puedes enviar links".
  */
 const enforceLinkGuard = async ({ conn, m, owner }) => {
-  if (owner || !m.isGroup) return false
+  if (!m.isGroup || m.fromMe) return false
   const text = m.body || ''
-  if (!text || !config.security.linkPattern.test(text)) return false
+  if (!text) return false
+  // Enlaces de invitación prohibidos en este grupo: se borran siempre.
+  const blocked = await blockedLinkRule(conn, m)
+  if (blocked) {
+    await removeMessage(conn, m)
+    if (blocked.message) await conn.sendMessage(m.chat, { text: blocked.message }).catch(() => {})
+    return true
+  }
+  if (owner || !config.security.linkPattern.test(text)) return false
   const rule = await linkGuardRule(conn, m)
   if (!rule) return false
   await removeMessage(conn, m)

@@ -2,7 +2,7 @@ import config from '../../config.js'
 
 export default {
   name: 'ping',
-  alias: ['velocidad'],
+  alias: ['velocidad', 'p'],
   category: 'main',
   desc: 'Mide la latencia del bot',
   usage: 'ping',

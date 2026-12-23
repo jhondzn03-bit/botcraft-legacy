@@ -2,7 +2,7 @@ import config from '../../config.js'
 
 export default {
   name: 'infogrupo',
-  alias: ['groupinfo', 'datosgrupo'],
+  alias: ['groupinfo', 'datosgrupo', 'infogp'],
   category: 'group',
   desc: 'Muestra la información del grupo: nombre, dueño, miembros y administradores',
   usage: 'infogrupo',

@@ -2,7 +2,7 @@ import config from '../../config.js'
 
 export default {
   name: 'report',
-  alias: ['reporte', 'sugerencia'],
+  alias: ['reporte', 'reportar', 'sugerencia'],
   category: 'main',
   desc: 'Envía un reporte o sugerencia al propietario del bot',
   usage: 'report <texto>',
