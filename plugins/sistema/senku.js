@@ -112,16 +112,15 @@ for (const entry of entries) {
   const help = Array.isArray(handler.help) ? handler.help.map(String) : []
   const rawTags = Array.isArray(handler.tags) ? handler.tags : handler.tags ? [handler.tags] : []
   const tags = rawTags.map((t) => String(t).toLowerCase().trim()).filter(Boolean)
-  for (const name of active) {
-    senkuCommands.push({
-      name,
-      aliases: active.filter((p) => p !== name),
-      desc: help[0] || entry.name,
-      usage: help[0] || name,
-      tags: tags.length ? [...new Set(tags)] : ['otros'],
-      senku: true
-    })
-  }
+  // Un solo comando por plugin; los demás patrones son alias (evita duplicados en el menú).
+  senkuCommands.push({
+    name: active[0],
+    aliases: active.slice(1),
+    desc: help[0] || entry.name,
+    usage: help[0] || active[0],
+    tags: tags.length ? [...new Set(tags)] : ['otros'],
+    senku: true
+  })
 }
 global.senkuCommands = senkuCommands
 
@@ -136,8 +135,10 @@ try {
       tags: [v.category || 'otros']
     }
   }
-  for (const cmd of senkuCommands) {
-    obj[cmd.name] = { name: cmd.name, help: [cmd.usage], tags: cmd.tags, desc: cmd.desc }
+  // global.plugins conserva todos los patrones de SENKU (incluidos alias) para búsquedas.
+  for (const [pattern] of senkuAllMap.entries()) {
+    const meta = commandMeta.get(pattern)
+    obj[pattern] = { name: pattern, help: [meta?.desc || pattern], tags: meta ? [meta.category || 'otros'] : ['otros'], desc: meta?.desc || pattern }
   }
   global.plugins = obj
 } catch {}
