@@ -74,7 +74,7 @@ export default {
 
     return m.reply(
       [
-        `${config.botEmoji} *CÓDIGO DE VINCULACIÓN* 🍍 Fondo de Bikini`,
+        `${config.botEmoji} *CÓDIGO DE VINCULACIÓN* 🐦‍⬛ Cuervo Géminis`,
         '',
         'Escribe el número que quieres vincular como subbot.',
         '▸ *.code 50312345678*',

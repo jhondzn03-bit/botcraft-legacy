@@ -13,7 +13,7 @@ import {
 
 const HELP = (prefix) =>
   [
-    '🧠 *SPONGEBOB IA · tutor de Fondo de Bikini*',
+    '🧠 *CUERVO GÉMINIS IA · tutor de Cuervo Géminis*',
     '',
     'Actívalo y luego escribe tu duda normal. El bot te responde con las clases.',
     '',
@@ -32,7 +32,7 @@ const HELP = (prefix) =>
   ].join('\n')
 
 const ON_TEXT = [
-  '🟢 *SPONGEBOB IA activada en este chat.*',
+  '🟢 *CUERVO GÉMINIS IA activada en este chat.*',
   '',
       'Escribe tu duda directamente. Por ejemplo:',
     '• "me sale error al instalar baileys"',
@@ -44,7 +44,7 @@ const ON_TEXT = [
   '_Responde solo mientras esté activa. Apágala con #botcraftia off._'
 ].join('\n')
 
-const OFF_TEXT = '🔴 *SPONGEBOB IA desactivada.* El chat vuelve a la normalidad. Puedes prenderla otra vez con *#botcraftia on*.'
+const OFF_TEXT = '🔴 *CUERVO GÉMINIS IA desactivada.* El chat vuelve a la normalidad. Puedes prenderla otra vez con *#botcraftia on*.'
 
 export default {
   name: 'botcraftia',
@@ -76,14 +76,14 @@ export default {
 
     if (['reset', 'limpiar', 'borrar'].includes(option)) {
       forget(m.chat)
-      return m.reply('🧽 Memoria de la charla borrada. El tutor sigue activo.')
+      return m.reply('🌑 Memoria de la charla borrada. El tutor sigue activo.')
     }
 
     if (['estado', 'status', 'info'].includes(option)) {
       const status = iaStatus()
       return m.reply(
         [
-          '🧠 *Estado de SPONGEBOB IA*',
+          '🧠 *Estado de CUERVO GÉMINIS IA*',
           '',
           `· Chat: *${isIaOn(m) ? 'activo' : 'apagado'}*`,
           `· Motor: *${status.mode}*`,
@@ -99,7 +99,7 @@ export default {
     if (['global', 'todos'].includes(option) && isOwner) {
       if (question === 'off') {
         clearAllHistory()
-        return m.reply('🧽 Memoria de todos los chats borrada.')
+        return m.reply('🌑 Memoria de todos los chats borrada.')
       }
       return m.reply(`🧠 Chats con memoria activa: *${iaStatus().chats}*`)
     }

@@ -5,7 +5,7 @@ const PRIZES = [
   '🍀 ¡Suerte bendecida! Ganas 50 XP',
   '🎁 Premio sorpresa: una sticker virtual',
   '😎 Nada esta vez, pero sigues siendo leyenda',
-  '💀 Castigo: escribe "soy fan de Bob Esponja 🧽"',
+  '💀 Castigo: escribe "soy fan de Cuervo Géminis 🌑"',
   '🔥 Multiplicador x2 en tu siguiente juego',
   '🎉 ¡Jackpot! Eres el favorito del bot'
 ]

@@ -6,7 +6,7 @@ export default {
   name: 'info',
   alias: ['botinfo', 'estado'],
   category: 'main',
-  desc: 'Muestra la información y el estado de SPONGEBOB BOT 🧽 (Fondo de Bikini)',
+  desc: 'Muestra la información y el estado de CUERVO GÉMINIS BOT 🌑 (Cuervo Géminis)',
   usage: 'info',
   cooldown: 3,
   async run(m, { conn, prefix, db }) {
@@ -20,8 +20,8 @@ export default {
       `┃  ⚡ v${config.version}`,
       `╰${'═'.repeat(24)}╯`,
       '',
-      `👤 *Cuenta*     : ${user.name || 'SPONGEBOB BOT 🧽'}`,
-      '🍍 *Mundo*      : Fondo de Bikini',
+      `👤 *Cuenta*     : ${user.name || 'CUERVO GÉMINIS BOT 🌑'}`,
+      '🐦‍⬛ *Mundo*      : Cuervo Géminis',
       `📱 *Número*     : +${number || '-'}`,
       `📦 *Comandos*   : ${getVisiblePlugins().length}`,
       `🔑 *Prefijos*   : ${config.prefix.join(' ')}`,
@@ -35,7 +35,7 @@ export default {
       '',
       `👑 *Propietario*: +${config.owners[0]?.number || '-'}`,
       '',
-      `${config.headerEmoji} *${config.botName}* • 🍍 Fondo de Bikini • ${formatDuration(process.uptime())} en línea`
+      `${config.headerEmoji} *${config.botName}* • 🐦‍⬛ Cuervo Géminis • ${formatDuration(process.uptime())} en línea`
     ].join('\n')
     await m.reply(text)
   }

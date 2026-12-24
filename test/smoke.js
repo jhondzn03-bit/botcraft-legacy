@@ -138,7 +138,7 @@ const main = async () => {
   )
 
   group('Identidad y propietario')
-  check('El nombre es SPONGEBOB BOT', config.botName === 'SPONGEBOB BOT', config.botName)
+  check('El nombre es CUERVO GÉMINIS BOT', config.botName === 'CUERVO GÉMINIS BOT', config.botName)
   check(
     'El propietario 50375638328 está configurado',
     config.owners.some((owner) => owner.number === '50375638328')
@@ -306,7 +306,7 @@ const main = async () => {
   group('Personalización rápida del bot')
   const defaults = brandDefaults()
   check('El emoji del bot viene configurado', config.botEmoji === defaults.botEmoji && Boolean(config.botEmoji))
-  check('El nombre de spam viene configurado', config.spamName === 'PLANKTON SPAM')
+  check('El nombre de spam viene configurado', config.spamName === 'CUERVO SPAM')
   await saveBrand({ botName: 'MI BOT TEST', botEmoji: '🤖', spamName: 'SPAM TEST' })
   check('setnamebot cambia el nombre del bot', config.botName === 'MI BOT TEST')
   check('setemojibot cambia el emoji del bot', config.botEmoji === '🤖' && config.headerEmoji === '🤖')
@@ -538,7 +538,7 @@ const main = async () => {
   check('La clase 1 existe', Boolean(getLesson(1)?.lesson))
   check('Una clase fuera de rango no existe', getLesson(999) === null)
   const lessonText = buildLessonMessage({ index: getLesson(2) })
-  check('La clase muestra el nombre de la academia', lessonText.includes('ACADEMIA DE BIKINI'))
+  check('La clase muestra el nombre de la academia', lessonText.includes('ACADEMIA DE CUERVO GÉMINIS'))
   check('La clase muestra la tarea', lessonText.includes('TAREA'))
   const lessonList = buildLessonList()
   check(
@@ -1224,7 +1224,7 @@ const main = async () => {
   const diag = await answerQuestion({ chat: 'test-diag', question: 'porque no me deja nano', jid: '50375638328@s.whatsapp.net' })
   check('Una duda corta recibe el diagnóstico', diag.source === 'diagnóstico' && diag.parts.join('').includes('pantalla'))
   const prompt = buildSystemPrompt()
-  check('El prompt incluye el temario', prompt.includes('SPONGEBOB IA') && prompt.includes('Clase 1:'))
+  check('El prompt incluye el temario', prompt.includes('CUERVO GÉMINIS IA') && prompt.includes('Clase 1:'))
   check('El temario respeta el límite', buildKnowledgeBase(600).length <= 600)
   const tutorChat = {
     isGroup: false,
@@ -1332,26 +1332,26 @@ const main = async () => {
     /copiar/i.test(guia.payload.nativeFlow?.[0]?.text || '') &&
       String(guia.payload.nativeFlow?.[0]?.copy || '').includes("name: 'hola'")
   )
-  const play = await runCrear(['.play'])
-  const crearPlay = play.text
+  const daily = await runCrear(['.daily'])
+  const crearDaily = daily.text
   check(
-    'Con .play muestra su archivo, código y qué modificar',
-    crearPlay.includes('plugins/descargas/play.js') &&
-      crearPlay.includes("name: 'play'") &&
-      crearPlay.includes('getYouTubeAudio') &&
-      crearPlay.includes('QUÉ DEBES MODIFICAR') &&
-      crearPlay.includes('```js')
+    'Con .daily muestra su archivo, código y qué modificar',
+    crearDaily.includes('plugins/economia/daily.js') &&
+      crearDaily.includes("name: 'daily'") &&
+      crearDaily.includes('economyOf') &&
+      crearDaily.includes('QUÉ DEBES MODIFICAR') &&
+      crearDaily.includes('```js')
   )
   check(
-    'El código de .play largo se envía como texto normal y el botón va aparte',
-    play.calls.length === 2 && !play.calls[0].nativeFlow && Boolean(play.calls[1].nativeFlow)
+    'El código de .daily largo se envía como texto normal y el botón va aparte',
+    daily.calls.length === 2 && !daily.calls[0].nativeFlow && Boolean(daily.calls[1].nativeFlow)
   )
   check(
-    'El código de .play trae botón para copiar el código completo',
-    /copiar/i.test(play.payload.nativeFlow?.[0]?.text || '') &&
-      String(play.payload.nativeFlow?.[0]?.copy || '').includes('getYouTubeAudio')
+    'El código de .daily trae botón para copiar el código completo',
+    /copiar/i.test(daily.payload.nativeFlow?.[0]?.text || '') &&
+      String(daily.payload.nativeFlow?.[0]?.copy || '').includes('economyOf')
   )
-  check('Resuelve alias de comandos', (await runCrear(['ytmp3'])).text.includes('plugins/descargas/play.js'))
+  check('Resuelve alias de comandos', (await runCrear(['diario'])).text.includes('plugins/economia/daily.js'))
   const nuevo = await runCrear(['.nuevo'])
   const crearNuevo = nuevo.text
   check(

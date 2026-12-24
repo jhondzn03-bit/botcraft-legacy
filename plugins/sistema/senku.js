@@ -95,21 +95,15 @@ for (const file of (await walk(PLUGINS_ROOT)).sort()) {
   }
 }
 
-// All SENKU handlers stay reachable with `.senku <comando>`, even when a
-// BOTCRAFT plugin owns the same command name.
+// Todos los comandos de SENKU quedan activos con su nombre directo (.play,
+// .menu, .update, etc.) y sobrescriben a los del bot con el mismo nombre.
 const senkuAllMap = new Map(commandMap)
-for (const key of [...commandMap.keys()]) {
-  if (reserved.has(key) || key === 'senku') commandMap.delete(key)
-}
-for (const key of [...commandMeta.keys()]) {
-  if (reserved.has(key) || key === 'senku') commandMeta.delete(key)
-}
+commandMap.delete('senku')
+commandMeta.delete('senku')
 
-// Metadata of the SENKU commands that are really active (not shadowed by
-// BOTCRAFT plugins). Used by the SENKU-style menu.
 const senkuCommands = []
 for (const entry of entries) {
-  const active = entry.patterns.filter((p) => !reserved.has(p) && p !== 'senku')
+  const active = entry.patterns.filter((p) => p !== 'senku')
   if (!active.length) continue
   const handler = entry.handler
   const help = Array.isArray(handler.help) ? handler.help.map(String) : []
@@ -132,17 +126,15 @@ global.senkuCommands = senkuCommands
 // ported SENKU commands with their help/tags.
 try {
   const obj = {}
-  for (const [k, v] of registeredCommands.entries()) {
-    obj[k] = {
+  for (const v of registeredCommands.values()) {
+    obj[v.name] = {
       ...v,
       help: [v.usage || v.name],
       tags: [v.category || 'otros']
     }
   }
   for (const cmd of senkuCommands) {
-    if (!obj[cmd.name]) {
-      obj[cmd.name] = { name: cmd.name, help: [cmd.usage], tags: cmd.tags, desc: cmd.desc }
-    }
+    obj[cmd.name] = { name: cmd.name, help: [cmd.usage], tags: cmd.tags, desc: cmd.desc }
   }
   global.plugins = obj
 } catch {}
@@ -162,7 +154,8 @@ const findEntry = (cmdKey) => {
 
 export default {
   name: 'senku',
-  alias: [...commandMap.keys()],
+  alias: [...senkuAllMap.keys()].filter((k) => k !== 'senku'),
+  override: true,
   category: 'extras',
   desc: 'Comandos portados del repositorio SENKU-BOT',
   usage: 'senku | <comando>',
@@ -194,6 +187,23 @@ export default {
         .catch(() => {})
       return
     }
+    // Permisos declarados por el plugin de SENKU.
+    if ((handler.rowner || handler.owner) && !context?.isOwner) {
+      await m.reply('🚫 Este comando es exclusivo del *propietario* del bot.').catch(() => {})
+      return
+    }
+    if (handler.group && !m.isGroup) {
+      await m.reply('🚫 Este comando solo funciona en *grupos*.').catch(() => {})
+      return
+    }
+    if (handler.admin && m.isGroup && !context?.isAdmin && !context?.isOwner) {
+      await m.reply('🚫 Necesitas ser *administrador* del grupo para usar este comando.').catch(() => {})
+      return
+    }
+    if (handler.botAdmin && !context?.isBotAdmin) {
+      await m.reply('🚫 Necesito ser *administrador* del grupo para hacer eso.').catch(() => {})
+      return
+    }
     const senkuContext = {
       ...context,
       conn: context?.conn || global.conn,
@@ -212,7 +222,14 @@ export default {
       m
     }
     // Set global.conn for SENKU handlers that reference it
-    if (senkuContext.conn) global.conn = senkuContext.conn
+    if (senkuContext.conn) {
+      global.conn = senkuContext.conn
+      // SENKU usa conn.user.jid; esta librería usa conn.user.id.
+      if (senkuContext.conn.user && !senkuContext.conn.user.jid && senkuContext.conn.user.id) {
+        senkuContext.conn.user.jid = senkuContext.conn.user.id
+      }
+    }
+    global.botname = config.botName
     try {
       await handler(m, senkuContext)
     } catch (error) {

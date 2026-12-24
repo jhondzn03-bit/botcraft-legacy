@@ -139,7 +139,7 @@ export default {
     if (!question) {
       return m.reply(
         [
-          '🔮 *TAROT DE FONDO DE BIKINI* 🧽',
+          '🔮 *TAROT DE CUERVO GÉMINIS* 🌑',
           '',
           'Escribe tu pregunta o tu fecha de nacimiento.',
           `Ejemplo: *${p}tarot ¿qué me espera en el amor? Nací el 4 de junio*`
@@ -150,7 +150,7 @@ export default {
     const sign = signFromText(question)
     const cards = drawCards(3)
     const lines = [
-      `🔮 *${config.botName} · TAROT* 🧽`,
+      `🔮 *${config.botName} · TAROT* 🌑`,
       '',
       `❓ ${question}`,
       ''
@@ -166,7 +166,7 @@ export default {
     cards.forEach(([name, meaning], index) => {
       lines.push(`▸ *${POSITIONS[index]}* — ${name}`, `  ${meaning}`)
     })
-    lines.push('', `🍍 Consejo: ${cards[1][1]}`, '', `_${config.author} · ${config.shortName}_`)
+    lines.push('', `🐦‍⬛ Consejo: ${cards[1][1]}`, '', `_${config.author} · ${config.shortName}_`)
     return m.reply(lines.join('\n'))
   }
 }

@@ -26,8 +26,8 @@ const makeFkontak = async () => {
     const res = await fetch('https://files.catbox.moe/kjg1hi.jpg')
     const thumb = Buffer.from(await res.arrayBuffer())
     fkontakCache = {
-      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'SpongeBob' },
-      message: { locationMessage: { name: 'Fondo de Bikini', jpegThumbnail: thumb } },
+      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
+      message: { locationMessage: { name: 'Cuervo Géminis', jpegThumbnail: thumb } },
       participant: '0@s.whatsapp.net'
     }
   } catch {
@@ -68,7 +68,7 @@ const sendSenkuMenu = async ({ m, conn }, { headerText, footerText, categories, 
             name: 'single_select',
             buttonParamsJson: JSON.stringify({
               title: ' Categorías disponibles',
-              sections: [{ title: ' Fondo de Bikini', rows }]
+              sections: [{ title: ' Cuervo Géminis', rows }]
             })
           }
         ],
@@ -170,7 +170,7 @@ const mainShortcuts = (categories = []) => {
       title: 'Menu categorias',
       sections: [
         {
-          title: '🍍 Seleccionar menu',
+          title: '🐦‍⬛ Seleccionar menu',
           rows: visible.map((category) => ({
             title: `${category.emoji || '📁'} ${category.name}`,
             description: `→ ${category.commands.length} comandos disponibles`,
@@ -231,7 +231,7 @@ export default {
       conn?.user?.jid && global.conn?.user?.jid && conn.user.jid === global.conn.user.jid
         ? '🤖 𝔅𝔬𝔱 𝔓𝔯𝔦𝔫𝔠𝔦𝔭𝔞𝔩'
         : '🤖 𝒮𝓊𝒷 𝐵𝑜𝓉'
-    global.namecanal = 'SPONGEBOB BOT'
+    global.namecanal = 'CUERVO GÉMINIS BOT'
     global.canal = config.menu.channelUrl
     global.idcanal = '120363399729727124@newsletter'
     const headerText = buildSenkuHeader({

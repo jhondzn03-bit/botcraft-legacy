@@ -7,7 +7,7 @@ export default {
   name: 'setspamname',
   alias: ['spamname', 'setnombrespam', 'nombrespam'],
   category: 'owner',
-  desc: 'Cambia el nombre que muestra el spam de Fondo de Bikini (PLANKTON SPAM)',
+  desc: 'Cambia el nombre que muestra el spam de Cuervo Géminis (CUERVO SPAM)',
   usage: 'setspamname <nombre> | setspamname reset',
   owner: true,
   cooldown: 3,
@@ -16,7 +16,7 @@ export default {
     if (!value) {
       return m.reply(
         [
-          `${config.botEmoji} *Nombre del spam 🍍 Fondo de Bikini*`,
+          `${config.botEmoji} *Nombre del spam 🐦‍⬛ Cuervo Géminis*`,
           '',
           `▸ Actual: *${config.spamName}*`,
           `▸ Cambiar: *${config.prefix[0]}setspamname SPAM PRO*`,

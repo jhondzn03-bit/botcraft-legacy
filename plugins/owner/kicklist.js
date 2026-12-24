@@ -16,10 +16,10 @@ const formatDate = (ts) => {
 
 export const buildKickList = (groups = []) => {
   if (!groups.length) {
-    return ['🍍 *GRUPOS DONDE SACARON AL BOT*', '', 'Todavía no hay ninguno registrado.'].join('\n')
+    return ['🐦‍⬛ *GRUPOS DONDE SACARON AL BOT*', '', 'Todavía no hay ninguno registrado.'].join('\n')
   }
   const lines = [
-    '🍍 *GRUPOS DONDE SACARON AL BOT*',
+    '🐦‍⬛ *GRUPOS DONDE SACARON AL BOT*',
     '',
     `📋 Total: *${groups.length}*`,
     ''

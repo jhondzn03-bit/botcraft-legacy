@@ -1,5 +1,5 @@
 /**
- * SPONGEBOB BOT 🧽 — Configuración principal (Fondo de Bikini)
+ * CUERVO GÉMINIS BOT 🌑 — Configuración principal (Cuervo Géminis)
  * Todos los valores se pueden sobrescribir con variables de entorno
  * (definidas en el panel del hosting o en el archivo .env).
  */
@@ -26,16 +26,16 @@ const ownerNumbers = [
 
 const config = {
   // ─── Identidad ────────────────────────────────────────────────
-  botName: env.BOT_NAME || 'SPONGEBOB BOT',
-  shortName: 'SPONGEBOB',
+  botName: env.BOT_NAME || 'CUERVO GÉMINIS BOT',
+  shortName: 'CUERVO GÉMINIS',
   version: '1.0.0',
-  author: 'Fondo de Bikini',
-  description: '🧽 Bot de WhatsApp de Fondo de Bikini con vinculación por Pairing Code y academia para crear tu bot',
-  headerEmoji: env.BOT_EMOJI || '🧽',
+  author: 'Cuervo Géminis',
+  description: '🐦‍⬛♊🌑🖤 Bot de WhatsApp de Cuervo Géminis con vinculación por Pairing Code y academia para crear tu bot',
+  headerEmoji: env.BOT_EMOJI || '🐦‍⬛',
   // Emoji de la marca del bot (menú, cajas, SPAM SPARKY). Se cambia con .setemojibot.
-  botEmoji: env.BOT_EMOJI || '🧽',
+  botEmoji: env.BOT_EMOJI || '🐦‍⬛',
   // Nombre de SPAM SPARKY. Se cambia con .setspamname.
-  spamName: env.SPAM_NAME || 'PLANKTON SPAM',
+  spamName: env.SPAM_NAME || 'CUERVO SPAM',
 
   // ─── Acceso ───────────────────────────────────────────────────
   owners: ownerNumbers,
@@ -208,8 +208,8 @@ const config = {
 
   // ─── Stickers ─────────────────────────────────────────────────
   sticker: {
-    packname: env.STICKER_PACK || 'BOB ESPONJA 🧽',
-    author: env.STICKER_AUTHOR || 'Fondo de Bikini',
+    packname: env.STICKER_PACK || 'CUERVO GÉMINIS 🌑',
+    author: env.STICKER_AUTHOR || 'Cuervo Géminis',
     maxVideoSeconds: 7,
     // Duración máxima del audio de un sticker con sonido.
     maxAudioSeconds: Number(env.STICKER_AUDIO_SECONDS || 10)
@@ -235,7 +235,7 @@ const config = {
 
   // ─── Menú ─────────────────────────────────────────────────────
   menu: {
-    footer: 'Fondo de Bikini 🍍',
+    footer: 'Cuervo Géminis 🐦‍⬛',
     // Enlace opcional del banner. Vacío = solo se envía la imagen, sin enlace.
     bannerUrl: env.BANNER_URL || '',
     // Botones reales (nativeFlow). Se puede desactivar con MENU_BUTTONS=0.

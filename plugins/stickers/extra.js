@@ -47,7 +47,7 @@ const help = (prefix = '.') =>
     `▸ *${prefix}scustom* (imagen o sticker) → sticker con marco`,
     `▸ *${prefix}emojimix 😀😂* → mezcla dos emojis`,
     '',
-    '— 🍍 Fondo de Bikini'
+    '— 🐦‍⬛ Cuervo Géminis'
   ].join('\n')
 
 export default {
@@ -77,7 +77,7 @@ export default {
               `<text x="72" y="${190 + index * 48}" fill="#f5f7ff" font-family="DejaVu Sans, Arial" font-size="38">${escapeXml(line)}</text>`
           )
           .join('')}
-        <text x="256" y="450" fill="#8fd3ff" font-family="DejaVu Sans, Arial" font-size="22" text-anchor="middle">🍍 Fondo de Bikini</text>
+        <text x="256" y="450" fill="#8fd3ff" font-family="DejaVu Sans, Arial" font-size="22" text-anchor="middle">🐦‍⬛ Cuervo Géminis</text>
       </svg>`
       const sticker = await svgSticker(svg)
       return conn.sendMessage(m.chat, { sticker }, { quoted: m.raw })
@@ -135,7 +135,7 @@ export default {
       return conn.sendMessage(m.chat, { sticker }, { quoted: m.raw })
     }
 
-    // scustom: marco redondeado con borde de Fondo de Bikini.
+    // scustom: marco redondeado con borde de Cuervo Géminis.
     const base = await sharp(buffer, { failOn: 'none' })
       .resize(440, 440, { fit: 'cover' })
       .png()

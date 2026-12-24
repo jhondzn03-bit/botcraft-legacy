@@ -7,7 +7,7 @@ export default {
   name: 'sticker',
   alias: ['s', 'stiker', 'figu'],
   category: 'stickers',
-  desc: 'Convierte una imagen, video o sticker en sticker de Fondo de Bikini 🧽',
+  desc: 'Convierte una imagen, video o sticker en sticker de Cuervo Géminis 🌑',
   usage: 'sticker (responde a una imagen/video) | sticker <enlace de imagen>',
   cooldown: 5,
   async run(m, { text, conn, isAdmin, isOwner, chat }) {
