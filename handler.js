@@ -659,7 +659,7 @@ export const groupText = ({ chat, action, participant, groupName, groupSize, bot
 export const handleGroupParticipants = async (conn, update) => {
   try {
     const { id, participants = [], action } = update || {}
-    if (!id || !['add', 'remove'].includes(action)) {
+    if (!id || !['add', 'remove', 'promote'].includes(action)) {
       if (id) invalidateGroupMetadata(id)
       return
     }
@@ -694,6 +694,32 @@ export const handleGroupParticipants = async (conn, update) => {
       })
       activity.record('group.removed', { jid: id, subject: kickedSubject || undefined })
       log.info(`Bot sacado del grupo ${id}: chat archivado y quitado de las listas.`)
+      return
+    }
+
+    // Aviso cuando alguien es ascendido a administrador.
+    if (action === 'promote') {
+      invalidateGroupMetadata(id)
+      let metadata = null
+      try {
+        metadata = await getGroupMetadata(conn, id, { force: true })
+      } catch {
+        metadata = null
+      }
+      const giverRaw = update?.actor || update?.author || update?.performedBy || ''
+      for (const participant of participants) {
+        const jid = typeof participant === 'string' ? participant : participant?.id || participant?.lid || participant?.phoneNumber
+        if (!jid) continue
+        const promoted = mentionJid(jid, metadata)
+        const giver = giverRaw ? mentionJid(giverRaw, metadata) : ''
+        const promotedToken = `@${String(promoted).split('@')[0]}`
+        const giverToken = giver ? `@${String(giver).split('@')[0]}` : ''
+        const mentions = giver && giver !== promoted ? [giver, promoted] : [promoted]
+        const text = giver && giver !== promoted
+          ? `${giverToken} LE DIO ADMIN A ${promotedToken} DILE GRACIAS MLP`
+          : `${promotedToken} LE DIO ADMIN DILE GRACIAS MLP`
+        await conn.sendMessage(id, { text, mentions }).catch(() => {})
+      }
       return
     }
 
