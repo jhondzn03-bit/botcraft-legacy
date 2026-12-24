@@ -152,9 +152,13 @@ const findEntry = (cmdKey) => {
   return null
 }
 
+// El comando .update lo maneja el actualizador propio del bot (con git o ZIP
+// y sin cerrar el proceso). SENKU sigue disponible con `.senku update`.
+const BOT_OWNED_COMMANDS = new Set(['update', 'actualizar', 'fix'])
+
 export default {
   name: 'senku',
-  alias: [...senkuAllMap.keys()].filter((k) => k !== 'senku'),
+  alias: [...senkuAllMap.keys()].filter((k) => k !== 'senku' && !BOT_OWNED_COMMANDS.has(k)),
   override: true,
   category: 'extras',
   desc: 'Comandos portados del repositorio SENKU-BOT',

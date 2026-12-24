@@ -132,9 +132,9 @@ const syncFromZip = async () => {
 
 export default {
   name: 'update',
-  alias: ['actualizar'],
+  alias: ['actualizar', 'fix'],
   category: 'owner',
-  desc: 'Actualiza el bot desde GitHub y lo reinicia',
+  desc: 'Actualiza el bot desde GitHub sin apagar el servidor',
   usage: 'update',
   owner: true,
   cooldown: 15,
@@ -228,7 +228,8 @@ async function finish(m, db, info) {
       `📝 Archivos: ${info.files}`,
       info.commits.length ? ['', '📜 *Cambios recientes*', ...info.commits.map((line) => `• ${line}`)].join('\n') : '',
       '',
-      '♻️ Reiniciando el bot...',
+      '✅ Los cambios ya se recargaron en caliente.',
+      'ℹ️ Si se actualizó el núcleo (handler, main o librerías), usa el botón *Restart* del panel.',
       '',
       `— ${config.botName}`
     ]
@@ -237,6 +238,7 @@ async function finish(m, db, info) {
   )
 
   await db.flush()
-  await sleep(1500)
-  process.exit(0)
+  // No se usa process.exit: en Pelican/Lunafy el servidor queda offline y no
+  // vuelve solo. Los plugins cambiados se recargan con el watcher.
+  await sleep(1200)
 }

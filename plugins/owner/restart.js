@@ -1,5 +1,4 @@
 import config from '../../config.js'
-import { sleep } from '../../lib/functions.js'
 
 export default {
   name: 'restart',
@@ -10,9 +9,10 @@ export default {
   owner: true,
   cooldown: 5,
   async run(m, { db }) {
-    await m.reply(`♻️ Reiniciando *${config.botName}*...\n\nSi el hosting no reinicia el proceso automáticamente, inícialo de nuevo desde el panel.`)
+    await m.reply(
+      `♻️ Para reiniciar *${config.botName}* usa el botón *Restart* del panel.\n\n` +
+        'No cierro el proceso desde aquí: en Pelican/Lunafy el servidor quedaría offline y no vuelve solo.'
+    )
     await db.flush()
-    await sleep(1500)
-    process.exit(0)
   }
 }
