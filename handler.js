@@ -659,7 +659,7 @@ export const groupText = ({ chat, action, participant, groupName, groupSize, bot
 export const handleGroupParticipants = async (conn, update) => {
   try {
     const { id, participants = [], action } = update || {}
-    if (!id || !['add', 'remove', 'promote'].includes(action)) {
+    if (!id || !['add', 'remove', 'promote', 'demote'].includes(action)) {
       if (id) invalidateGroupMetadata(id)
       return
     }
@@ -697,8 +697,8 @@ export const handleGroupParticipants = async (conn, update) => {
       return
     }
 
-    // Aviso cuando alguien es ascendido a administrador.
-    if (action === 'promote') {
+    // Aviso cuando alguien es ascendido o degradado de administrador.
+    if (action === 'promote' || action === 'demote') {
       invalidateGroupMetadata(id)
       let metadata = null
       try {
@@ -706,7 +706,21 @@ export const handleGroupParticipants = async (conn, update) => {
       } catch {
         metadata = null
       }
-      const giverRaw = update?.actor || update?.author || update?.performedBy || ''
+      const giverRaw = update?.author || update?.actor || update?.performedBy || ''
+      // Tarjeta de contacto (estilo menú) para citar el aviso.
+      let fkontak = null
+      try {
+        const res = await fetch('https://files.catbox.moe/kjg1hi.jpg')
+        const thumb = Buffer.from(await res.arrayBuffer())
+        fkontak = {
+          key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
+          message: { locationMessage: { name: 'Cuervo Géminis', jpegThumbnail: thumb } },
+          participant: '0@s.whatsapp.net'
+        }
+      } catch {
+        fkontak = null
+      }
+      const quote = fkontak || undefined
       for (const participant of participants) {
         const jid = typeof participant === 'string' ? participant : participant?.id || participant?.lid || participant?.phoneNumber
         if (!jid) continue
@@ -715,10 +729,17 @@ export const handleGroupParticipants = async (conn, update) => {
         const promotedToken = `@${String(promoted).split('@')[0]}`
         const giverToken = giver ? `@${String(giver).split('@')[0]}` : ''
         const mentions = giver && giver !== promoted ? [giver, promoted] : [promoted]
-        const text = giver && giver !== promoted
-          ? `${giverToken} LE DIO ADMIN A ${promotedToken} DILE GRACIAS MLP`
-          : `${promotedToken} LE DIO ADMIN DILE GRACIAS MLP`
-        await conn.sendMessage(id, { text, mentions }).catch(() => {})
+        let text
+        if (action === 'promote') {
+          text = giver && giver !== promoted
+            ? `˚👻 *Nuevo administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Acendido por:*\n─ ${giverToken}\nDILE GRACIAS MLP`
+            : `˚👻 *Nuevo administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Acendido por:*\n─ ${promotedToken}\nDILE GRACIAS MLP`
+        } else {
+          text = giver && giver !== promoted
+            ? `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${giverToken}\nDILE GRACIAS MLP`
+            : `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${promotedToken}\nDILE GRACIAS MLP`
+        }
+        await conn.sendMessage(id, { text, mentions, quoted: quote }).catch(() => {})
       }
       return
     }
