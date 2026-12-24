@@ -740,7 +740,12 @@ export const handleGroupParticipants = async (conn, update) => {
             ? `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${giverToken}`
             : `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${promotedToken}`
         }
-        await conn.sendMessage(id, { text, mentions, quoted: quote }).catch(() => {})
+        try {
+          await conn.sendMessage(id, { text, mentions, quoted: quote })
+        } catch (sendError) {
+          log.warn(`Aviso admin (citado) falló: ${sendError?.message || sendError}`)
+          await conn.sendMessage(id, { text, mentions }).catch((e) => log.warn(`Aviso admin (simple) falló: ${e?.message || e}`))
+        }
       }
       return
     }
