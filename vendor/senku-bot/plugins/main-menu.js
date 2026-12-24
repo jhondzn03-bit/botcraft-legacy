@@ -21,8 +21,8 @@ async function makeFkontak() {
     const res = await fetch('https://files.catbox.moe/kjg1hi.jpg')
     const thumb = Buffer.from(await res.arrayBuffer())
     return {
-      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Senku' },
-      message: { locationMessage: { name: 'Laboratorio Senku ', jpegThumbnail: thumb } },
+      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
+      message: { locationMessage: { name: 'Cuervo Géminis', jpegThumbnail: thumb } },
       participant: '0@s.whatsapp.net'
     }
   } catch {
@@ -32,8 +32,8 @@ async function makeFkontak() {
 
 let handler = async (m, { conn, args, command }) => {
   try {
-    global.namecanal = '𝖄𝕺 𝕾𝕺𝖄 𝖄𝕺'
-    global.canal = 'https://whatsapp.com/channel/0029VbAmMiM96H4KgBHZUn1z'
+    global.namecanal = 'CUERVO GÉMINIS BOT'
+    global.canal = 'https://whatsapp.com/channel/0029Vb96OL1AjPXTNXiTxT47'
     global.idcanal = '120363399729727124@newsletter'
 
     const senkuVideos = [
@@ -46,13 +46,19 @@ let handler = async (m, { conn, args, command }) => {
 
     // 📚 CATEGORÍAS
     let categories = {}
+    const seenCmds = new Set()
     Object.values(global.plugins)
       .filter(p => p?.help)
       .forEach(plugin => {
         let tags = plugin.tags || ['Otros']
+        const cmds = plugin.help.map(h => h.split(' ')[0]).filter((c) => {
+          if (!c || seenCmds.has(c)) return false
+          seenCmds.add(c)
+          return true
+        })
         for (let tag of tags) {
           if (!categories[tag]) categories[tag] = []
-          categories[tag].push(...plugin.help.map(h => h.split(' ')[0]))
+          categories[tag].push(...cmds)
         }
       })
 
@@ -62,7 +68,7 @@ let handler = async (m, { conn, args, command }) => {
         .map(cmd => ` *${cmd}*`)
         .join('\n')
 
-      let text = `${randomBorder()}\n *Laboratorio de Senku* 🎅🏻\n${randomBorder()}
+      let text = `${randomBorder()}\n *CUERVO GÉMINIS BOT* 🎅🏻\n${randomBorder()}
 
 🧪 *Categoría:* ${args[0]}
 ❄️ *Comandos disponibles:*
@@ -82,7 +88,7 @@ ${randomBorder()}`
     let s = Math.floor(uptimeSec % 60)
     let uptimeStr = `${h}h ${mnt}m ${s}s`
 
-    let botName = global.botname || "Breilesys Bot"
+    let botName = global.botname || "CUERVO GÉMINIS BOT"
     let rolBot = conn.user.jid === global.conn.user.jid
       ? "🤖 𝔅𝔬𝔱 𝔓𝔯𝔦𝔫𝔠𝔦𝔭𝔞𝔩"
       : "🤖 𝒮𝓊𝒷 𝐵𝑜𝓉"
@@ -90,7 +96,7 @@ ${randomBorder()}`
     // 🎄 CABECERA NAVIDEÑA
     const border = randomBorder()
     const headerText = `${border}
-*LABORATORIO DE SENKU* 
+*CUERVO GÉMINIS BOT* 
 ${border}
 
 ✨ *Bot:* ${botName}
@@ -118,7 +124,7 @@ ${border}`
 
     const interactiveMessage = {
       body: { text: `${headerText}\n\n *Elige una categoría para continuar:*` },
-      footer: { text: "❄️ Laboratorio de Senku 🌟" },
+      footer: { text: "❄️ CUERVO GÉMINIS BOT 🌟" },
       header: {
         title: " MENÚ PRINCIPAL",
         hasMediaAttachment: true,
@@ -130,7 +136,7 @@ ${border}`
             name: "single_select",
             buttonParamsJson: JSON.stringify({
               title: " Categorías disponibles",
-              sections: [{ title: " Laboratorio", rows }]
+              sections: [{ title: " CUERVO GÉMINIS", rows }]
             })
           }
         ],
