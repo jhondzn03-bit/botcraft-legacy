@@ -700,6 +700,7 @@ export const handleGroupParticipants = async (conn, update) => {
 
     // Aviso cuando alguien es ascendido o degradado de administrador.
     if (action === 'promote' || action === 'demote') {
+      log.info(`Admin evento: ${action} en ${id} autor=${update?.author || update?.actor || 'n/a'} parts=${(participants || []).length}`)
       invalidateGroupMetadata(id)
       let metadata = null
       try {
