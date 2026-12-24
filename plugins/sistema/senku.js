@@ -95,7 +95,9 @@ for (const file of (await walk(PLUGINS_ROOT)).sort()) {
   }
 }
 
-// Drop reserved command names.
+// All SENKU handlers stay reachable with `.senku <comando>`, even when a
+// BOTCRAFT plugin owns the same command name.
+const senkuAllMap = new Map(commandMap)
 for (const key of [...commandMap.keys()]) {
   if (reserved.has(key) || key === 'senku') commandMap.delete(key)
 }
@@ -103,10 +105,45 @@ for (const key of [...commandMeta.keys()]) {
   if (reserved.has(key) || key === 'senku') commandMeta.delete(key)
 }
 
-// Expose a global plugins object for SENKU menus.
+// Metadata of the SENKU commands that are really active (not shadowed by
+// BOTCRAFT plugins). Used by the SENKU-style menu.
+const senkuCommands = []
+for (const entry of entries) {
+  const active = entry.patterns.filter((p) => !reserved.has(p) && p !== 'senku')
+  if (!active.length) continue
+  const handler = entry.handler
+  const help = Array.isArray(handler.help) ? handler.help.map(String) : []
+  const rawTags = Array.isArray(handler.tags) ? handler.tags : handler.tags ? [handler.tags] : []
+  const tags = rawTags.map((t) => String(t).toLowerCase().trim()).filter(Boolean)
+  for (const name of active) {
+    senkuCommands.push({
+      name,
+      aliases: active.filter((p) => p !== name),
+      desc: help[0] || entry.name,
+      usage: help[0] || name,
+      tags: tags.length ? [...new Set(tags)] : ['otros'],
+      senku: true
+    })
+  }
+}
+global.senkuCommands = senkuCommands
+
+// Expose a global plugins object for SENKU menus: BOTCRAFT plugins plus the
+// ported SENKU commands with their help/tags.
 try {
   const obj = {}
-  for (const [k, v] of registeredCommands.entries()) obj[k] = v
+  for (const [k, v] of registeredCommands.entries()) {
+    obj[k] = {
+      ...v,
+      help: [v.usage || v.name],
+      tags: [v.category || 'otros']
+    }
+  }
+  for (const cmd of senkuCommands) {
+    if (!obj[cmd.name]) {
+      obj[cmd.name] = { name: cmd.name, help: [cmd.usage], tags: cmd.tags, desc: cmd.desc }
+    }
+  }
   global.plugins = obj
 } catch {}
 
@@ -132,19 +169,38 @@ export default {
   cooldown: 0,
   async run(m, context) {
     const cmdKey = String(context?.command || '').toLowerCase().trim()
-    const handler = findEntry(cmdKey)
+    let handler = findEntry(cmdKey)
+    let senkuArgs = context?.args ?? []
+    let senkuText = context?.text ?? senkuArgs.join(' ')
+    let senkuCommand = context?.command
+    // `.senku <comando> ...` ejecuta cualquier comando SENKU, incluidos los
+    // que tienen el mismo nombre que un comando propio del bot.
+    if (!handler && cmdKey === 'senku' && senkuArgs.length) {
+      const sub = String(senkuArgs[0]).toLowerCase()
+      const subHandler = senkuAllMap.get(sub) || findEntry(sub)
+      if (subHandler) {
+        handler = subHandler
+        senkuCommand = sub
+        senkuArgs = senkuArgs.slice(1)
+        senkuText = senkuText.replace(/^\S+\s*/, '')
+      }
+    }
     if (!handler) {
-      const list = [...commandMeta.keys()].sort().slice(0, 80).join(', ')
-      await m.reply(`📦 *Comandos SENKU disponibles (${commandMap.size})*\n\n${list}\n\n...y más. Usa el comando directamente, ej: *.ngl texto*.`).catch(() => {})
+      const list = [...senkuAllMap.keys()].sort().join(', ')
+      await m
+        .reply(
+          `📦 *Comandos SENKU disponibles (${senkuAllMap.size})*\n\n${list}\n\nUsa el comando directamente, ej: *.ngl texto*, o con prefijo *.senku <comando>* y *.menu* para ver las categorías.`
+        )
+        .catch(() => {})
       return
     }
     const senkuContext = {
       ...context,
       conn: context?.conn || global.conn,
-      text: context?.text ?? context?.args?.join(' ') ?? '',
+      text: senkuText,
       usedPrefix: context?.usedPrefix ?? context?.prefix ?? '.',
-      command: context?.command,
-      args: context?.args ?? [],
+      command: senkuCommand,
+      args: senkuArgs,
       prefix: context?.prefix ?? context?.usedPrefix ?? '.',
       participants: context?.metadata?.participants || context?.participants || [],
       isOwner: context?.isOwner,
