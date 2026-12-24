@@ -719,8 +719,14 @@ export const handleGroupParticipants = async (conn, update) => {
           message: { locationMessage: { name: 'Cuervo Géminis', jpegThumbnail: thumb } },
           participant: '0@s.whatsapp.net'
         }
-      } catch {
-        fkontak = null
+        log.info('Admin fkontak: OK con thumbnail')
+      } catch (err) {
+        log.warn(`Admin fkontak: fetch falló (${err?.message || err}), usando sin thumbnail`)
+        fkontak = {
+          key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
+          message: { locationMessage: { name: 'Cuervo Géminis' } },
+          participant: '0@s.whatsapp.net'
+        }
       }
       const quote = fkontak || undefined
       for (const participant of participants) {
