@@ -1,4 +1,5 @@
 import path from 'path'
+import fetch from 'node-fetch'
 import fs from 'fs-extra'
 import config from './config.js'
 import db from './lib/database.js'
@@ -732,12 +733,12 @@ export const handleGroupParticipants = async (conn, update) => {
         let text
         if (action === 'promote') {
           text = giver && giver !== promoted
-            ? `˚👻 *Nuevo administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Acendido por:*\n─ ${giverToken}\nDILE GRACIAS MLP`
-            : `˚👻 *Nuevo administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Acendido por:*\n─ ${promotedToken}\nDILE GRACIAS MLP`
+            ? `˚👻 *Nuevo administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Acendido por:*\n─ ${giverToken}`
+            : `˚👻 *Nuevo administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Acendido por:*\n─ ${promotedToken}`
         } else {
           text = giver && giver !== promoted
-            ? `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${giverToken}\nDILE GRACIAS MLP`
-            : `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${promotedToken}\nDILE GRACIAS MLP`
+            ? `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${giverToken}`
+            : `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${promotedToken}`
         }
         await conn.sendMessage(id, { text, mentions, quoted: quote }).catch(() => {})
       }
