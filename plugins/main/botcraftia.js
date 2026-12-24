@@ -76,7 +76,7 @@ export default {
 
     if (['reset', 'limpiar', 'borrar'].includes(option)) {
       forget(m.chat)
-      return m.reply('🌑 Memoria de la charla borrada. El tutor sigue activo.')
+      return m.reply('♊ Memoria de la charla borrada. El tutor sigue activo.')
     }
 
     if (['estado', 'status', 'info'].includes(option)) {
@@ -99,7 +99,7 @@ export default {
     if (['global', 'todos'].includes(option) && isOwner) {
       if (question === 'off') {
         clearAllHistory()
-        return m.reply('🌑 Memoria de todos los chats borrada.')
+        return m.reply('♊ Memoria de todos los chats borrada.')
       }
       return m.reply(`🧠 Chats con memoria activa: *${iaStatus().chats}*`)
     }

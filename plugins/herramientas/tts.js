@@ -18,7 +18,7 @@ export default {
   usage: 'tts <texto> | tts en hello world',
   cooldown: 8,
   async run(m, { text, conn }) {
-    if (!text) return m.reply('🔊 Escribe el texto que quieres escuchar.\nEjemplo: *#tts hola, soy CUERVO GÉMINIS BOT 🌑 de Cuervo Géminis*')
+    if (!text) return m.reply('🔊 Escribe el texto que quieres escuchar.\nEjemplo: *#tts hola, soy CUERVO GÉMINIS BOT ♊ de Cuervo Géminis*')
     const [possibleLang, ...rest] = text.split(/\s+/)
     const hasLang = /^[a-z]{2}$/.test(possibleLang) && rest.length
     const lang = hasLang ? possibleLang : 'es'

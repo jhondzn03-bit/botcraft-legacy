@@ -1,5 +1,5 @@
 /**
- * CUERVO GÉMINIS BOT 🌑 — Configuración principal (Cuervo Géminis)
+ * CUERVO GÉMINIS BOT ♊ — Configuración principal (Cuervo Géminis)
  * Todos los valores se pueden sobrescribir con variables de entorno
  * (definidas en el panel del hosting o en el archivo .env).
  */
@@ -30,7 +30,7 @@ const config = {
   shortName: 'CUERVO GÉMINIS',
   version: '1.0.0',
   author: 'Cuervo Géminis',
-  description: '🐦‍⬛♊🌑🖤 Bot de WhatsApp de Cuervo Géminis con vinculación por Pairing Code y academia para crear tu bot',
+  description: '🐦‍⬛♊♊♊ Bot de WhatsApp de Cuervo Géminis con vinculación por Pairing Code y academia para crear tu bot',
   headerEmoji: env.BOT_EMOJI || '🐦‍⬛',
   // Emoji de la marca del bot (menú, cajas, SPAM SPARKY). Se cambia con .setemojibot.
   botEmoji: env.BOT_EMOJI || '🐦‍⬛',
@@ -208,7 +208,7 @@ const config = {
 
   // ─── Stickers ─────────────────────────────────────────────────
   sticker: {
-    packname: env.STICKER_PACK || 'CUERVO GÉMINIS 🌑',
+    packname: env.STICKER_PACK || 'CUERVO GÉMINIS ♊',
     author: env.STICKER_AUTHOR || 'Cuervo Géminis',
     maxVideoSeconds: 7,
     // Duración máxima del audio de un sticker con sonido.

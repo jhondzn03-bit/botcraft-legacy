@@ -6,7 +6,7 @@ export default {
   name: 'info',
   alias: ['botinfo', 'estado'],
   category: 'main',
-  desc: 'Muestra la información y el estado de CUERVO GÉMINIS BOT 🌑 (Cuervo Géminis)',
+  desc: 'Muestra la información y el estado de CUERVO GÉMINIS BOT ♊ (Cuervo Géminis)',
   usage: 'info',
   cooldown: 3,
   async run(m, { conn, prefix, db }) {
@@ -20,7 +20,7 @@ export default {
       `┃  ⚡ v${config.version}`,
       `╰${'═'.repeat(24)}╯`,
       '',
-      `👤 *Cuenta*     : ${user.name || 'CUERVO GÉMINIS BOT 🌑'}`,
+      `👤 *Cuenta*     : ${user.name || 'CUERVO GÉMINIS BOT ♊'}`,
       '🐦‍⬛ *Mundo*      : Cuervo Géminis',
       `📱 *Número*     : +${number || '-'}`,
       `📦 *Comandos*   : ${getVisiblePlugins().length}`,

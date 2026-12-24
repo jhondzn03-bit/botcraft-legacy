@@ -139,7 +139,7 @@ export default {
     if (!question) {
       return m.reply(
         [
-          '🔮 *TAROT DE CUERVO GÉMINIS* 🌑',
+          '🔮 *TAROT DE CUERVO GÉMINIS* ♊',
           '',
           'Escribe tu pregunta o tu fecha de nacimiento.',
           `Ejemplo: *${p}tarot ¿qué me espera en el amor? Nací el 4 de junio*`
@@ -150,7 +150,7 @@ export default {
     const sign = signFromText(question)
     const cards = drawCards(3)
     const lines = [
-      `🔮 *${config.botName} · TAROT* 🌑`,
+      `🔮 *${config.botName} · TAROT* ♊`,
       '',
       `❓ ${question}`,
       ''

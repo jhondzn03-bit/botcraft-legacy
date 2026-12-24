@@ -15,7 +15,7 @@ export default {
     const online = subs.filter((sub) => sub.connected).length
     const lines = [
       '╭─ ୨୧ 𝐄𝐱𝐭𝐫𝐚𝐬 ‹𝟹  ─ ─ ╮',
-      `│˚.🌑 Nombre: ${config.botName}`,
+      `│˚.♊ Nombre: ${config.botName}`,
       `│˚.📦 Versión: ${config.version}`,
       `│˚.👑 Owner: ${config.owners[0]?.name || 'Owner'} (${config.owners[0]?.number || '-'})`,
       `│˚.🤖 Subbots: ${subs.length} (${online} en línea)`,

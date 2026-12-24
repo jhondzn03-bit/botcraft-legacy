@@ -10,7 +10,7 @@ export default {
   async run(m) {
     const premiums = (config.premiums || []).map((value) => String(value).replace(/\D/g, ''))
     if (!premiums.length) {
-      return m.reply(`💎 *PREMIUM*\\n\\n🌑 Aún no hay usuarios premium en ${config.botName}. ¡Sé el primero! 🐦‍⬛`)
+      return m.reply(`💎 *PREMIUM*\\n\\n♊ Aún no hay usuarios premium en ${config.botName}. ¡Sé el primero! 🐦‍⬛`)
     }
     const lines = premiums.map((number) => `▢ +${number}`)
     return m.reply(
@@ -19,7 +19,7 @@ export default {
         '',
         ...lines,
         '',
-        `🌑 Total: ${premiums.length} usuario${premiums.length === 1 ? '' : 's'} premium`,
+        `♊ Total: ${premiums.length} usuario${premiums.length === 1 ? '' : 's'} premium`,
         '',
         `— ${config.botName} 🐦‍⬛`
       ].join('\\n')

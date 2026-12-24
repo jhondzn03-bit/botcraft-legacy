@@ -8,7 +8,7 @@ export default {
   alias: ['setfoto', 'fotobot', 'setprofilepic'],
   category: 'owner',
   owner: true,
-  desc: 'Cambia la foto de perfil del bot (por defecto: imagen de Cuervo Géminis 🌑)',
+  desc: 'Cambia la foto de perfil del bot (por defecto: imagen de Cuervo Géminis ♊)',
   usage: 'setpfp | setpfp (responde a una imagen) | setpfp <enlace>',
   cooldown: 8,
   async run(m, { conn, text, db }) {
@@ -49,7 +49,7 @@ export default {
         db.data.settings.pfpVersion = PFP_VERSION
         db.scheduleSave?.()
       }
-      return m.reply(`✅ Foto de perfil actualizada con la temática de Cuervo Géminis 🌑`)
+      return m.reply(`✅ Foto de perfil actualizada con la temática de Cuervo Géminis ♊`)
     } catch (error) {
       return m.reply(`❌ No pude cambiar la foto de perfil.\nMotivo: ${error?.message || 'sin respuesta'}`)
     }
