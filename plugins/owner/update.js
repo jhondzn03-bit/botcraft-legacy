@@ -148,7 +148,24 @@ export default {
 
       const fetch = await git(['fetch', 'origin', 'main'], 90000)
       if (!fetch.ok) {
-        return m.reply(`❌ No pude consultar GitHub:\n\n${short(fetch.stderr || fetch.message)}`)
+        // Si el repositorio git local está dañado o sin red, caer a la
+        // sincronización por ZIP desde GitHub.
+        const sync = await syncFromZip()
+        if (!sync.ok) {
+          return m.reply(`❌ No pude consultar GitHub:\n\n${short(fetch.stderr || fetch.message)}`)
+        }
+        if (!sync.files.length) {
+          return m.reply(`✅ *${config.botName}* ya está en la última versión.`)
+        }
+        const pkgChanged = sync.files.includes('package.json') || sync.files.includes('package-lock.json')
+        await applyDeps(m, pkgChanged)
+        return finish(m, db, {
+          branch: BRANCH,
+          before: '—',
+          after: 'GitHub main',
+          files: sync.files.length,
+          commits: []
+        })
       }
 
       const remote = await git(['rev-parse', 'origin/main'])

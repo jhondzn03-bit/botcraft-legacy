@@ -1,6 +1,9 @@
 import fs from 'fs-extra'
 import path from 'path'
 import { pathToFileURL } from 'url'
+import { jidDecode, jidNormalizedUser } from 'yo-soy-yo-baileys'
+import { fileTypeFromBuffer } from 'file-type'
+import { toAudio } from '../../vendor/senku-bot/lib/converter.js'
 import { commands as registeredCommands } from '../../lib/plugins.js'
 import config from '../../config.js'
 
@@ -139,6 +142,131 @@ try {
   global.plugins = obj
 } catch {}
 
+// Compatibilidad SENKU: añade a `conn` los métodos que los plugins portados
+// esperan (decodeJid, getName, reply, getFile, sendFile, chats, user.jid).
+const patchConn = (conn) => {
+  if (!conn || typeof conn !== 'object') return conn
+  if (!conn.chats || typeof conn.chats !== 'object') conn.chats = {}
+  if (conn.user && !conn.user.jid && conn.user.id) conn.user.jid = conn.user.id
+  if (typeof conn.decodeJid !== 'function') {
+    conn.decodeJid = (jid) => {
+      if (!jid) return ''
+      if (typeof jid === 'object') {
+        jid = jid._serialized || jid.id || (jid.user && jid.server ? `${jid.user}@${jid.server}` : '')
+      }
+      if (typeof jid !== 'string') return ''
+      if (/:\d+@/gi.test(jid)) {
+        try {
+          const decode = jidDecode(jid) || {}
+          return (decode.user && decode.server) ? `${decode.user}@${decode.server}` : jidNormalizedUser(jid)
+        } catch {
+          return jidNormalizedUser(jid)
+        }
+      }
+      try { return jidNormalizedUser(jid) } catch { return jid }
+    }
+  }
+  if (typeof conn.getName !== 'function') {
+    conn.getName = (jid, withoutContact = false) => {
+      try {
+        if (!jid || typeof jid !== 'string' || jid.includes('No SenderKeyRecord')) return ''
+        const id = conn.decodeJid(jid)
+        if (typeof id === 'string' && id.endsWith('@g.us')) {
+          return new Promise(async (resolve) => {
+            try {
+              let v = (conn.chats && conn.chats[id]) || {}
+              if (!(v.name || v.subject)) {
+                try { v = await conn.groupMetadata(id).catch(() => ({})) } catch { v = v || {} }
+              }
+              resolve(v.name || v.subject || '')
+            } catch { resolve('') }
+          })
+        }
+        const v =
+          id === '0@s.whatsapp.net' ? { jid: id, vname: 'WhatsApp' } :
+          (conn.user && (id === conn.user.id || id === conn.user.jid)) ? conn.user :
+          (conn.chats && conn.chats[id]) || {}
+        return (withoutContact ? '' : v.name) || v.subject || v.vname || v.notify || v.verifiedName || ''
+      } catch { return '' }
+    }
+  }
+  if (typeof conn.reply !== 'function') {
+    conn.reply = async (jid, text, quoted, options = {}) => {
+      try {
+        return await conn.sendMessage(jid, { text }, { quoted, ...options })
+      } catch (e) {
+        return await conn.sendMessage(jid, { text }).catch(() => {})
+      }
+    }
+  }
+  if (typeof conn.getFile !== 'function') {
+    conn.getFile = async (PATH, saveToFile = false) => {
+      let res
+      let filename
+      const data = Buffer.isBuffer(PATH)
+        ? PATH
+        : PATH instanceof ArrayBuffer
+          ? Buffer.from(PATH)
+          : /^data:.*?\/.*?;base64,/i.test(PATH)
+            ? Buffer.from(String(PATH).split(',')[1], 'base64')
+            : /^https?:\/\//.test(PATH)
+              ? await (async () => { res = await fetch(PATH); return Buffer.from(await res.arrayBuffer()) })()
+              : (fs.existsSync ? (fs.existsSync(PATH) ? ((filename = PATH), fs.readFileSync(PATH)) : null) : null)
+      if (!Buffer.isBuffer(data)) throw new TypeError('Result is not a buffer')
+      const type = (await fileTypeFromBuffer(data)) || { mime: 'application/octet-stream', ext: 'bin' }
+      if (data && saveToFile && !filename) {
+        filename = path.join(process.cwd(), 'tmp', `${Date.now()}.${type.ext}`)
+        await fs.ensureDir(path.dirname(filename))
+        await fs.writeFile(filename, data)
+      }
+      return { res, filename, ...type, data, deleteFile() { return filename && fs.unlink(filename).catch(() => {}) } }
+    }
+  }
+  if (typeof conn.sendFile !== 'function') {
+    conn.sendFile = async (jid, pathInput, filename = '', caption = '', quoted, ptt = false, options = {}) => {
+      try {
+        const type = await conn.getFile(pathInput, true)
+        let { res, data: file, filename: pathFile } = type
+        const opt = {}
+        if (quoted) opt.quoted = quoted
+        if (!type) options.asDocument = true
+        let mtype = ''
+        let mimetype = options.mimetype || type.mime
+        let convert
+        if (/webp/.test(type.mime) || (/image/.test(type.mime) && options.asSticker)) mtype = 'sticker'
+        else if (/image/.test(type.mime) || (/webp/.test(type.mime) && options.asImage)) mtype = 'image'
+        else if (/video/.test(type.mime)) mtype = 'video'
+        else if (/audio/.test(type.mime)) {
+          try {
+            const conv = await toAudio(file, type.ext)
+            file = conv.data
+            pathFile = conv.filename
+            mtype = 'audio'
+            mimetype = options.mimetype || 'audio/mpeg; codecs=opus'
+          } catch { mtype = 'document' }
+        } else mtype = 'document'
+        if (options.asDocument) mtype = 'document'
+        delete options.asSticker; delete options.asLocation; delete options.asVideo; delete options.asDocument; delete options.asImage
+        const message = { ...options, caption, ptt, [mtype]: { url: pathFile }, mimetype, fileName: filename || (pathFile ? String(pathFile).split('/').pop() : '') }
+        let m
+        try { m = await conn.sendMessage(jid, message, { ...opt, ...options }) }
+        catch (e) { console.error(e); m = null }
+        finally {
+          if (!m) {
+            try { m = await conn.sendMessage(jid, { ...message, [mtype]: file }, { ...opt, ...options }) } catch { m = null }
+          }
+          file = null
+          return m
+        }
+      } catch (e) {
+        console.error(e)
+        return null
+      }
+    }
+  }
+  return conn
+}
+
 const findEntry = (cmdKey) => {
   const lower = String(cmdKey || '').toLowerCase().trim()
   // exact map
@@ -227,7 +355,9 @@ export default {
     }
     // Set global.conn for SENKU handlers that reference it
     if (senkuContext.conn) {
+      senkuContext.conn = patchConn(senkuContext.conn)
       global.conn = senkuContext.conn
+      context.conn = senkuContext.conn
       // SENKU usa conn.user.jid; esta librería usa conn.user.id.
       if (senkuContext.conn.user && !senkuContext.conn.user.jid && senkuContext.conn.user.id) {
         senkuContext.conn.user.jid = senkuContext.conn.user.id
