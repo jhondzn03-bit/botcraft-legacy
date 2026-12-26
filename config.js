@@ -75,7 +75,9 @@ const config = {
     // La identidad de marca vive en los menús, no en el fingerprint del cliente.
     browser: ['Ubuntu', 'Chrome', '22.04.4'],
     markOnlineOnConnect: true,
-    syncFullHistory: false,
+    // true = WhatsApp envía el historial completo al vincular; así se cargan
+    // todos los chats y mensajes (necesario para leer/marcar todo).
+    syncFullHistory: env.SYNC_FULL_HISTORY !== '0',
     reconnectDelayMs: Number(env.RECONNECT_DELAY_MS || 4000),
     maxReconnectAttempts: Number(env.MAX_RECONNECT_ATTEMPTS || 40),
     connectTimeoutMs: Number(env.CONNECT_TIMEOUT_MS || 300000),

@@ -735,6 +735,22 @@ export const connect = async () => {
       )
       if (pairingPanel) pairingPanel.setState({ code: null, generatedAt: 0, message: 'rate-limited' })
     })
+    if (!sock.chats) sock.chats = {}
+    // Carga todos los chats que WhatsApp envía (historial) para que .leertodo
+    // y las listas de chats incluyan privados, no solo grupos.
+    sock.ev.on('chats.set', ({ chats } = {}) => {
+      for (const c of Array.isArray(chats) ? chats : chats ? [chats] : []) {
+        if (!c?.id || c.id === 'status@broadcast') continue
+        sock.chats[c.id] = { ...(sock.chats[c.id] || {}), ...c, isChats: true }
+      }
+    })
+    sock.ev.on('chats.upsert', (payload) => {
+      const list = Array.isArray(payload) ? payload : payload ? [payload] : []
+      for (const c of list) {
+        if (!c?.id || c.id === 'status@broadcast') continue
+        sock.chats[c.id] = { ...(sock.chats[c.id] || {}), ...c, isChats: true }
+      }
+    })
     sock.ev.on('messages.upsert', (upsert) => {
       // Cualquier mensaje entrante demuestra que el socket sigue vivo.
       lastPongAt = Date.now()
