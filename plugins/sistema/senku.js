@@ -16,6 +16,8 @@ global.botname = config.botName || 'SENKU-BOT'
 global.botNumber = config.botNumber || ''
 global.owner = (config.owners || []).map((o) => String(o.number || o).replace(/\D/g, ''))
 global.prefix = new RegExp('^[#!./-]')
+// Algunos plugins viejos de SENKU usan esta variable global (adorno del canal).
+if (typeof global.rcanal === 'undefined') global.rcanal = null
 global.conn = global.conn || null
 global.conns = global.conns || []
 global.api = global.api || 'free_key'
@@ -30,7 +32,8 @@ const BOT_OWNED_COMMANDS = new Set([
   'update', 'actualizar', 'fix',
   'code', 'codigo', 'código', 'pairing', 'subcode', 'vincular',
   'qr', 'addsub', 'subbot', 'subadd', 'nuevosub', 'delsub', 'subdel', 'delsubbot',
-  'subbots', 'sublist', 'subinfo', 'subpausa', 'subname', 'reloadsubbots'
+  'subbots', 'sublist', 'subinfo', 'subpausa', 'subname', 'reloadsubbots',
+  's', 'sticker', 'stiker'
 ])
 
 const commandMap = new Map() // lowercase command -> handler function
