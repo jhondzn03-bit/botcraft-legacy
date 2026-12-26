@@ -138,7 +138,7 @@ const main = async () => {
   )
 
   group('Identidad y propietario')
-  check('El nombre es CUERVO GÉMINIS BOT', config.botName === 'CUERVO GÉMINIS BOT', config.botName)
+  check('El nombre es CUERVO GÉMINIS BOT 🐦‍⬛♊', config.botName === 'CUERVO GÉMINIS BOT 🐦‍⬛♊', config.botName)
   check(
     'El propietario 50375638328 está configurado',
     config.owners.some((owner) => owner.number === '50375638328')
@@ -989,13 +989,13 @@ const main = async () => {
     toolsCategory.commands.every((plugin) => toolsPage.includes(`.${plugin.name}`)) &&
       !toolsPage.includes('.sorteo')
   )
-  check('La página lista los comandos con la flecha ➺', toolsPage.includes('🍍 ➺ .') || toolsPage.includes('🧰 ➺ .'))
+  check('La página lista los comandos con la flecha ➺', toolsPage.includes(`${toolsCategory.emoji} ➺ .`))
   check('La página muestra la cantidad', toolsPage.includes(`*${toolsCategory.commands.length}* 𝐜𝐨𝐦𝐚𝐧𝐝𝐨𝐬`))
 
   const ownerCategory = findCategory(menuVisible, 'owner')
   const ownerPage = buildOwnerPage({ category: ownerCategory, prefix: '.', isOwner: true })
   check('El menú owner tiene su encabezado', ownerPage.includes('𝗠𝗘𝗡𝗨 𝗢𝗪𝗡𝗘𝗥'))
-  check('El menú owner muestra versión, estado y acceso', ownerPage.includes('Versión') && ownerPage.includes('Estado: 🟢 Abierto') && ownerPage.includes('Acceso: owner ✅'))
+  check('El menú owner muestra versión, estado y acceso', ownerPage.includes('Versión') && ownerPage.includes('Estado: ⚫ Abierto') && ownerPage.includes('Acceso: owner ✅'))
   check(
     'El menú owner lista exactamente los comandos de owner',
     ownerCategory.commands.every((plugin) => ownerPage.includes(`#${plugin.name}`)) &&

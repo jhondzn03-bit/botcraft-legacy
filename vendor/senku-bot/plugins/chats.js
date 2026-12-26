@@ -27,19 +27,19 @@ let handler = async (m, { conn }) => {
 
     // 🧠 Frase científica
     const frases = [
-      '“La ciencia es el camino hacia la verdad.”',
-      '“10 mil millones por ciento de precisión.”',
-      '“Incluso la piedra puede aprender con ciencia.”',
-      '“Un solo experimento puede cambiar el mundo.”'
+      '“Cuervo Géminis: precisión y velocidad.”',
+      '“Cada grupo, una nueva conexión.”',
+      '“La constancia abre todas las puertas.”',
+      '“Inteligencia y estrategia en cada mensaje.”'
     ]
     const frase = frases[Math.floor(Math.random() * frases.length)]
 
     // 🔭 Encabezado
     let mensaje = [
-      `${d1}${d2}${d3} *LABORATORIO DE SENKU – REGISTRO DE GRUPOS* ${d4}${d5}${d6}\n`,
-      `🧠 Total de grupos: *${groupIds.length}*`,
-      `💬 Frase: _${frase}_`,
-      `\n${d7} Analizando estructuras sociales... ${d8}\n`
+      `${d1}${d2}${d3} *CUERVO GÉMINIS – REGISTRO DE GRUPOS* 🐦‍⬛♊ ${d4}${d5}${d6}\n`,
+      `🖤 Total de grupos: *${groupIds.length}*`,
+      `♊ Frase: _${frase}_`,
+      `\n${d7} Explorando los grupos... ${d8}\n`
     ].join('\n')
 
     // 🧬 Listar cada grupo

@@ -26,14 +26,14 @@ const ownerNumbers = [
 
 const config = {
   // ─── Identidad ────────────────────────────────────────────────
-  botName: env.BOT_NAME || 'CUERVO GÉMINIS BOT',
-  shortName: 'CUERVO GÉMINIS',
+  botName: env.BOT_NAME || 'CUERVO GÉMINIS BOT 🐦‍⬛♊',
+  shortName: 'CUERVO GÉMINIS 🐦‍⬛♊',
   version: '1.0.0',
-  author: 'Cuervo Géminis',
-  description: '🐦‍⬛♊♊♊ Bot de WhatsApp de Cuervo Géminis con vinculación por Pairing Code y academia para crear tu bot',
+  author: 'Cuervo Géminis 🐦‍⬛♊',
+  description: '🐦‍⬛♊ Bot de WhatsApp de Cuervo Géminis con vinculación por Pairing Code y academia para crear tu bot',
   headerEmoji: env.BOT_EMOJI || '🐦‍⬛',
-  // Emoji de la marca del bot (menú, cajas, SPAM SPARKY). Se cambia con .setemojibot.
-  botEmoji: env.BOT_EMOJI || '🐦‍⬛',
+  // Emoji de la marca del bot (menú, cajas, CUERVO SPAM). Se cambia con .setemojibot.
+  botEmoji: env.BOT_EMOJI || '♊',
   // Nombre de SPAM SPARKY. Se cambia con .setspamname.
   spamName: env.SPAM_NAME || 'CUERVO SPAM',
 
@@ -235,7 +235,7 @@ const config = {
 
   // ─── Menú ─────────────────────────────────────────────────────
   menu: {
-    footer: 'Cuervo Géminis 🐦‍⬛',
+    footer: '🐦‍⬛ Cuervo Géminis ♊ 🖤',
     // Enlace opcional del banner. Vacío = solo se envía la imagen, sin enlace.
     bannerUrl: env.BANNER_URL || '',
     // Botones reales (nativeFlow). Se puede desactivar con MENU_BUTTONS=0.

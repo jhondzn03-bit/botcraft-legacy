@@ -15,18 +15,18 @@ let handler = async (m, { conn, text }) => {
   const [d1, d2, d3, d4, d5, d6, d7, d8] = deco
 
   const frases = [
-    '“La ciencia avanza incluso cuando dormimos.”',
-    '“10 mil millones por ciento de eficiencia.”',
-    '“El progreso no espera a los perezosos.”',
+    '“Cuervo Géminis siempre en movimiento.”',
+    '“Precisión al cien por ciento.”',
+    '“Cada mejora nos hace más fuertes.”',
     '“Cada actualización es un paso hacia la perfección.”'
   ]
   const frase = frases[Math.floor(Math.random() * frases.length)]
 
   const inicio = [
-    `${d1}${d2}${d3} *LABORATORIO DE SENKU – ACTUALIZACIÓN EN CURSO* ${d4}${d5}${d6}`,
-    `${d7} Iniciando protocolo científico... ${d8}`,
-    `⚙️ ${frase}`,
-    `\n🧩 Ejecutando comando *git pull*...\n`
+    `${d1}${d2}${d3} *CUERVO GÉMINIS – ACTUALIZACIÓN EN CURSO* 🐦‍⬛♊ ${d4}${d5}${d6}`,
+    `${d7} Iniciando actualización... ${d8}`,
+    `🖤 ${frase}`,
+    `\n♊ Ejecutando comando *git pull*...\n`
   ].join('\n')
 
   await conn.reply(m.chat, inicio, m)
@@ -38,9 +38,9 @@ let handler = async (m, { conn, text }) => {
 
     const exito = [
       `${d1}${d2}${d3} *ACTUALIZACIÓN COMPLETADA CON ÉXITO* ${d4}${d5}${d6}`,
-      `🧠 Los cambios fueron integrados al sistema.`,
-      `📡 Resultado científico:\n\n\`\`\`${salida}\`\`\``,
-      `${d7} Sistema estable al 10 mil millones por ciento. ${d8}`
+      `🖤 Los cambios fueron integrados al sistema.`,
+      `⚫ Resultado:\n\n\`\`\`${salida}\`\`\``,
+      `${d7} Sistema estable al cien por ciento. ${d8}`
     ].join('\n')
 
     await conn.reply(m.chat, exito, m)

@@ -78,26 +78,26 @@ const handler = async (m, { conn, participants, usedPrefix }) => {
               ? convertirMsADiasHorasMinutosSegundos(Date.now() - (subSock?.uptime || Date.now()))
               : "Activo desde ahora"
           const mention = bot.replace(/[^0-9]/g, "")
-          return `⚗️ @${mention}\n   🧩 Rol: ${isMainBot ? "Bot Principal" : "Sub-Bot"}\n   ⏱️ Activo: ${uptime}`
+          return `🖤 @${mention}\n   ♊ Rol: ${isMainBot ? "Bot Principal" : "Sub-Bot"}\n   🌑 Activo: ${uptime}`
         }).join("\n\n")
       : "❌ No hay bots activos en este grupo."
 
     // texto limpio: sin saltos extraños ni espacios al inicio/final
     const message = [
-      "〔 ⚗️ LABORATORIO DE SENKU ⚗️ 〕",
-      "│ 🧠 Estado del experimento: ESTABLE",
+      "〔 🖤 CUERVO GÉMINIS 🐦‍⬛♊ 〕",
+      "│ ⚫ Estado: CONECTADO",
       "",
-      `│ 🔹 Bot Principal: 1`,
-      `│ 🔸 Sub-Bots: ${Math.max(0, allBots.length - 1)}`,
-      `│ 🔬 Bots en este grupo: ${groupBots.length}`,
+      `│ ♟️ Bot Principal: 1`,
+      `│ 🐈‍⬛ Sub-Bots: ${Math.max(0, allBots.length - 1)}`,
+      `│ 🕶️ Bots en este grupo: ${groupBots.length}`,
       "╰━━━━━━━━━━━━━━━━━━━━━━━━━━━╯",
       "",
       botsGroupText,
       "",
       "━━━━━━━━━━━━━━━━━━━━━━",
-      "🧪 “Con 10 mil millones de % de determinación,",
-      "la ciencia siempre prevalecerá.”",
-      "– Senku Ishigami 🧠"
+      "🖤 “Con inteligencia y constancia,",
+      "Cuervo Géminis siempre responde.”",
+      "– Cuervo Géminis 🐦‍⬛♊"
     ].join("\n")
 
     // crear contacto falso con la imagen que tú configures

@@ -629,16 +629,16 @@ export const groupText = ({ chat, action, participant, groupName, groupSize, bot
       `┃  ${config.headerEmoji}  *${botName}*`,
       `╰${'═'.repeat(22)}╯`,
       ``,
-      `👋 ¡Bienvenido/a ${mention}!`,
+      `🖤 ¡Bienvenido/a ${mention}! 🐦‍⬛♊`,
       ``,
-      `🏷️ Grupo    : *${groupName || 'Grupo'}*`,
-      `👥 Miembros : *${groupSize || 1}*`,
-      `📅 Fecha    : ${new Date().toLocaleDateString('es-ES')}`,
+      `♠️ Grupo    : *${groupName || 'Grupo'}*`,
+      `🐈‍⬛ Miembros : *${groupSize || 1}*`,
+      `🗓️ Fecha    : ${new Date().toLocaleDateString('es-ES')}`,
       ``,
       `🐦‍⬛ Academia : *${config.prefix[0]}clase 1* · curso para crear tu bot en Cuervo Géminis`,
-      `🧰 Comandos : *${config.prefix[0]}menucat*`,
+      `🖤 Comandos : *${config.prefix[0]}menucat*`,
       ``,
-      `ℹ️ Lee las reglas del grupo y pasa por el taller.`,
+      `⚫ Lee las reglas del grupo y pasa por el taller.`,
       ``,
       `— ${botName}`
     ].join('\n')
@@ -648,8 +648,8 @@ export const groupText = ({ chat, action, participant, groupName, groupSize, bot
     `┃  ${config.headerEmoji}  *${botName}*`,
     `╰${'═'.repeat(22)}╯`,
     ``,
-    `👋 ${mention} ha salido del grupo.`,
-    `👥 Miembros restantes: *${groupSize || 0}*`,
+    `🖤 ${mention} ha salido del grupo.`,
+    `🐈‍⬛ Miembros restantes: *${groupSize || 0}*`,
     ``,
     `— ${botName}`
   ].join('\n')

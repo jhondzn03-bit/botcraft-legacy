@@ -4,19 +4,19 @@ import { delay } from 'yo-soy-yo-baileys'
 let handler = async (m, { conn }) => {
   try {
     let buttons = [
-      { buttonId: '.gp1', buttonText: { displayText: '🔓 Abrir Grupo ' }, type: 1 },
-      { buttonId: '.gp0', buttonText: { displayText: '🔒 Cerrar Grupo ' }, type: 1 }
+      { buttonId: '.gp1', buttonText: { displayText: '♊ Abrir Grupo' }, type: 1 },
+      { buttonId: '.gp0', buttonText: { displayText: '🖤 Cerrar Grupo' }, type: 1 }
     ]
 
     // 🧩 Borde seguro: corto y consistente (mismo patrón a ambos lados)
-    const LEFT = "🔬🧪⚗️";   // borde izquierdo (puedes cambiar los 3 emojis por otros)
-    const RIGHT = "🔔❄️🌟";  // borde derecho (idem)
+    const LEFT = "🖤🐦‍⬛♊";   // borde izquierdo
+    const RIGHT = "♊🐦‍⬛🖤";  // borde derecho
 
-    // ✅ Construimos líneas y las decoramos con el borde de forma segura
+    // Construimos líneas y las decoramos con el borde de forma segura
     const lines = [
       `${LEFT}   CONTROL DEL GRUPO ${RIGHT}`,
-      `${LEFT}  ➤ 🔓 Abrir Grupo: Todos pueden enviar mensajes. ${RIGHT}`,
-      `${LEFT}  ➤ 🔒 Cerrar Grupo: Solo admins pueden enviar.   ${RIGHT}`,
+      `${LEFT}  ➤ ♊ Abrir Grupo: Todos pueden enviar mensajes. ${RIGHT}`,
+      `${LEFT}  ➤ 🖤 Cerrar Grupo: Solo admins pueden enviar.   ${RIGHT}`,
       `${LEFT}  ¡Administra tu grupo!   ${RIGHT}`
     ]
 
@@ -40,7 +40,7 @@ let handler = async (m, { conn }) => {
 
   } catch (e) {
     console.error(e)
-    m.reply('💥 Error en el panel.')
+    m.reply('🖤 Error en el panel.')
   }
 }
 

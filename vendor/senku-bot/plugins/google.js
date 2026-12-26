@@ -7,16 +7,16 @@ const SEARCH_API_KEY = 'yVoHmx96Dt8hJqtqyDxfRqYG'
 
 let handler = async (m, { conn, text, usedPrefix }) => {
   if (!text)
-    return m.reply(`🧪 *Eureka!* Necesito saber qué deseas buscar en Google.\n\nEjemplo:\n> ${usedPrefix}google historia del fuego`)
+    return m.reply(`🖤 *Eureka!* Necesito saber qué deseas buscar en Google.\n\nEjemplo:\n> ${usedPrefix}google historia del fuego`)
 
-  await m.react('🔍')
+  await m.react('🖤')
 
   const endpoint = `https://www.searchapi.io/api/v1/search?engine=google&q=${encodeURIComponent(text)}&api_key=${SEARCH_API_KEY}`
   let data = null
   let intento = 0
   const maxIntentos = 3
 
-  await m.reply(`🧬 *Analizando la red mundial de datos...*\n\n🌐 Consultando Google a través del laboratorio de Senku.\n> “Cada bit de información es una molécula de conocimiento.” ⚗️`)
+  await m.reply(`🖤 *Analizando la red mundial de datos...* ♊\n\n🌑 Consultando Google con Cuervo Géminis 🐦‍⬛.\n> “Cada bit de información es una molécula de conocimiento.” ♊`)
 
   while (intento < maxIntentos && !data) {
     try {

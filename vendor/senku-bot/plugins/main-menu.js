@@ -2,17 +2,18 @@ import moment from "moment-timezone"
 import fetch from "node-fetch"
 import { prepareWAMessageMedia, generateWAMessageFromContent } from "yo-soy-yo-baileys"
 
-//  Bordes aleatorios
-const christmasBorders = [
-  "🌌🔭🧪🔬👨‍🔬👩‍🔬",
-  "🌌⚛️🧪⚗️🔬🔭",
-  "⚛️⚗️🧪🔬🌌⚛️",
-  "👨‍🔬🔭⚛️🔬⚗️👩‍🔬",
-  "🧪⚗️🔬👨‍🔬👩‍🔬⚛️🔭"
+// Bordes aleatorios negros de Cuervo Géminis
+const blackBorders = [
+  "🖤🐦‍⬛♊🌑🕶️",
+  "🐦‍⬛♊🖤🐈‍⬛🌑",
+  "♊🖤🌑🦇🐦‍⬛",
+  "🕶️🐦‍⬛🖤♊⚫",
+  "🐈‍⬛🖤♊🐦‍⬛🦇",
+  "⚫🖤🐦‍⬛♊🕷️"
 ]
 
 function randomBorder() {
-  return christmasBorders[Math.floor(Math.random() * christmasBorders.length)]
+  return blackBorders[Math.floor(Math.random() * blackBorders.length)]
 }
 
 // Genera un contacto falso con miniatura
@@ -22,7 +23,7 @@ async function makeFkontak() {
     const thumb = Buffer.from(await res.arrayBuffer())
     return {
       key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
-      message: { locationMessage: { name: 'Cuervo Géminis', jpegThumbnail: thumb } },
+      message: { locationMessage: { name: 'Cuervo Géminis 🐦‍⬛♊', jpegThumbnail: thumb } },
       participant: '0@s.whatsapp.net'
     }
   } catch {
@@ -32,7 +33,7 @@ async function makeFkontak() {
 
 let handler = async (m, { conn, args, command }) => {
   try {
-    global.namecanal = 'CUERVO GÉMINIS BOT'
+    global.namecanal = 'CUERVO GÉMINIS BOT 🐦‍⬛♊'
     global.canal = 'https://whatsapp.com/channel/0029Vb96OL1AjPXTNXiTxT47'
     global.idcanal = '120363399729727124@newsletter'
 
@@ -68,10 +69,10 @@ let handler = async (m, { conn, args, command }) => {
         .map(cmd => ` *${cmd}*`)
         .join('\n')
 
-      let text = `${randomBorder()}\n *CUERVO GÉMINIS BOT* 🎅🏻\n${randomBorder()}
+      let text = `${randomBorder()}\n *${global.botname || 'CUERVO GÉMINIS BOT 🐦‍⬛♊'}*\n${randomBorder()}
 
-🧪 *Categoría:* ${args[0]}
-❄️ *Comandos disponibles:*
+🖤 *Categoría:* ${args[0]}
+♊ *Comandos disponibles:*
 
 ${comandos || 'No hay comandos en esta categoría.'}
 
@@ -88,25 +89,25 @@ ${randomBorder()}`
     let s = Math.floor(uptimeSec % 60)
     let uptimeStr = `${h}h ${mnt}m ${s}s`
 
-    let botName = global.botname || "CUERVO GÉMINIS BOT"
+    let botName = global.botname || "CUERVO GÉMINIS BOT 🐦‍⬛♊"
     let rolBot = conn.user.jid === global.conn.user.jid
-      ? "🤖 𝔅𝔬𝔱 𝔓𝔯𝔦𝔫𝔠𝔦𝔭𝔞𝔩"
-      : "🤖 𝒮𝓊𝒷 𝐵𝑜𝓉"
+      ? "🐦‍⬛ 𝔅𝔬𝔱 𝔓𝔯𝔦𝔫𝔠𝔦𝔭𝔞𝔩"
+      : "🐈‍⬛ 𝒮𝓊𝒷 𝐵𝑜𝓉"
 
-    // 🎄 CABECERA NAVIDEÑA
+    // CABECERA NEGRA DE CUERVO GÉMINIS
     const border = randomBorder()
     const headerText = `${border}
-*CUERVO GÉMINIS BOT* 
+*CUERVO GÉMINIS BOT 🐦‍⬛♊*
 ${border}
 
-✨ *Bot:* ${botName}
-🔧 *Rol:* ${rolBot}
-⏱️ *Uptime:* ${uptimeStr}
-🕒 *Hora:* ${moment.tz('America/Bogota').format('HH:mm:ss')}
-📅 *Fecha:* ${moment.tz('America/Bogota').format('DD/MM/YYYY')}
+🖤 *Bot:* ${botName}
+♊ *Rol:* ${rolBot}
+🌑 *Uptime:* ${uptimeStr}
+🕶️ *Hora:* ${moment.tz('America/Bogota').format('HH:mm:ss')}
+🗓️ *Fecha:* ${moment.tz('America/Bogota').format('DD/MM/YYYY')}
 
-📢 *Canal:* ${global.namecanal}
-🔗 ${global.canal}
+⚫ *Canal:* ${global.namecanal}
+⛓️ ${global.canal}
 ${border}`
 
     // VIDEO
@@ -117,14 +118,14 @@ ${border}`
 
     // 📂 Lista de categorías
     const rows = Object.keys(categories).map(cat => ({
-      title: `🎄 ${cat}`,
-      description: `Comandos navideños de ${cat}`,
+      title: `🖤 ${cat}`,
+      description: `Comandos de ${cat} en Cuervo Géminis`,
       id: `.menu ${cat}`
     }))
 
     const interactiveMessage = {
       body: { text: `${headerText}\n\n *Elige una categoría para continuar:*` },
-      footer: { text: "❄️ CUERVO GÉMINIS BOT 🌟" },
+      footer: { text: "🖤 CUERVO GÉMINIS BOT 🐦‍⬛♊" },
       header: {
         title: " MENÚ PRINCIPAL",
         hasMediaAttachment: true,
@@ -153,7 +154,7 @@ ${border}`
     await conn.relayMessage(m.chat, msgSend.message, { messageId: msgSend.key.id })
   } catch (e) {
     console.error(e)
-    m.reply("💥❄️ Error.")
+    m.reply("🖤 Error.")
   }
 }
 

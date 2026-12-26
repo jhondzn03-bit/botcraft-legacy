@@ -13,7 +13,7 @@ export default {
     const card = await statusCard()
     const thumb = card?.message?.locationMessage?.jpegThumbnail
     const text = [
-      '🧪 *Prueba de tarjeta y botones*',
+      '🖤 *Prueba de tarjeta y botones* 🐦‍⬛♊',
       '',
       `Tarjeta: *WhatsApp business • Estado*`,
       `Miniatura: *${thumb ? `${Buffer.byteLength(thumb)} bytes` : 'sin miniatura (se usó el texto)'}*`,
@@ -24,8 +24,8 @@ export default {
       text,
       footer: `${config.botName} · prueba de tarjeta`,
       buttons: [
-        { text: '↩ Menú', id: 'menu' },
-        { text: '📊 Estado spam', id: 'spam estado' }
+        { text: '🖤 Menú', id: 'menu' },
+        { text: '♊ Estado spam', id: 'spam estado' }
       ]
     })
     if (!sent) {

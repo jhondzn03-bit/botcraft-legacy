@@ -23,18 +23,18 @@ let handler = async function (m, { conn, groupMetadata }) {
   const [d1, d2, d3, d4, d5, d6, d7, d8] = deco
 
   const frasesSenku = [
-    '“La ciencia es la herramienta más poderosa del ser humano.”',
-    '“¡10 mil millones por ciento de éxito!”',
-    '“Incluso en piedra... el conocimiento no muere.”',
-    '“Un solo experimento puede cambiar el mundo.”',
-    '“¡La ciencia avanza con explosiones!”'
+    '“Cuervo Géminis nunca falla.”',
+    '“¡Precisión al cien por ciento!”',
+    '“La constancia siempre gana.”',
+    '“Cada miembro cuenta en el grupo.”',
+    '“¡Inteligencia y estrategia en acción!”'
   ]
   const frase = frasesSenku[Math.floor(Math.random() * frasesSenku.length)]
 
   const encabezado = [
-    `${d1}${d2}${d3} *LABORATORIO DE SENKU* ${d4}${d5}${d6}`,
-    `🧠 ${frase}`,
-    `${d7} Analizando estructura social del grupo... ${d8}\n`
+    `${d1}${d2}${d3} *CUERVO GÉMINIS 🐦‍⬛♊* ${d4}${d5}${d6}`,
+    `🖤 ${frase}`,
+    `${d7} Explorando los miembros del grupo... ${d8}\n`
   ].join('\n')
 
   // ⚗️ Generar tarjetas de cada miembro

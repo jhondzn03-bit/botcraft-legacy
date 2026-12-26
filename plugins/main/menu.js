@@ -180,16 +180,16 @@ const mainShortcuts = (categories = []) => {
       ]
     })
   }
-  buttons.push({ text: '↩ Ver dueño del bot', id: 'owner' })
+  buttons.push({ text: '🕶️ Ver dueño del bot', id: 'owner' })
   if (config.menu.channelUrl) buttons.push({ text: '↗ Canal oficial', url: config.menu.channelUrl })
   if (ownerDigits()) buttons.push({ text: '📞 Contact Owner', url: `https://wa.me/${ownerDigits()}` })
   return buttons
 }
 
 const categoryShortcuts = () => [
-  { text: '🏠 Menú principal', id: 'menu' },
-  { text: '🗂️ Directorio', id: 'menucat' },
-  { text: '📚 Todas las secciones', id: 'menucat all' }
+  { text: '🖤 Menú principal', id: 'menu' },
+  { text: '🌑 Directorio', id: 'menucat' },
+  { text: '♊ Todas las secciones', id: 'menucat all' }
 ]
 
 export default {
@@ -231,7 +231,7 @@ export default {
       conn?.user?.jid && global.conn?.user?.jid && conn.user.jid === global.conn.user.jid
         ? '🤖 𝔅𝔬𝔱 𝔓𝔯𝔦𝔫𝔠𝔦𝔭𝔞𝔩'
         : '🤖 𝒮𝓊𝒷 𝐵𝑜𝓉'
-    global.namecanal = 'CUERVO GÉMINIS BOT'
+    global.namecanal = 'CUERVO GÉMINIS BOT 🐦‍⬛♊'
     global.canal = config.menu.channelUrl
     global.idcanal = '120363399729727124@newsletter'
     const headerText = buildSenkuHeader({
@@ -244,7 +244,7 @@ export default {
     })
     const sent = await sendSenkuMenu(ctx, {
       headerText,
-      footerText: `❄️ ${config.botName} 🌟`,
+      footerText: `🖤 ${config.botName} 🐦‍⬛♊`,
       categories: list,
       prefix
     })

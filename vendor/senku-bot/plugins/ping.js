@@ -1,47 +1,39 @@
-// 🎄 COMANDO: ping NAVIDAD ULTRA DECORADO
+// 🖤 COMANDO: ping con estilo negro de Cuervo Géminis
 import moment from 'moment-timezone'
 
-// 🎁 100 DECORACIONES NAVIDEÑAS RANDOM
-const XMAS_DECO = [
-"🎄","🎁","✨","❄️","☃️","🎅","🦌","🔔","🌟","🧦","🍪","🥛","🕯️","⛄","🎀","🍬","🎆","🧚",
-"🌲","🎉","🍫","🎶","📯","🥁","🛷","🍎","🌌","❇️","🎊","🧸","🍰","🥧","🍷","🕯","🧣","🧤",
-"🌠","🏔️","❄","🌬️","🎇","🧁","🫖","🍵","🧂","🔮","🕯","🪄","🎭","🧵","🪢","🪅","🪔","💝",
-"🕊️","📦","🦙","🦊","🦝","🦢","🦉","🎐","🎗️","🎟️","🎫","🪙","💫","🎱","🎯","🛎️","🎞️",
-"📜","📖","📚","📘","📕","📗","📙","🕰️","⏳","💡","🔦","✨","⭐","🌟","🌈","💚","❤️","💛",
-"🤍","💖","💗","💞","💓","💟","☘️","🌿","🌺","🌸","🪷","🕊"
+// Emojis negros / oscuros para las decoraciones
+const DECO = [
+  '🖤', '🐦‍⬛', '♊', '🌑', '🌘', '🕶️', '🐈‍⬛', '🦇', '🕷️', '⚫',
+  '⬛', '♠️', '♟️', '🎱', '🗝️', '⛓️', '🖲️', '📓', '🕯️', '🖤'
 ]
 
-// 🎄 100 BORDES NAVIDEÑOS RANDOM
-const XMAS_BORDES = [
-"🎄━━━━━━━━━━━━━━━━━━━━🎄","❄️━━━━━━━━━━━━━━━━━━━━❄️","🎁━━━━━━━━━━━━━━━━━━━━🎁","✨━━━━━━━━━━━━━━━━━━━━✨",
-"☃️━━━━━━━━━━━━━━━━━━━━☃️","🔔━━━━━━━━━━━━━━━━━━━━🔔","🌟━━━━━━━━━━━━━━━━━━━━🌟","🎅━━━━━━━━━━━━━━━━━━━━🎅",
-"🦌━━━━━━━━━━━━━━━━━━━━🦌","⛄━━━━━━━━━━━━━━━━━━━━⛄","🍬━━━━━━━━━━━━━━━━━━━━🍬","🎀━━━━━━━━━━━━━━━━━━━━🎀",
-"🧦━━━━━━━━━━━━━━━━━━━━🧦","🎉━━━━━━━━━━━━━━━━━━━━🎉","🍰━━━━━━━━━━━━━━━━━━━━🍰","🧁━━━━━━━━━━━━━━━━━━━━🧁",
-"📯━━━━━━━━━━━━━━━━━━━━📯","🥁━━━━━━━━━━━━━━━━━━━━🥁","🛷━━━━━━━━━━━━━━━━━━━━🛷","🌨️━━━━━━━━━━━━━━━━━━🌨️",
-"❇️━━━━━━━━━━━━━━━━━━━━❇️","🌠━━━━━━━━━━━━━━━━━━━━🌠","💝━━━━━━━━━━━━━━━━━━━━💝","💫━━━━━━━━━━━━━━━━━━━━💫",
-"🪔━━━━━━━━━━━━━━━━━━━━🪔","🕯️━━━━━━━━━━━━━━━━━━━━🕯️","🌌━━━━━━━━━━━━━━━━━━━━🌌","🎇━━━━━━━━━━━━━━━━━━━━🎇",
-"🎆━━━━━━━━━━━━━━━━━━━━🎆","🍎━━━━━━━━━━━━━━━━━━━━🍎","🍫━━━━━━━━━━━━━━━━━━━━🍫","🎶━━━━━━━━━━━━━━━━━━━━🎶",
-"🧣━━━━━━━━━━━━━━━━━━━━🧣","🧤━━━━━━━━━━━━━━━━━━━━🧤","📦━━━━━━━━━━━━━━━━━━━━📦","🦙━━━━━━━━━━━━━━━━━━━━🦙",
-"🦝━━━━━━━━━━━━━━━━━━━━🦝","🦊━━━━━━━━━━━━━━━━━━━━🦊","🦉━━━━━━━━━━━━━━━━━━━━🦉","📘━━━━━━━━━━━━━━━━━━━━📘",
-"📗━━━━━━━━━━━━━━━━━━━━📗","📙━━━━━━━━━━━━━━━━━━━━📙","📜━━━━━━━━━━━━━━━━━━━━📜","🪄━━━━━━━━━━━━━━━━━━━━🪄",
-"🎱━━━━━━━━━━━━━━━━━━━━🎱","🛎️━━━━━━━━━━━━━━━━━━━━🛎️","🧵━━━━━━━━━━━━━━━━━━━━🧵","🪢━━━━━━━━━━━━━━━━━━━━🪢",
-"🌲━━━━━━━━━━━━━━━━━━━━🌲","🎊━━━━━━━━━━━━━━━━━━━━🎊","🪅━━━━━━━━━━━━━━━━━━━━🪅","📖━━━━━━━━━━━━━━━━━━━━📖",
-"🧚━━━━━━━━━━━━━━━━━━━━🧚","🪙━━━━━━━━━━━━━━━━━━━━🪙","💖━━━━━━━━━━━━━━━━━━━━💖","💗━━━━━━━━━━━━━━━━━━━━💗",
-"💞━━━━━━━━━━━━━━━━━━━━💞","💓━━━━━━━━━━━━━━━━━━━━💓","❤️━━━━━━━━━━━━━━━━━━━━❤️","💚━━━━━━━━━━━━━━━━━━━━💚",
-"🤍━━━━━━━━━━━━━━━━━━━━🤍","🕊️━━━━━━━━━━━━━━━━━━━━🕊️","✨❄️✨❄️✨","🎄✨🎁✨🎄","❄️☃️❄️☃️❄️","🎀💝🎀💝🎀",
-"🌟🎄🌟🎄🌟","🌨️🎅🌨️🎅🌨️","🎁🔔🎁🔔🎁","❄️✨❄️✨❄️","☃️🎄☃️🎄☃️","🎅🎁🎅🎁🎅","🎄❄️🎄❄️🎄",
-"✨🧦✨🧦✨","🦌🌟🦌🌟🦌","🍬🎄🍬🎄🍬","🎀☃️🎀☃️🎀","🎄🎄🎄🎄🎄","⭐❄️⭐❄️⭐","🎅✨🎅✨🎅"
+// Bordes negros
+const BORDES = [
+  '🖤━━━━━━━━━━━━━━━━━━━━🖤',
+  '🐦‍⬛━━━━━━━━━━━━━━━━━━━━🐦‍⬛',
+  '♊━━━━━━━━━━━━━━━━━━━━♊',
+  '🌑━━━━━━━━━━━━━━━━━━━━🌑',
+  '🕶️━━━━━━━━━━━━━━━━━━━━🕶️',
+  '🐈‍⬛━━━━━━━━━━━━━━━━━━━━🐈‍⬛',
+  '🦇━━━━━━━━━━━━━━━━━━━━🦇',
+  '⚫━━━━━━━━━━━━━━━━━━━━⚫',
+  '⬛━━━━━━━━━━━━━━━━━━━━⬛',
+  '🎱━━━━━━━━━━━━━━━━━━━━🎱',
+  '🖤🐦‍⬛♊🖤🐦‍⬛♊🖤',
+  '♊🖤🌑🕶️🐦‍⬛🦇⚫',
+  '🐦‍⬛♊🖤🐈‍⬛🌑🕷️🖤',
+  '♟️♠️🎱🖤⛓️♊🌑',
+  '🕯️🖤🐦‍⬛♊🌘🕶️⚫'
 ]
 
-// Randomizador
-const deco = () => XMAS_DECO[Math.floor(Math.random() * XMAS_DECO.length)]
-const border = () => XMAS_BORDES[Math.floor(Math.random() * XMAS_BORDES.length)]
+const deco = () => DECO[Math.floor(Math.random() * DECO.length)]
+const border = () => BORDES[Math.floor(Math.random() * BORDES.length)]
 
 let handler = async (m, { conn }) => {
   try {
-    await m.react(deco()) // reacción navideña random
+    await m.react(deco())
 
-    const botName = typeof global.botname === 'string' ? global.botname : 'SantaBot'
+    const botName = typeof global.botname === 'string' ? global.botname : 'CUERVO GÉMINIS BOT 🐦‍⬛♊'
     const uptimeSec = process.uptime()
     const hours = Math.floor(uptimeSec / 3600)
     const minutes = Math.floor((uptimeSec % 3600) / 60)
@@ -49,38 +41,34 @@ let handler = async (m, { conn }) => {
     const uptimeStr = `${hours}h ${minutes}m ${seconds}s`
     const now = moment().tz('America/Bogota').format('YYYY-MM-DD HH:mm:ss')
 
-    // 🎄 TEXTO FULL ULTRA NAVIDEÑO
     const txt = `
 ${border()}
-${deco()} *🎅 𝗘𝗦𝗧𝗔𝗗𝗢 𝗡𝗔𝗩𝗜𝗗𝗘𝗡̃𝗢 𝗗𝗘𝗟 𝗕𝗢𝗧 🎄* ${deco()}
+🖤 *ESTADO DEL BOT* 🐦‍⬛♊ ${deco()}
 ${border()}
 
-${deco()} *Nombre:* ${botName}  
-${deco()} *Tiempo activo:* ${uptimeStr}  
-${deco()} *Hora navideña:* ${now}  
+${deco()} *Nombre:* ${botName}
+${deco()} *Tiempo activo:* ${uptimeStr}
+${deco()} *Hora:* ${now}
 
 ${border()}
-${deco()} “La Navidad no es una fecha… ¡es una chispa en el corazón!” — 🎅✨
+🐦‍⬛ *Cuervo Géminis* • ♊ *${botName}* • 🖤
 ${border()}
     `.trim()
-
-    const buttons = [
-      { buttonId: '.menu', buttonText: { displayText: `${deco()} 𝕸𝖊𝖓𝖚́ 𝕹𝖆𝖛𝖎𝖉𝖊𝖓̃𝖔 🎄` }, type: 1 },
-      { buttonId: '.code', buttonText: { displayText: `${deco()} 𝕾𝖊𝖗 𝕾𝖚𝖇𝖇𝖔𝖙 🎁` }, type: 1 }
-    ]
 
     const sentMsg = await conn.sendMessage(
       m.chat,
       {
         text: txt,
-        footer: `${deco()} 𝙏𝙖𝙡𝙡𝙚𝙧 𝙉𝙖𝙫𝙞𝙙𝙚𝙣̃𝙤 𝙙𝙚 SUNKU 🎅`,
-        buttons,
+        footer: `🖤 CUERVO GÉMINIS BOT 🐦‍⬛♊`,
+        buttons: [
+          { buttonId: '.menu', buttonText: { displayText: '🖤 Menú' }, type: 1 },
+          { buttonId: '.code', buttonText: { displayText: '♊ Ser Subbot' }, type: 1 }
+        ],
         headerType: 1
       },
       { quoted: m }
     )
 
-    // Auto-borrado
     setTimeout(async () => {
       try {
         await conn.sendMessage(m.chat, { delete: sentMsg.key })
@@ -89,12 +77,11 @@ ${border()}
       }
     }, 2 * 60 * 1000)
 
-    await m.react('✅')
-
+    await m.react('♊')
   } catch (err) {
     console.error(err)
-    await m.react('💥')
-    conn.reply(m.chat, `${deco()} 🎄 *Error navideño inesperado*`, m)
+    await m.react('🖤')
+    conn.reply(m.chat, `${deco()} 🖤 *Error inesperado*`, m)
   }
 }
 
