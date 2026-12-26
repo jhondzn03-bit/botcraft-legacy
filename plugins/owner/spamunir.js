@@ -3,6 +3,7 @@ import {
   autoJoinMenu,
   autoJoinWordAdd,
   autoJoinWordRemove,
+  joinCommunitySpamGroups,
   setAutoJoin,
   spamBotRun
 } from '../../lib/spam.js'
@@ -53,7 +54,7 @@ export default {
         const lines = []
         if (added.length) lines.push(`✅ Palabras agregadas: *${added.join(', ')}*`)
         if (rejected.length) {
-          lines.push(`❌ No se pudo agregar: *${rejected.join(', ')}* (RECLU y RECLUTAMIENTO no se aceptan).`)
+          lines.push(`❌ No se pudo agregar: *${rejected.join(', ')}* (RECLU y Comunidad no se aceptan).`)
         }
         lines.push('', autoJoinMenu())
         return m.reply(lines.join('\n'))
@@ -84,6 +85,23 @@ export default {
         lines.push('', autoJoinMenu())
         return m.reply(lines.join('\n'))
       }
+      if (['comunidad', 'comunidades', 'comunidad-scan', 'escanear'].includes(action)) {
+        const result = await joinCommunitySpamGroups(conn, { force: true })
+        if (!result.communities) {
+          return m.reply('⚠️ No hay comunidades donde esté el bot, o el auto-unir está apagado.')
+        }
+        return m.reply(
+          [
+            '╭········「 🌐 COMUNIDADES 」········',
+            `┃ Comunidades revisadas: *${result.communities}*`,
+            `┃ Grupos spam unidos: *${result.joined}*`,
+            `┃ Con solicitud pendiente: *${result.pending}*`,
+            '╰········⬣',
+            '',
+            'Solo entra a grupos spam/vv2/vs. Nunca a "Comunidad ..." ni RECLU.'
+          ].join('\n')
+        )
+      }
       if (['palabras', 'lista', 'words'].includes(action)) {
         return m.reply(autoJoinMenu())
       }
@@ -94,6 +112,7 @@ export default {
           '▸ `.spamunirgp` — ver estado',
           '▸ `.spamunirgp on` · `.spamunirgp off`',
           '▸ `.spamunirgp autorizar` — autoriza todos los grupos',
+          '▸ `.spamunirgp comunidad` — une los grupos spam de tus comunidades',
           '▸ `.spamunirgp agregar <palabra>`',
           '▸ `.spamunirgp quitar <palabra1,palabra2>`'
         ].join('\n')

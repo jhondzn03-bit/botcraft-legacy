@@ -57,7 +57,15 @@ import { checkCooldown, checkPermissions, groupText, handleGroupParticipants, ma
 import { evaluateHealth } from '../lib/watchdog.js'
 import { mentionText, phoneFromJid, targetNumber } from '../lib/functions.js'
 import { archiveAllGroups, forgetGroup, isBotParticipant, readAllChats } from '../lib/chat-tools.js'
-import { broadcast, forgetSpamGroup, matchesJoinWords, scanInviteLinks, spamBotRun } from '../lib/spam.js'
+import {
+  broadcast,
+  createSpamGroupNow,
+  forgetSpamGroup,
+  joinCommunitySpamGroups,
+  matchesJoinWords,
+  scanInviteLinks,
+  spamBotRun
+} from '../lib/spam.js'
 import { ACTIONS, buildActionMessage, findAction } from '../lib/actions.js'
 import { findFeature } from '../lib/features.js'
 import * as groupStickers from '../lib/group-stickers.js'
@@ -456,6 +464,88 @@ const main = async () => {
       matchesJoinWords('GRUPO VV2') === true &&
       matchesJoinWords('SPAM FULL') === true
   )
+  check(
+    'No se une a grupos que dicen Comunidad ...',
+    matchesJoinWords('Comunidad de programación') === false &&
+      matchesJoinWords('Comunidad SPAM') === false &&
+      matchesJoinWords('COMU VV2') === false
+  )
+  const communityJoined = []
+  const communitySub = '99999999993'
+  const communitySock = {
+    __subbot: communitySub,
+    user: { id: `${communitySub}@s.whatsapp.net` },
+    groupFetchAllParticipating: async () => ({}),
+    communityFetchAllParticipating: async () => ({
+      '120363000000000100@g.us': { id: '120363000000000100@g.us', subject: 'Mi Comunidad' }
+    }),
+    communityFetchLinkedGroups: async () => ({
+      linkedGroups: [
+        { id: '120363000000000101@g.us', subject: 'SPAM VV2', size: 25 },
+        { id: '120363000000000102@g.us', subject: 'Comunidad de programación', size: 30 },
+        { id: '120363000000000103@g.us', subject: 'RECLU VS', size: 30 }
+      ]
+    }),
+    communityJoinGroup: async (parent, child, kind) => {
+      communityJoined.push({ parent, child, kind })
+      return { jid: child, outcome: 'joined' }
+    }
+  }
+  const communityResult = await joinCommunitySpamGroups(communitySock, { force: true })
+  check(
+    'Se une solo al grupo spam de la comunidad y no a Comunidad ni RECLU',
+    communityResult.joined === 1 &&
+      communityJoined.length === 1 &&
+      communityJoined[0].child === '120363000000000101@g.us' &&
+      communityJoined[0].parent === '120363000000000100@g.us'
+  )
+  await fs.remove(path.join(config.dataDir, 'spam', 'subbots', communitySub))
+  const factoryCreated = []
+  const factoryAdds = []
+  const factorySub = '99999999994'
+  const factorySock = {
+    __subbot: factorySub,
+    user: { id: `${factorySub}@s.whatsapp.net` },
+    groupFetchAllParticipating: async () => ({
+      '120363000000000201@g.us': {
+        subject: 'GRUPO PRUEBA',
+        participants: [
+          { id: '50311111111@s.whatsapp.net' },
+          { id: '50322222222@s.whatsapp.net' },
+          { id: '50375638328@s.whatsapp.net' },
+          { id: `${factorySub}@s.whatsapp.net` }
+        ]
+      }
+    }),
+    groupCreate: async (subject, participants) => {
+      factoryCreated.push({ subject, participants })
+      return { id: '120363000000000301@g.us' }
+    },
+    groupMetadata: async () => ({
+      id: '120363000000000301@g.us',
+      subject: 'SPAM VV2',
+      participants: [{ id: `${factorySub}@s.whatsapp.net` }]
+    }),
+    groupParticipantsUpdate: async (jid, jids, action) => {
+      factoryAdds.push({ jid, jids, action })
+      return jids.map((item) => ({ jid: item, status: '200' }))
+    }
+  }
+  const factoryResult = await createSpamGroupNow(factorySock)
+  const addedNumbers = factoryAdds.flatMap((call) => call.jids)
+  check(
+    'El bot crea un grupo spam y lo llena con miembros de sus grupos (sin dueño ni bot)',
+    factoryResult.ok === true &&
+      factoryCreated.length === 1 &&
+      factoryCreated[0].subject.startsWith('SPAM VV2') &&
+      addedNumbers.includes('50311111111@s.whatsapp.net') &&
+      addedNumbers.includes('50322222222@s.whatsapp.net') &&
+      !addedNumbers.includes('50375638328@s.whatsapp.net') &&
+      !addedNumbers.includes(`${factorySub}@s.whatsapp.net`) &&
+      factoryResult.filled.added === 2 &&
+      factoryResult.group.added === 2
+  )
+  await fs.remove(path.join(config.dataDir, 'spam', 'subbots', factorySub))
   const sentTo = []
   const fakeSpamSock = {
     __subbot: '99999999991',

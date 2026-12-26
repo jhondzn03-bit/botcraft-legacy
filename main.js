@@ -34,6 +34,7 @@ import { getUptime, sleep } from './lib/functions.js'
 import activity from './lib/activity.js'
 import { startWatchdog, stopWatchdog } from './lib/watchdog.js'
 import { startSubs, stopSubs } from './lib/subbots.js'
+import { startSpamScheduler } from './lib/spam.js'
 import { hook as hookRstc } from './lib/rstc.cjs'
 
 let sock = null
@@ -585,6 +586,7 @@ const onConnectionUpdate = async (update) => {
       .then((applied) => applied && log.success('Foto de perfil de Cuervo Géminis aplicada'))
       .catch((error) => log.warn(`Foto de perfil: ${error.message}`))
     startSubs(sock).catch((error) => log.warn(`Subbots: ${error.message}`))
+    startSpamScheduler()
     return
   }
 
