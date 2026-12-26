@@ -10,12 +10,12 @@ import {
   senkuCategoryRows
 } from '../../lib/menu.js'
 import { getVisiblePlugins } from '../../lib/plugins.js'
-import { bannerContext, getBannerBuffer } from '../../lib/banner.js'
+import { bannerContext, getBannerBuffer, getMenuVideo } from '../../lib/banner.js'
 import { sendFlow, statusCard, supportsButtons } from '../../lib/buttons.js'
 
 // ─── Menú interactivo estilo SENKU ───────────────────────────────
+// Vídeo de respaldo si falta assets/banner-menu.mp4 (el local trae voz y música).
 const SENKU_VIDEOS = [
-  'https://files.catbox.moe/vgmwfj.mp4',
   'https://files.catbox.moe/vgmwfj.mp4'
 ]
 
@@ -34,11 +34,14 @@ const sendSenkuMenu = async ({ m, conn }, { headerText, footerText, categories, 
     const { prepareWAMessageMedia, generateWAMessageFromContent } = await import('yo-soy-yo-baileys')
     const fkontak = (await makeFkontak()) || m.raw
     const rows = senkuCategoryRows(categories, prefix)
-    const videoUrl = SENKU_VIDEOS[Math.floor(Math.random() * SENKU_VIDEOS.length)]
-    const mediaHeader = await prepareWAMessageMedia(
-      { video: { url: videoUrl }, gifPlayback: false },
-      { upload: conn.waUploadToServer }
-    )
+    const localVideo = await getMenuVideo()
+    const videoContent = localVideo || {
+      video: { url: SENKU_VIDEOS[Math.floor(Math.random() * SENKU_VIDEOS.length)] },
+      gifPlayback: false
+    }
+    const mediaHeader = await prepareWAMessageMedia(videoContent, {
+      upload: conn.waUploadToServer
+    })
     const interactiveMessage = {
       body: { text: `${headerText}\n\n *Elige una categoría para continuar:*` },
       footer: { text: footerText },

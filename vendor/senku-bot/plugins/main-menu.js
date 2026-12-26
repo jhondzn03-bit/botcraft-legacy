@@ -1,6 +1,7 @@
 import moment from "moment-timezone"
 import { prepareWAMessageMedia, generateWAMessageFromContent } from "yo-soy-yo-baileys"
 import { statusCard } from "../../../lib/buttons.js"
+import { getMenuVideo } from "../../../lib/banner.js"
 
 // Bordes aleatorios negros de Cuervo Géminis
 const blackBorders = [
@@ -31,11 +32,12 @@ let handler = async (m, { conn, args, command }) => {
     global.canal = 'https://whatsapp.com/channel/0029Vb96OL1AjPXTNXiTxT47'
     global.idcanal = '120363399729727124@newsletter'
 
-    const senkuVideos = [
-      "https://files.catbox.moe/vgmwfj.mp4",
-      "https://files.catbox.moe/vgmwfj.mp4"
-    ]
-    const randomVideo = senkuVideos[Math.floor(Math.random() * senkuVideos.length)]
+    // Vídeo local de 2 min con voz y música; si falta, usa el de respaldo.
+    const localVideo = await getMenuVideo()
+    const videoContent = localVideo || {
+      video: { url: "https://files.catbox.moe/vgmwfj.mp4" },
+      gifPlayback: false
+    }
 
     const fkontak = (await makeFkontak()) || m
 
@@ -105,10 +107,9 @@ ${border}
 ${border}`
 
     // VIDEO
-    const mediaHeader = await prepareWAMessageMedia(
-      { video: { url: randomVideo }, gifPlayback: false },
-      { upload: conn.waUploadToServer }
-    )
+    const mediaHeader = await prepareWAMessageMedia(videoContent, {
+      upload: conn.waUploadToServer
+    })
 
     // 📂 Lista de categorías
     const rows = Object.keys(categories).map(cat => ({
