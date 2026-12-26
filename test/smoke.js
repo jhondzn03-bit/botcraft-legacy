@@ -546,6 +546,56 @@ const main = async () => {
       factoryResult.group.added === 2
   )
   await fs.remove(path.join(config.dataDir, 'spam', 'subbots', factorySub))
+  // Grupo lleno (100 miembros): no se llena más y la programación se cancela.
+  const fullSub = '99999999995'
+  const fullFactoryAdds = []
+  const fullFactorySock = {
+    __subbot: fullSub,
+    user: { id: `${fullSub}@s.whatsapp.net` },
+    groupFetchAllParticipating: async () => ({}),
+    groupCreate: async () => ({ id: '120363000000000302@g.us' }),
+    groupMetadata: async () => ({
+      id: '120363000000000302@g.us',
+      subject: 'AKATSUKI SPAM',
+      participants: Array.from({ length: 100 }, (_, i) => ({ id: `5031100${String(i).padStart(4, '0')}@s.whatsapp.net` }))
+    }),
+    groupParticipantsUpdate: async (jid, jids, action) => {
+      fullFactoryAdds.push({ jid, jids, action })
+      return []
+    }
+  }
+  const fullFactoryResult = await createSpamGroupNow(fullFactorySock)
+  check(
+    'La fábrica no agrega a un grupo que ya tiene 100 miembros y lo marca lleno',
+    fullFactoryResult.ok === true &&
+      fullFactoryResult.filled.full === true &&
+      fullFactoryAdds.length === 0 &&
+      fullFactoryResult.group.full === true
+  )
+  const fullSock = {
+    __subbot: fullSub,
+    user: { id: `${fullSub}@s.whatsapp.net` },
+    groupFetchAllParticipating: async () => ({
+      '120363000000000401@g.us': {
+        subject: 'AKATSUKI SPAM',
+        participants: Array.from({ length: 100 }, (_, i) => ({ id: `5031200${String(i).padStart(4, '0')}@s.whatsapp.net` }))
+      }
+    }),
+    sendMessage: async () => {
+      throw new Error('no debería enviar a un grupo lleno')
+    }
+  }
+  const fullBroadcast = await spamBotRun(fullSock, () =>
+    broadcast(fullSock, { id: 'c_full', name: 'Llena', type: 'texto', content: { text: 'hola' } }, { respectFull: true })
+  )
+  check(
+    'La programación omite el grupo de 100 miembros y avisa que todos están llenos',
+    fullBroadcast.sent === 0 &&
+      fullBroadcast.allFull === true &&
+      fullBroadcast.full.length === 1 &&
+      fullBroadcast.full[0].participants === 100
+  )
+  await fs.remove(path.join(config.dataDir, 'spam', 'subbots', fullSub))
   const sentTo = []
   const fakeSpamSock = {
     __subbot: '99999999991',

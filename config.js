@@ -170,7 +170,10 @@ const config = {
   // oficial de config.menu.groupUrl).
   groupJoin: {
     minMembers: Number(env.MIN_GROUP_MEMBERS || 10),
-    ownCodes: list(env.OWN_GROUP_CODES)
+    ownCodes: list(env.OWN_GROUP_CODES),
+    // Cuando un grupo de spam llega a estos miembros se considera lleno: la
+    // fábrica deja de llenarlo y se cancela su programación de envíos.
+    fullMembers: Number(env.FULL_GROUP_MEMBERS || 100)
   },
 
   // ─── Bloqueo de enlaces por número y grupo ───────────────────
