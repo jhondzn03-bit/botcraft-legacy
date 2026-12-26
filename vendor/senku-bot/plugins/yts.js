@@ -1,20 +1,10 @@
 import ytSearch from 'yt-search'
 import { prepareWAMessageMedia, generateWAMessageFromContent } from 'yo-soy-yo-baileys'
-import fetch from 'node-fetch'
+import { statusCard } from '../../../lib/buttons.js'
 
-// Función para generar contacto falso
+// La tarjeta usa el nombre del spam configurado (ej. SPAM CUERVO BOT).
 async function makeFkontak() {
-  try {
-    const res = await fetch('https://i.postimg.cc/rFfVL8Ps/image.jpg')
-    const thumb2 = Buffer.from(await res.arrayBuffer())
-    return {
-      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Halo' },
-      message: { locationMessage: { name: 'Tourl', jpegThumbnail: thumb2 } },
-      participant: '0@s.whatsapp.net'
-    }
-  } catch {
-    return null
-  }
+  return statusCard().catch(() => null)
 }
 
 // Función principal para enviar resultados de ytsearch

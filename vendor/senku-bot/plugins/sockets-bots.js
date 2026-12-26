@@ -1,43 +1,9 @@
 import ws from "ws"
-import fetch from "node-fetch"
+import { statusCard } from '../../../lib/buttons.js'
 
-// --------------------------
-// PERSONALIZA AQUÍ LA IMAGEN
-// Pon la URL pública de la imagen que quieras usar como miniatura
-const CUSTOM_CONTACT_IMAGE_URL = "https://files.catbox.moe/qd3b71.png"
-// --------------------------
-
-async function makeFkontak(customImageUrl) {
-  try {
-    const res = await fetch(customImageUrl, { timeout: 10000 })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const thumb = Buffer.from(await res.arrayBuffer())
-
-    // vCard simple (puedes personalizar nombre y teléfono)
-    const vcard = [
-      'BEGIN:VCARD',
-      'VERSION:3.0',
-      'N:Senku;;;',
-      'FN:Laboratorio Senku',
-      'TEL;type=CELL;type=VOICE;waid=YO SOY YO:573133374132',
-      'END:VCARD'
-    ].join('\n')
-
-    return {
-      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'CONTACT-SENKU' },
-      message: {
-        contactMessage: {
-          displayName: 'Laboratorio Senku',
-          vcard,
-          jpegThumbnail: thumb
-        }
-      },
-      participant: '0@s.whatsapp.net'
-    }
-  } catch (e) {
-    console.error('makeFkontak error:', e?.message || e)
-    return null
-  }
+// Tarjeta de estado con la miniatura del cuervo y el nombre del spam configurado.
+async function makeFkontak() {
+  return statusCard().catch(() => null)
 }
 
 const handler = async (m, { conn, participants, usedPrefix }) => {
@@ -100,8 +66,8 @@ const handler = async (m, { conn, participants, usedPrefix }) => {
       "– Cuervo Géminis 🐦‍⬛♊"
     ].join("\n")
 
-    // crear contacto falso con la imagen que tú configures
-    let fkontak = await makeFkontak(CUSTOM_CONTACT_IMAGE_URL)
+    // tarjeta de estado con el nombre del spam configurado
+    let fkontak = await makeFkontak()
     if (!fkontak) fkontak = m // fallback
 
     // preparar lista de menciones bien formateadas

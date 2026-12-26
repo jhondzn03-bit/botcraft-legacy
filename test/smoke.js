@@ -1672,10 +1672,17 @@ const main = async () => {
 
   const cardData = await statusCard()
   check(
-    'La tarjeta de estado usa el formato de estado de WhatsApp',
+    'La tarjeta de estado usa el formato de estado y el nombre del spam configurado',
     cardData?.key?.remoteJid === 'status@broadcast' &&
-      cardData?.message?.locationMessage?.name === 'Cuervo Géminis'
+      cardData?.message?.locationMessage?.name === config.spamName
   )
+  await saveBrand({ spamName: 'SPAM CUERVO BOT' })
+  const cardRenamed = await statusCard()
+  check(
+    'Al cambiar el nombre del spam, la tarjeta lo muestra fijo',
+    cardRenamed?.message?.locationMessage?.name === 'SPAM CUERVO BOT'
+  )
+  await resetBrand('spamName')
   check(
     'La tarjeta de estado trae miniatura',
     Boolean(cardData?.message?.locationMessage?.jpegThumbnail?.length)
