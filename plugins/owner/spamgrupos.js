@@ -30,12 +30,12 @@ export default {
       if (['on', 'activar', 'encender', 'si', 'sí'].includes(action)) {
         setSpamFactory({ enabled: true })
         return m.reply(
-          '🏭 *Fábrica de grupos spam activada*.\n\nEl bot mantendrá sus grupos creados y los irá llenando con miembros de sus grupos.'
+          '🏭 *Fábrica de grupos spam activada*.\n\n⚠️ Crear grupos y agregar gente seguido hace que WhatsApp suspenda el número. El bot irá despacio: máximo 1 grupo nuevo cada 30 min y pocos agregados por vuelta.'
         )
       }
       if (['off', 'apagar', 'desactivar', 'no'].includes(action)) {
         setSpamFactory({ enabled: false })
-        return m.reply('🔴 *Fábrica de grupos spam apagada*.\n\nEl bot ya no creará ni llenará grupos por su cuenta.')
+        return m.reply('🔴 *Fábrica de grupos spam apagada*.\n\nEl bot ya no creará ni llenará grupos por su cuenta. Así la cuenta está más segura.')
       }
       if (['crear', 'nuevo', 'create'].includes(action)) {
         await m.react('⏳').catch(() => {})
