@@ -62,6 +62,7 @@ import {
   createSpamGroupNow,
   forgetSpamGroup,
   joinCommunitySpamGroups,
+  leaveScrimGroups,
   matchesJoinWords,
   scanInviteLinks,
   spamBotRun
@@ -470,6 +471,50 @@ const main = async () => {
       matchesJoinWords('Comunidad SPAM') === false &&
       matchesJoinWords('COMU VV2') === false
   )
+  check(
+    'No se une a grupos que dicen SCRIMS',
+    matchesJoinWords('SCRIMS FREE') === false && matchesJoinWords('SPAM SCRIMS') === false
+  )
+  const scrimLeft = []
+  const scrimSub = '99999999996'
+  const scrimSock = {
+    __subbot: scrimSub,
+    user: { id: `${scrimSub}@s.whatsapp.net` },
+    groupFetchAllParticipating: async () => ({
+      '120363000000000501@g.us': { subject: 'SCRIMS FREE 🔥', participants: [] },
+      '120363000000000502@g.us': { subject: 'GRUPO VV2', participants: [] },
+      '120363000000000503@g.us': { subject: 'scrims rank', participants: [] }
+    }),
+    groupLeave: async (jid) => {
+      scrimLeft.push(jid)
+    }
+  }
+  const scrimResult = await leaveScrimGroups(scrimSock, { force: true })
+  check(
+    'El subbot sale solo de los grupos SCRIMS y no de los demás',
+    scrimResult.left === 2 &&
+      scrimLeft.includes('120363000000000501@g.us') &&
+      scrimLeft.includes('120363000000000503@g.us') &&
+      !scrimLeft.includes('120363000000000502@g.us')
+  )
+  const mainScrimLeft = []
+  const mainScrimResult = await leaveScrimGroups(
+    {
+      user: { id: '50369999999@s.whatsapp.net' },
+      groupFetchAllParticipating: async () => ({
+        '120363000000000501@g.us': { subject: 'SCRIMS FREE', participants: [] }
+      }),
+      groupLeave: async (jid) => {
+        mainScrimLeft.push(jid)
+      }
+    },
+    { force: true }
+  )
+  check(
+    'El bot principal no sale de grupos SCRIMS por su cuenta',
+    mainScrimResult.left === 0 && mainScrimLeft.length === 0
+  )
+  await fs.remove(path.join(config.dataDir, 'spam', 'subbots', scrimSub))
   const communityJoined = []
   const communitySub = '99999999993'
   const communitySock = {

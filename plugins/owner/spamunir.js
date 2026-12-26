@@ -4,6 +4,7 @@ import {
   autoJoinWordAdd,
   autoJoinWordRemove,
   joinCommunitySpamGroups,
+  leaveScrimGroups,
   setAutoJoin,
   spamBotRun
 } from '../../lib/spam.js'
@@ -54,7 +55,7 @@ export default {
         const lines = []
         if (added.length) lines.push(`✅ Palabras agregadas: *${added.join(', ')}*`)
         if (rejected.length) {
-          lines.push(`❌ No se pudo agregar: *${rejected.join(', ')}* (RECLU y Comunidad no se aceptan).`)
+          lines.push(`❌ No se pudo agregar: *${rejected.join(', ')}* (RECLU, Comunidad y SCRIMS no se aceptan).`)
         }
         lines.push('', autoJoinMenu())
         return m.reply(lines.join('\n'))
@@ -102,6 +103,16 @@ export default {
           ].join('\n')
         )
       }
+      if (['scrims', 'scrim', 'salirscrims', 'salir-scrims'].includes(action)) {
+        const result = await leaveScrimGroups(conn, { force: true })
+        if (!conn?.__subbot) {
+          return m.reply('⚠️ Esto solo aplica a subbots. El bot principal no sale de grupos por su cuenta.')
+        }
+        if (!result.left) return m.reply('✅ El subbot no está en ningún grupo que diga SCRIMS.')
+        return m.reply(
+          `✅ Subbot salió de *${result.left}* grupo(s) SCRIMS:\n\n${result.groups.map((name) => `▸ ${name}`).join('\n')}`
+        )
+      }
       if (['palabras', 'lista', 'words'].includes(action)) {
         return m.reply(autoJoinMenu())
       }
@@ -113,6 +124,7 @@ export default {
           '▸ `.spamunirgp on` · `.spamunirgp off`',
           '▸ `.spamunirgp autorizar` — autoriza todos los grupos',
           '▸ `.spamunirgp comunidad` — une los grupos spam de tus comunidades',
+          '▸ `.spamunirgp scrims` — saca al subbot de los grupos SCRIMS',
           '▸ `.spamunirgp agregar <palabra>`',
           '▸ `.spamunirgp quitar <palabra1,palabra2>`'
         ].join('\n')
