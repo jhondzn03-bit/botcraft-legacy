@@ -623,6 +623,27 @@ const onConnectionUpdate = async (update) => {
     return
   }
 
+  // 403 forbidden: WhatsApp rechaza la sesión guardada. Suele pasar cuando
+  // el número queda restringido (por ejemplo, por agregar gente a grupos muy
+  // seguido). La sesión vieja ya no sirve: se borra para pedir un código nuevo
+  // y se deja de reintentar en bucle.
+  if (statusCode === 403 || statusCode === DisconnectReason.forbidden) {
+    log.error('WhatsApp rechazó la sesión (403 Connection Failure).')
+    log.warn(
+      'El número puede estar restringido temporalmente. Se borra la sesión guardada; pulsa «Generar código nuevo» en el panel para vincular otra vez.'
+    )
+    log.info(
+      'Si el 403 vuelve a salir al vincular, espera unas horas antes de reintentar o usa otro número. Evita crear grupos o agregar miembros por un tiempo.'
+    )
+    if (sock) sock.__linked = false
+    sock = null
+    await clearSession()
+    pairingNumber = ''
+    reconnectAttempts = 0
+    activity.connection({ status: 'forbidden', code: 403, reason: 'sesión rechazada por WhatsApp' })
+    return
+  }
+
   // "Connection Failure" llega con 401 pero NO significa que el usuario
   // cerró la sesión: es un corte durante la vinculación.
   if (statusCode === DisconnectReason.loggedOut && /connection failure/i.test(errorMessage)) {
