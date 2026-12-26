@@ -24,6 +24,15 @@ global.mayapi = global.mayapi || 'https://mayapi.ooguy.com'
 global.db = global.db || { data: { users: {}, chats: {}, settings: {} }, chain: null, READ: null }
 if (!global.db.data) global.db.data = { users: {}, chats: {}, settings: {} }
 
+// Comandos propios del bot que SENKU NO puede pisar (si no, .code/.qr abren
+// el vinculador viejo de SENKU y falla).
+const BOT_OWNED_COMMANDS = new Set([
+  'update', 'actualizar', 'fix',
+  'code', 'codigo', 'código', 'pairing', 'subcode', 'vincular',
+  'qr', 'addsub', 'subbot', 'subadd', 'nuevosub', 'delsub', 'subdel', 'delsubbot',
+  'subbots', 'sublist', 'subinfo', 'subpausa', 'subname', 'reloadsubbots'
+])
+
 const commandMap = new Map() // lowercase command -> handler function
 const commandMeta = new Map() // lowercase command -> { name, desc, category }
 const entries = [] // { handler, patterns: string[], name }
@@ -106,7 +115,7 @@ commandMeta.delete('senku')
 
 const senkuCommands = []
 for (const entry of entries) {
-  const active = entry.patterns.filter((p) => p !== 'senku')
+  const active = entry.patterns.filter((p) => p !== 'senku' && !BOT_OWNED_COMMANDS.has(p))
   if (!active.length) continue
   const handler = entry.handler
   const help = Array.isArray(handler.help) ? handler.help.map(String) : []
@@ -283,7 +292,6 @@ const findEntry = (cmdKey) => {
 
 // El comando .update lo maneja el actualizador propio del bot (con git o ZIP
 // y sin cerrar el proceso). SENKU sigue disponible con `.senku update`.
-const BOT_OWNED_COMMANDS = new Set(['update', 'actualizar', 'fix'])
 
 export default {
   name: 'senku',
