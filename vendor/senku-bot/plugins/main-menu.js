@@ -1,6 +1,6 @@
 import moment from "moment-timezone"
-import fetch from "node-fetch"
 import { prepareWAMessageMedia, generateWAMessageFromContent } from "yo-soy-yo-baileys"
+import { statusCard } from "../../../lib/buttons.js"
 
 // Bordes aleatorios negros de Cuervo Géminis
 const blackBorders = [
@@ -16,16 +16,10 @@ function randomBorder() {
   return blackBorders[Math.floor(Math.random() * blackBorders.length)]
 }
 
-// Genera un contacto falso con miniatura
+// Contacto falso con la tarjeta de estado (cuervo sobre luna roja)
 async function makeFkontak() {
   try {
-    const res = await fetch('https://files.catbox.moe/kjg1hi.jpg')
-    const thumb = Buffer.from(await res.arrayBuffer())
-    return {
-      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
-      message: { locationMessage: { name: 'Cuervo Géminis 🐦‍⬛♊', jpegThumbnail: thumb } },
-      participant: '0@s.whatsapp.net'
-    }
+    return await statusCard()
   } catch {
     return null
   }

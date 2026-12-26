@@ -11,7 +11,7 @@ import {
 } from '../../lib/menu.js'
 import { getVisiblePlugins } from '../../lib/plugins.js'
 import { bannerContext, getBannerBuffer } from '../../lib/banner.js'
-import { sendFlow, supportsButtons } from '../../lib/buttons.js'
+import { sendFlow, statusCard, supportsButtons } from '../../lib/buttons.js'
 
 // ─── Menú interactivo estilo SENKU ───────────────────────────────
 const SENKU_VIDEOS = [
@@ -19,22 +19,7 @@ const SENKU_VIDEOS = [
   'https://files.catbox.moe/vgmwfj.mp4'
 ]
 
-let fkontakCache
-const makeFkontak = async () => {
-  if (fkontakCache !== undefined) return fkontakCache
-  try {
-    const res = await fetch('https://files.catbox.moe/kjg1hi.jpg')
-    const thumb = Buffer.from(await res.arrayBuffer())
-    fkontakCache = {
-      key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
-      message: { locationMessage: { name: 'Cuervo Géminis', jpegThumbnail: thumb } },
-      participant: '0@s.whatsapp.net'
-    }
-  } catch {
-    fkontakCache = null
-  }
-  return fkontakCache
-}
+const makeFkontak = async () => statusCard()
 
 /**
  * Envía el menú principal como SENKU-BOT: video de cabecera, contacto falso
