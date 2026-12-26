@@ -280,7 +280,7 @@ const main = async () => {
   } else {
     check('Sin banner configurado devuelve null', (await getBannerBuffer()) === null)
   }
-  check('El banner por defecto de Bob Esponja viene incluido', await fs.pathExists(defaultBannerFile))
+  check('El banner por defecto de Cuervo Géminis viene incluido', await fs.pathExists(defaultBannerFile))
   check('El banner no lleva enlace a GitHub', !config.menu.bannerUrl || !/github/i.test(config.menu.bannerUrl))
   const fakeImage = await sharp({
     create: { width: 800, height: 400, channels: 3, background: { r: 20, g: 120, b: 200 } }
@@ -295,7 +295,7 @@ const main = async () => {
   const guardadoEnDisco = JSON.parse(await fs.readFile(path.join('data', 'database.json'), 'utf8'))
   check('El banner sobrevive al reinicio del bot', guardadoEnDisco.settings.banner === bannerPrueba)
   db.data.settings.bannerCustom = false
-  check('Un banner viejo sin marca se cambia por el de Bob Esponja', getBannerPath() === defaultBannerFile)
+  check('Un banner viejo sin marca se cambia por el de Cuervo Géminis', getBannerPath() === defaultBannerFile)
   db.data.settings.bannerCustom = true
   await removeBanner(bannerPrueba)
   check('El banner se puede borrar', (await fs.pathExists(bannerPrueba)) === false)
@@ -1555,7 +1555,7 @@ const main = async () => {
   const botonPrefijo = parseButtonCommand('.revelar kick')
   check('El id del botón admite prefijo y conserva el argumento', botonPrefijo?.command === 'revelar' && botonPrefijo.args[0] === 'kick')
 
-  const { sendButtons } = await import('../lib/buttons.js')
+  const { sendButtons, sendCardButtons, statusCard } = await import('../lib/buttons.js')
   const botonesCalls = []
   const botonesConn = { sendMessage: async (_chat, payload) => { botonesCalls.push(payload); return payload } }
   await sendButtons(botonesConn, 'x@g.us', {
@@ -1579,6 +1579,47 @@ const main = async () => {
   }
   await sendButtons(fallbackConn, 'x@g.us', { text: 'Opciones', buttons: [{ text: 'Anime', id: 'menu anime' }] })
   check('Si los botones fallan, muestra la opción escrita', fallbackCalls[0]?.text?.includes('menu anime'))
+
+  const cardData = await statusCard()
+  check(
+    'La tarjeta de estado usa el formato de estado de WhatsApp',
+    cardData?.key?.remoteJid === 'status@broadcast' &&
+      cardData?.message?.locationMessage?.name === 'Cuervo Géminis'
+  )
+  check(
+    'La tarjeta de estado trae miniatura',
+    Boolean(cardData?.message?.locationMessage?.jpegThumbnail?.length)
+  )
+  const cardCalls = []
+  const cardConn = {
+    user: { id: '50369635962:5@s.whatsapp.net', jid: '50369635962@s.whatsapp.net' },
+    sendMessage: async () => null,
+    relayMessage: async (chat, message, opts) => { cardCalls.push({ chat, message, opts }) }
+  }
+  const cardSent = await sendCardButtons(cardConn, '120363412812860954@g.us', {
+    text: 'Prueba de tarjeta',
+    footer: 'Cuervo Géminis',
+    buttons: [
+      { text: 'Menú', id: 'menu' },
+      {
+        text: 'Seleccionar grupo',
+        sections: [{ title: 'Grupos', rows: [{ title: 'Prueba', description: 'Grupo', id: 'spam grupo seleccionar 1@g.us' }] }]
+      }
+    ]
+  })
+  const cardInteractive = cardCalls[0]?.message?.viewOnceMessage?.message?.interactiveMessage
+  check(
+    'sendCardButtons envía la tarjeta con botones por relayMessage',
+    Boolean(cardSent) &&
+      cardCalls.length === 1 &&
+      cardInteractive?.nativeFlowMessage?.buttons?.length === 2 &&
+      cardInteractive?.nativeFlowMessage?.buttons?.some((btn) => btn.name === 'single_select')
+  )
+  check(
+    'sendCardButtons cita la tarjeta de estado',
+    cardInteractive?.contextInfo?.remoteJid === 'status@broadcast' &&
+      cardInteractive?.contextInfo?.quotedMessage?.locationMessage?.jpegThumbnail?.length > 0
+  )
 
   const onBtnCalls = []
   await onPlugin.run(

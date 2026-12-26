@@ -20,6 +20,7 @@ import {
   sleep
 } from './lib/functions.js'
 import { log } from './lib/print.js'
+import { statusCard } from './lib/buttons.js'
 import activity from './lib/activity.js'
 import { handleChannelMessage } from './lib/channel.js'
 import { forgetSpamGroup, scanInviteLinks, spamBotRun } from './lib/spam.js'
@@ -709,26 +710,12 @@ export const handleGroupParticipants = async (conn, update) => {
         metadata = null
       }
       const giverRaw = update?.author || update?.actor || update?.performedBy || ''
-      // Tarjeta de contacto (estilo menú) para citar el aviso.
-      let fkontak = null
-      try {
-        const res = await fetch('https://files.catbox.moe/kjg1hi.jpg')
-        const thumb = Buffer.from(await res.arrayBuffer())
-        fkontak = {
-          key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
-          message: { locationMessage: { name: 'Cuervo Géminis', jpegThumbnail: thumb } },
-          participant: '0@s.whatsapp.net'
-        }
-        log.info('Admin fkontak: OK con thumbnail')
-      } catch (err) {
-        log.warn(`Admin fkontak: fetch falló (${err?.message || err}), usando sin thumbnail`)
-        fkontak = {
-          key: { participants: '0@s.whatsapp.net', remoteJid: 'status@broadcast', fromMe: false, id: 'Cuervo' },
-          message: { locationMessage: { name: 'Cuervo Géminis' } },
-          participant: '0@s.whatsapp.net'
-        }
-      }
-      const quote = fkontak || undefined
+      // Tarjeta de contacto (estilo menú) para citar el aviso. Se usa la misma
+      // tarjeta cacheada que el menú y los botones.
+      const quote = await statusCard()
+      log.info(
+        `Admin fkontak: ${quote?.message?.locationMessage?.jpegThumbnail ? 'OK con thumbnail' : 'sin thumbnail'}`
+      )
       for (const participant of participants) {
         const jid = typeof participant === 'string' ? participant : participant?.id || participant?.lid || participant?.phoneNumber
         if (!jid) continue

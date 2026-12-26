@@ -187,7 +187,7 @@ const askPhoneNumber = async () => {
   const box = [
     '',
     chalk.cyanBright('╭──────────────────────────────────────────────────────╮'),
-    chalk.cyanBright('│ ') + chalk.bold.white('🍍 VINCULACIÓN POR PAIRING CODE — FONDO DE BIKINI'),
+    chalk.cyanBright('│ ') + chalk.bold.white('🐦‍⬛ VINCULACIÓN POR PAIRING CODE — CUERVO GÉMINIS'),
     chalk.cyanBright('├──────────────────────────────────────────────────────┤'),
     chalk.cyanBright('│ ') + ' Ingresa el número de WhatsApp del bot.',
     chalk.cyanBright('│ ') + ' Debe incluir el *código de país*, sin el símbolo +.',
@@ -533,6 +533,17 @@ const startConnectionWatchdog = () => {
   })
 }
 
+// Si la cuenta de WhatsApp conserva un nombre viejo en el perfil, se cambia
+// al nombre del bot al conectar.
+const syncProfileName = async (me = {}) => {
+  const current = String(me?.name || me?.verifiedName || '').trim()
+  const wanted = String(config.botName || '').trim()
+  if (!sock?.updateProfileName || !wanted || current === wanted) return false
+  await sock.updateProfileName(wanted)
+  log.success(`Nombre de perfil actualizado a ${wanted}`)
+  return true
+}
+
 const onConnectionUpdate = async (update) => {
   const { connection, lastDisconnect, qr, isNewLogin } = update
 
@@ -559,7 +570,7 @@ const onConnectionUpdate = async (update) => {
     lastPongAt = Date.now()
     if (sock) sock.__linked = true
     const me = sock?.user || {}
-    const name = me.name || me.verifiedName || 'SPONGEBOB BOT 🧽'
+    const name = me.name || me.verifiedName || config.botName
     const number = String(me.id || '').split('@')[0].split(':')[0]
     activity.connection({ status: 'open', user: me.id, number })
     connectedBox(name, number)
@@ -569,8 +580,9 @@ const onConnectionUpdate = async (update) => {
     }
     log.success(`Sesión activa y guardada en ./${config.sessionDir}`)
     log.muted(`Comandos: ${db.data?.stats?.commands || 0} | Uptime: ${getUptime()}`)
+    syncProfileName(me).catch((error) => log.warn(`Nombre de perfil: ${error.message}`))
     applyDefaultPfp(sock)
-      .then((applied) => applied && log.success('Foto de perfil de Bob Esponja aplicada'))
+      .then((applied) => applied && log.success('Foto de perfil de Cuervo Géminis aplicada'))
       .catch((error) => log.warn(`Foto de perfil: ${error.message}`))
     startSubs(sock).catch((error) => log.warn(`Subbots: ${error.message}`))
     return
@@ -746,7 +758,7 @@ const shutdown = async (signal) => {
   if (stopping) return
   stopping = true
   stopWatchdog()
-  log.warn(`Recibido ${signal}. Cerrando SPONGEBOB BOT 🧽...`)
+  log.warn(`Recibido ${signal}. Cerrando ${config.botName}...`)
   activity.record('stop', { signal })
   activity.setStatus({ connected: false, stoppedAt: Date.now() })
   try {
