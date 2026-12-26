@@ -748,7 +748,27 @@ export const handleGroupParticipants = async (conn, update) => {
             : `˚🥱 *Remove administrador*\n𐔌 ${promotedToken}\n> 💐﹕ *Degradado por:*\n─ ${promotedToken}`
         }
         try {
-          await conn.sendMessage(id, { text, mentions, quoted: quote })
+          // Igual que el menú: mensaje generado y enviado con relayMessage
+          // citando la tarjeta de estado; así WhatsApp muestra la tarjeta.
+          let sent = false
+          if (quote && typeof conn.relayMessage === 'function' && conn.user) {
+            try {
+              const { generateWAMessageFromContent } = await import('yo-soy-yo-baileys')
+              const userJid = conn.user.jid || conn.user.id
+              if (userJid) {
+                const built = generateWAMessageFromContent(
+                  id,
+                  { extendedTextMessage: { text, contextInfo: { mentionedJid: mentions } } },
+                  { userJid, quoted: quote }
+                )
+                await conn.relayMessage(id, built.message, { messageId: built.key.id })
+                sent = true
+              }
+            } catch (relayError) {
+              log.warn(`Aviso admin (tarjeta) falló: ${relayError?.message || relayError}`)
+            }
+          }
+          if (!sent) await conn.sendMessage(id, { text, mentions, quoted: quote })
         } catch (sendError) {
           log.warn(`Aviso admin (citado) falló: ${sendError?.message || sendError}`)
           await conn.sendMessage(id, { text, mentions }).catch((e) => log.warn(`Aviso admin (simple) falló: ${e?.message || e}`))

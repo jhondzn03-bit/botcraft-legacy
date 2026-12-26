@@ -774,13 +774,30 @@ const acquireInstanceLock = () => {
   try {
     const pid = Number(fs.readFileSync(lockPath, 'utf8').trim())
     if (pid && pid !== process.pid) {
+      let alive = false
       try {
         process.kill(pid, 0)
-        log.error(`Ya hay una instancia de SPONGEBOB BOT 🧽 activa (PID ${pid}).`)
-        log.info('Detenla antes de iniciar otra, o usa: kill ' + pid)
-        process.exit(1)
+        alive = true
       } catch (error) {
-        if (error.code !== 'ESRCH') throw error
+        if (error.code === 'EPERM') alive = true
+        else if (error.code !== 'ESRCH') throw error
+      }
+      if (alive) {
+        // En Linux se comprueba que el PID sea de verdad el bot; en reinicios
+        // del contenedor el candado puede apuntar a otro proceso (PID reusado).
+        let cmdline = ''
+        let procExists = false
+        try {
+          cmdline = fs.readFileSync(`/proc/${pid}/cmdline`, 'utf8').replace(/\0/g, ' ').trim()
+          procExists = true
+        } catch {}
+        const isBotProcess = !procExists || /(?:^|\s)(?:node|bun|tsx)\b[\s\S]*(?:index|main)\.js/i.test(cmdline)
+        if (isBotProcess) {
+          log.error(`Ya hay una instancia de ${config.botName} activa (PID ${pid}).`)
+          log.info('Detenla antes de iniciar otra, o usa: kill ' + pid)
+          process.exit(1)
+        }
+        log.warn(`Candado viejo (PID ${pid} no es el bot). Se reemplaza.`)
       }
     }
   } catch {}
