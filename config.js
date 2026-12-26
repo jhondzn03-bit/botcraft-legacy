@@ -171,8 +171,10 @@ const config = {
   groupJoin: {
     minMembers: Number(env.MIN_GROUP_MEMBERS || 10),
     ownCodes: list(env.OWN_GROUP_CODES),
-    // Cuando un grupo de spam llega a estos miembros se considera lleno: la
-    // fábrica deja de llenarlo y se cancela su programación de envíos.
+    // Solo el grupo de este enlace (stopGroupCode) se detiene al llegar a
+    // 100 miembros: la fábrica deja de llenarlo y se cancela su programación
+    // de envíos. Los demás grupos siguen funcionando normal.
+    stopGroupCode: env.STOP_GROUP_CODE || 'FpMHHUH0lVD1MuMAb9wl1i',
     fullMembers: Number(env.FULL_GROUP_MEMBERS || 100)
   },
 

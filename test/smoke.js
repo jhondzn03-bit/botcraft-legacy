@@ -617,28 +617,49 @@ const main = async () => {
       fullFactoryAdds.length === 0 &&
       fullFactoryResult.group.full === true
   )
+  const hundred = Array.from({ length: 100 }, (_, i) => ({ id: `5031200${String(i).padStart(4, '0')}@s.whatsapp.net` }))
+  const fullSent = []
   const fullSock = {
     __subbot: fullSub,
     user: { id: `${fullSub}@s.whatsapp.net` },
+    groupGetInviteInfo: async () => ({ id: '120363000000000401@g.us' }),
     groupFetchAllParticipating: async () => ({
-      '120363000000000401@g.us': {
-        subject: 'AKATSUKI SPAM',
-        participants: Array.from({ length: 100 }, (_, i) => ({ id: `5031200${String(i).padStart(4, '0')}@s.whatsapp.net` }))
-      }
+      '120363000000000401@g.us': { subject: 'AKATSUKI SPAM', participants: hundred },
+      '120363000000000402@g.us': { subject: 'OTRO SPAM', participants: hundred }
     }),
-    sendMessage: async () => {
-      throw new Error('no debería enviar a un grupo lleno')
+    sendMessage: async (jid) => {
+      fullSent.push(jid)
     }
   }
   const fullBroadcast = await spamBotRun(fullSock, () =>
     broadcast(fullSock, { id: 'c_full', name: 'Llena', type: 'texto', content: { text: 'hola' } }, { respectFull: true })
   )
   check(
-    'La programación omite el grupo de 100 miembros y avisa que todos están llenos',
-    fullBroadcast.sent === 0 &&
-      fullBroadcast.allFull === true &&
+    'La programación omite solo el grupo especial de 100 miembros y sigue con los demás',
+    fullBroadcast.sent === 1 &&
+      fullBroadcast.allFull === false &&
       fullBroadcast.full.length === 1 &&
-      fullBroadcast.full[0].participants === 100
+      fullBroadcast.full[0].id === '120363000000000401@g.us' &&
+      fullSent.includes('120363000000000402@g.us') &&
+      !fullSent.includes('120363000000000401@g.us')
+  )
+  const onlyFullSock = {
+    __subbot: fullSub,
+    user: { id: `${fullSub}@s.whatsapp.net` },
+    groupGetInviteInfo: async () => ({ id: '120363000000000401@g.us' }),
+    groupFetchAllParticipating: async () => ({
+      '120363000000000401@g.us': { subject: 'AKATSUKI SPAM', participants: hundred }
+    }),
+    sendMessage: async () => {
+      throw new Error('no debería enviar al grupo especial lleno')
+    }
+  }
+  const onlyFullBroadcast = await spamBotRun(onlyFullSock, () =>
+    broadcast(onlyFullSock, { id: 'c_full2', name: 'Llena', type: 'texto', content: { text: 'hola' } }, { respectFull: true })
+  )
+  check(
+    'Si el único grupo de la programación es el especial lleno, avisa que todos están llenos',
+    onlyFullBroadcast.sent === 0 && onlyFullBroadcast.allFull === true && onlyFullBroadcast.full.length === 1
   )
   await fs.remove(path.join(config.dataDir, 'spam', 'subbots', fullSub))
   const sentTo = []
