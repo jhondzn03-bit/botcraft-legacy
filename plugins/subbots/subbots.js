@@ -17,12 +17,13 @@ export default {
       )
     }
     const lines = list.map((s, i) => {
-      const icon = s.connected ? '🟢' : s.paused ? '⏸️' : s.code ? '🟡' : '🔴'
+      const icon = s.paused ? '⏸️' : s.connected ? '🟢' : s.code ? '🟡' : '🔴'
       const parts = [
         `*${i + 1}.* +${s.number}${s.name ? ` — ${s.name}` : ''}`,
         `${icon} ${s.paused ? 'pausado' : s.status}`
       ]
-      if (s.connected) parts.push('✅ conectado y respondiendo')
+      if (s.connected && s.paused) parts.push('⏸️ conectado pero PAUSADO: activa con *.subpausa número off*')
+      else if (s.connected) parts.push('✅ conectado y respondiendo')
       if (s.code) parts.push(`🔑 Código: *${s.code}*`)
       return parts.join('\n▸ ')
     })
