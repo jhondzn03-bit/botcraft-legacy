@@ -3,7 +3,7 @@ import fetch from 'node-fetch'
 import fs from 'fs-extra'
 import config from './config.js'
 import db from './lib/database.js'
-import serialize, { downloadMessageMedia } from './lib/serialize.js'
+import serialize, { downloadMessageMedia, withStatusCardConn } from './lib/serialize.js'
 import { getPlugin, getByCategory, getCategoriesWithCount, CATEGORIES } from './lib/plugins.js'
 import {
   bareJid,
@@ -294,7 +294,7 @@ const buildContext = ({ conn, m, chat, user, metadata, parsed }) => {
   const isBotAdmin = m.isGroup ? botIsAdmin(metadata, conn.user?.id) : false
 
   return {
-    conn,
+    conn: withStatusCardConn(conn, m),
     m,
     config,
     db,
