@@ -35,7 +35,7 @@ const config = {
   // Emoji de la marca del bot (menú, cajas, CUERVO SPAM). Se cambia con .setemojibot.
   botEmoji: env.BOT_EMOJI || '♊',
   // Nombre de SPAM SPARKY. Se cambia con .setspamname.
-  spamName: env.SPAM_NAME || 'CUERVO SPAM',
+  spamName: env.SPAM_NAME || '𝐂𝐔𝐄𝐑_V𝑂 STORE 𝐒𝐏𝐀𝐌 🐦‍⬛',
 
   // ─── Acceso ───────────────────────────────────────────────────
   owners: ownerNumbers,

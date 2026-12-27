@@ -315,7 +315,7 @@ const main = async () => {
   group('Personalización rápida del bot')
   const defaults = brandDefaults()
   check('El emoji del bot viene configurado', config.botEmoji === defaults.botEmoji && Boolean(config.botEmoji))
-  check('El nombre de spam viene configurado', config.spamName === 'CUERVO SPAM')
+  check('El nombre de spam viene configurado', config.spamName === '𝐂𝐔𝐄𝐑_V𝑂 STORE 𝐒𝐏𝐀𝐌 🐦‍⬛')
   await saveBrand({ botName: 'MI BOT TEST', botEmoji: '🤖', spamName: 'SPAM TEST' })
   check('setnamebot cambia el nombre del bot', config.botName === 'MI BOT TEST')
   check('setemojibot cambia el emoji del bot', config.botEmoji === '🤖' && config.headerEmoji === '🤖')
