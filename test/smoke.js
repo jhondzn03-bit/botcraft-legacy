@@ -1769,7 +1769,7 @@ const main = async () => {
   const botonPrefijo = parseButtonCommand('.revelar kick')
   check('El id del botón admite prefijo y conserva el argumento', botonPrefijo?.command === 'revelar' && botonPrefijo.args[0] === 'kick')
 
-  const { sendButtons, sendCardButtons, statusCard } = await import('../lib/buttons.js')
+  const { removeCardThumb, resetCardCache, saveCardThumb, sendButtons, sendCardButtons, statusCard } = await import('../lib/buttons.js')
   const botonesCalls = []
   const botonesConn = { sendMessage: async (_chat, payload) => { botonesCalls.push(payload); return payload } }
   await sendButtons(botonesConn, 'x@g.us', {
@@ -1811,6 +1811,23 @@ const main = async () => {
     'La tarjeta de estado trae miniatura',
     Boolean(cardData?.message?.locationMessage?.jpegThumbnail?.length)
   )
+  const prevCardText = db.data.settings.cardText
+  db.data.settings.cardText = 'CUERVO STORE FIJO'
+  resetCardCache()
+  const fixedCard = await statusCard('PING STATUS')
+  check(
+    'El texto fijo de la tarjeta se usa en todos los mensajes',
+    fixedCard?.message?.locationMessage?.name === 'CUERVO STORE FIJO'
+  )
+  db.data.settings.cardText = prevCardText ?? null
+  resetCardCache()
+  const testThumb = await sharp({ create: { width: 60, height: 60, channels: 3, background: '#ff0000' } })
+    .jpeg()
+    .toBuffer()
+  await saveCardThumb(testThumb)
+  const customCard = await statusCard()
+  check('La miniatura propia se usa en la tarjeta', Boolean(customCard?.message?.locationMessage?.jpegThumbnail?.length))
+  await removeCardThumb()
   const cardCalls = []
   const cardConn = {
     user: { id: '50369635962:5@s.whatsapp.net', jid: '50369635962@s.whatsapp.net' },

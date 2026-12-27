@@ -26,6 +26,8 @@ export default {
         `▸ *${p}setemojibot <emoji>* — emoji del bot`,
         `▸ *${p}setspamname <nombre>* — nombre de SPAM`,
         `▸ *${p}setprefix <símbolos>* — prefijos`,
+        `▸ *${p}setmini* — miniatura de la tarjeta (responde a una imagen)`,
+        `▸ *${p}setcardtext <texto>* — texto fijo de la tarjeta`,
         '',
         '_Usa "reset" en cualquiera para volver al valor original._'
       ].join('\n')
