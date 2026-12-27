@@ -513,13 +513,15 @@ const handleMessage = async (conn, raw) => {
 
   // Chats y usuarios bloqueados por el owner: el bot los ignora.
   const bannedChats = Array.isArray(db.data.settings.bannedChats) ? db.data.settings.bannedChats : []
-  if (
-    !owner &&
-    (bannedChats.includes(m.chat) ||
-      bannedChats.includes(String(m.senderNumber || '')) ||
-      bannedChats.includes(bareJid(m.chat)))
-  ) {
-    return
+  const isBannedChat =
+    bannedChats.includes(m.chat) ||
+    bannedChats.includes(String(m.senderNumber || '')) ||
+    bannedChats.includes(bareJid(m.chat))
+  if (isBannedChat) {
+    // Solo el owner puede usar .unbanchat en un chat baneado; el resto se ignora sin respuesta.
+    const parsed = parseCommand(m.body, db.prefix)
+    const isUnban = Boolean(owner && parsed && parsed.command === 'unbanchat')
+    if (!isUnban) return
   }
 
   if (chat?.muted && !owner && !(m.isGroup && isGroupAdmin(metadata, conn.user?.id))) return
