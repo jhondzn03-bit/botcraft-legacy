@@ -52,6 +52,7 @@ let restartingForCode = false
 let codeResolver = null
 let currentCode = null
 let lastCodeAt = 0
+let lastPairingRequestAt = 0
 let lastOpenAt = 0
 let lastPongAt = 0
 const startedAt = Date.now()
@@ -411,6 +412,7 @@ const requestPairingCode = async (socket) => {
       continue
     }
     try {
+      lastPairingRequestAt = Date.now()
       const returned =
         process.env.PAIRING_STYLE === 'default'
           ? await socket.requestPairingCode(pairingNumber)
@@ -726,6 +728,13 @@ export const connect = async () => {
     sock.ws.on('CB:iq,type:error', (node) => {
       const error = (node.content || []).find((child) => child.tag === 'error')
       if (!error || error.attrs?.code !== '429') return
+      // Solo es límite de códigos si justo acabamos de pedir uno; si no, es
+      // otra acción (por ejemplo, consultar enlaces de grupos) la que se pasó
+      // de ritmo y no se debe bloquear la vinculación.
+      if (Date.now() - lastPairingRequestAt > 20000) {
+        log.warn('WhatsApp limitó una solicitud (429 rate-overlimit). Se baja el ritmo.')
+        return
+      }
       writePairingState({ at: Date.now(), rateLimited: true })
       currentCode = null
       lastCodeAt = 0
