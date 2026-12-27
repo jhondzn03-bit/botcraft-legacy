@@ -461,6 +461,13 @@ const main = async () => {
       matchesJoinWords('spam reclu123') === false
   )
   check(
+    'No se une a grupos STORE, VENTAS ni PRUEBAS',
+    matchesJoinWords('TIENDA STORE') === false &&
+      matchesJoinWords('GRUPO VENTAS') === false &&
+      matchesJoinWords('GRUPO DE PRUEBAS') === false &&
+      matchesJoinWords('PRUEBA SPAM') === false
+  )
+  check(
     'Sí se une a grupos SPAM y VV2',
     matchesJoinWords('SPAM VV2') === true &&
       matchesJoinWords('GRUPO VV2') === true &&
