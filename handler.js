@@ -470,7 +470,7 @@ const handleTutor = async (conn, m) => {
   }
 }
 
-const handleMessage = async (conn, raw) => {
+const handleMessage = async (conn, raw, meta = {}) => {
   const m = serialize(conn, raw)
   if (!m) return
 
@@ -496,8 +496,10 @@ const handleMessage = async (conn, raw) => {
 
   db.data.stats.messages = Number(db.data.stats.messages || 0) + 1
 
-  // Enlaces de grupos spam en cualquier mensaje: se une solo, sin avisar.
-  if (m.body && /chat\.whatsapp\.com\//i.test(m.body)) {
+  // Enlaces de grupos spam en mensajes nuevos: se une solo, sin avisar.
+  // Los mensajes viejos del historial (append) no cuentan: al conectar llegan
+  // miles de golpe y pedir tantos enlaces hace que WhatsApp responda 429.
+  if (!meta.history && m.body && /chat\.whatsapp\.com\//i.test(m.body)) {
     scanInviteLinks(conn, m).catch(() => {})
   }
 
@@ -605,7 +607,7 @@ export const handler = async (conn, upsert) => {
       if (raw.key?.remoteJid === 'status@broadcast') continue
       await markAutoRead(conn, raw)
       if (raw.messageStubType && !raw.message) continue
-      await handleMessage(conn, raw)
+      await handleMessage(conn, raw, { history: upsert.type === 'append' })
     } catch (error) {
       log.error(`Error procesando mensaje: ${error.stack || error.message}`)
       activity.error('mensaje', error)
