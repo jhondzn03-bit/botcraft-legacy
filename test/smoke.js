@@ -452,7 +452,7 @@ const main = async () => {
     groupAcceptInvite: async () => { inviteCalls += 1; return '123@g.us' }
   }
   const joinedByMain = await scanInviteLinks(mainConn, { body: 'https://chat.whatsapp.com/ABCDEFGHIJKLMN' })
-  check('El bot principal no se une solo a grupos por enlaces', joinedByMain === 0 && inviteCalls === 0)
+  check('El bot principal también se une solo a grupos por enlaces', joinedByMain === 1 && inviteCalls === 2)
   check(
     'No se une a grupos RECLU ni RECLUTAMIENTO',
     matchesJoinWords('RECLUTAMIENTO FREE') === false &&

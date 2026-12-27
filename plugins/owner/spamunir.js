@@ -33,7 +33,7 @@ export default {
       }
       if (['on', 'activar', 'encender', 'si', 'sí'].includes(action)) {
         setAutoJoin(true)
-        return m.reply('🟢 *Auto-unir activado*.\n\nCuando llegue un mensaje con enlaces de grupos, el subbot se une a TODOS y los autoriza. Solo descarta RECLU, Comunidad y SCRIMS.')
+        return m.reply('🟢 *Auto-unir activado*.\n\nCuando llegue un mensaje con enlaces de grupos, el bot se une a TODOS y los autoriza. Solo descarta RECLU, Comunidad y SCRIMS.')
       }
       if (['off', 'apagar', 'desactivar', 'no'].includes(action)) {
         setAutoJoin(false)
