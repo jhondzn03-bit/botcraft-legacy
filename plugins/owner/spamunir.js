@@ -19,7 +19,7 @@ export default {
   name: 'spamgpunir',
   alias: ['spamunirgp', 'spamunirgrupos', 'spamgpspamunir', 'spamautounir', 'spamunirauto', 'autounirspam', 'spamgp'],
   category: 'owner',
-  desc: 'Une el bot solo a grupos spam/vv2/vs que aparezcan en enlaces, y los autoriza',
+  desc: 'Une el subbot a todos los grupos de los enlaces que lleguen, y los autoriza',
   usage: 'spamunirgp on|off|autorizar|agregar <palabra>|quitar <palabra1,palabra2>',
   owner: true,
   cooldown: 2,
@@ -33,7 +33,7 @@ export default {
       }
       if (['on', 'activar', 'encender', 'si', 'sí'].includes(action)) {
         setAutoJoin(true)
-        return m.reply('🟢 *Auto-unir activado*.\n\nCuando llegue un enlace de grupo spam/vv2/vs, el bot se une solo y lo autoriza.')
+        return m.reply('🟢 *Auto-unir activado*.\n\nCuando llegue un mensaje con enlaces de grupos, el subbot se une a TODOS y los autoriza. Solo descarta RECLU, Comunidad y SCRIMS.')
       }
       if (['off', 'apagar', 'desactivar', 'no'].includes(action)) {
         setAutoJoin(false)
