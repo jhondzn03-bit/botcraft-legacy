@@ -26,8 +26,8 @@ const ownerNumbers = [
 
 const config = {
   // ─── Identidad ────────────────────────────────────────────────
-  botName: env.BOT_NAME || 'CUERVO GÉMINIS BOT 🐦‍⬛♊',
-  shortName: 'CUERVO GÉMINIS 🐦‍⬛♊',
+  botName: env.BOT_NAME || 'CUERVO STORE',
+  shortName: 'CUERVO STORE',
   version: '1.0.0',
   author: 'Cuervo Géminis 🐦‍⬛♊',
   description: '🐦‍⬛♊ Bot de WhatsApp de Cuervo Géminis con vinculación por Pairing Code y academia para crear tu bot',

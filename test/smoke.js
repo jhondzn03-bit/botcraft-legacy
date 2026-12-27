@@ -147,7 +147,7 @@ const main = async () => {
   )
 
   group('Identidad y propietario')
-  check('El nombre es CUERVO GÉMINIS BOT 🐦‍⬛♊', config.botName === 'CUERVO GÉMINIS BOT 🐦‍⬛♊', config.botName)
+  check('El nombre es CUERVO STORE', config.botName === 'CUERVO STORE', config.botName)
   check(
     'El propietario 50375638328 está configurado',
     config.owners.some((owner) => owner.number === '50375638328')
