@@ -164,7 +164,6 @@ export default {
           before: '—',
           after: 'GitHub main',
           files: sync.files.length,
-          pendingPlugins: sync.files,
           commits: []
         })
       }
@@ -201,7 +200,6 @@ export default {
         before: `${oldHead.slice(0, 7)}`,
         after: `${newHead.slice(0, 7)}`,
         files: files.length,
-        pendingPlugins: files,
         commits
       })
     }
@@ -222,7 +220,6 @@ export default {
       before: '—',
       after: 'GitHub main',
       files: sync.files.length,
-      pendingPlugins: sync.files,
       commits: []
     })
   }
@@ -238,21 +235,6 @@ async function applyDeps(m, pkgChanged) {
 }
 
 async function finish(m, db, info) {
-  // Recarga directa de los plugins cambiados: no depende del watcher del
-  // sistema (en algunos hostings no detecta archivos nuevos o cambios de git).
-  const pending = (info.pendingPlugins || [])
-    .map((file) => String(file).replace(/\\/g, '/'))
-    .filter((file) => file.startsWith('plugins/') && file.endsWith('.js'))
-  if (pending.length) {
-    try {
-      const { reloadPlugin } = await import('../../lib/plugins.js')
-      for (const rel of pending) {
-        await reloadPlugin(path.resolve(rel))
-      }
-    } catch {
-      /* si falla la recarga directa, el watcher lo intentará de nuevo */
-    }
-  }
   await m.reply(
     [
       '✅ *Actualización aplicada*',
