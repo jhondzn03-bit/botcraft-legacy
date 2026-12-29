@@ -77,10 +77,12 @@ const config = {
     markOnlineOnConnect: true,
     // true = WhatsApp envía el historial completo al vincular; así se cargan
     // todos los chats y mensajes (necesario para leer/marcar todo).
-    syncFullHistory: env.SYNC_FULL_HISTORY !== '0',
+    // Por defecto desactivado: sincronizar el historial completo al conectar
+    // satura la conexión y provoca cortes (401/428). Actívalo con SYNC_FULL_HISTORY=1.
+    syncFullHistory: env.SYNC_FULL_HISTORY === '1',
     reconnectDelayMs: Number(env.RECONNECT_DELAY_MS || 4000),
     maxReconnectAttempts: Number(env.MAX_RECONNECT_ATTEMPTS || 40),
-    connectTimeoutMs: Number(env.CONNECT_TIMEOUT_MS || 300000),
+    connectTimeoutMs: Number(env.CONNECT_TIMEOUT_MS || 60000),
     // Tiempo que WhatsApp mantiene viva la ventana de vinculación.
     // El valor por defecto de Baileys (60 s) es demasiado corto para
     // que una persona abra WhatsApp y escriba el código.
@@ -139,13 +141,13 @@ const config = {
     enabled: env.WATCHDOG !== '0',
     intervalMs: Number(env.WATCHDOG_INTERVAL_MS || 30 * 1000),
     // Cada cuánto se comprueba que el socket responde.
-    pingEveryMs: Number(env.WATCHDOG_PING_MS || 2 * 60 * 1000),
+    pingEveryMs: Number(env.WATCHDOG_PING_MS || 3 * 60 * 1000),
     // Sin respuesta a los pings durante este tiempo, se reconecta.
-    pongTimeoutMs: Number(env.WATCHDOG_PONG_TIMEOUT_MS || 5 * 60 * 1000),
+    pongTimeoutMs: Number(env.WATCHDOG_PONG_TIMEOUT_MS || 8 * 60 * 1000),
     // Tiempo de gracia antes de forzar una conexión nueva.
     disconnectGraceMs: Number(env.WATCHDOG_GRACE_MS || 90 * 1000),
     // Sin conexión durante este tiempo, se reinicia el proceso.
-    offlineRestartMs: Number(env.WATCHDOG_OFFLINE_RESTART_MS || 10 * 60 * 1000),
+    offlineRestartMs: Number(env.WATCHDOG_OFFLINE_RESTART_MS || 8 * 60 * 1000),
     // Reconexiones seguidas antes de reiniciar el proceso.
     maxReconnects: Number(env.WATCHDOG_MAX_RECONNECTS || 8),
     // 'auto' reinicia el proceso solo si hay quien lo levante (PM2, systemd,

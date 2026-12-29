@@ -8,9 +8,11 @@ import QRCode from 'qrcode'
 import {
   DisconnectReason,
   fetchLatestBaileysVersion,
+  makeCacheableSignalKeyStore,
   makeWASocket,
   useMultiFileAuthState
 } from 'yo-soy-yo-baileys'
+import NodeCache from 'node-cache'
 
 import config from './config.js'
 import { initDatabase, db } from './lib/database.js'
@@ -30,7 +32,7 @@ import { applyDefaultPfp } from './lib/banner.js'
 import { createPairingPanel } from './lib/pairing-panel.js'
 import { savePairingCode } from './lib/pairing-code.js'
 import { cleanTempMedia } from './lib/sticker.js'
-import { getUptime, sleep } from './lib/functions.js'
+import { getUptime, metadataCache, sleep } from './lib/functions.js'
 import activity from './lib/activity.js'
 import { startWatchdog, stopWatchdog } from './lib/watchdog.js'
 import { startSubs, stopSubs } from './lib/subbots.js'
@@ -459,7 +461,11 @@ const scheduleReconnect = (reason) => {
     log.info('Revisa la conexión a Internet del hosting y reinicia el proceso.')
     return
   }
-  const delay = Math.min(reconnectAttempts * config.connection.reconnectDelayMs, 60000)
+  const base = Math.min(reconnectAttempts * config.connection.reconnectDelayMs, 60000)
+  // Pequeño jitter para no martillar a WhatsApp con reintentos exactamente
+  // iguales y evitar bloqueos por ritmo (429).
+  const jitter = Math.floor(Math.random() * 1000)
+  const delay = base + jitter
   log.step(`Reconectando en ${Math.round(delay / 1000)}s — intento ${reconnectAttempts}/${config.connection.maxReconnectAttempts} (${reason})`)
   if (reconnectTimer) clearTimeout(reconnectTimer)
   reconnectTimer = setTimeout(() => {
@@ -695,20 +701,31 @@ export const connect = async () => {
     const versionInfo = await fetchLatestBaileysVersion().catch(() => null)
     const version = versionInfo?.version || [2, 3000, 1015901307]
 
+    // Cachés que Baileys usa para no re-pedir claves y reintentar mensajes:
+    // reducen cortes y mensajes que se pierden al reconectar.
+    const msgRetryCounterCache = new NodeCache({ stdTTL: 0, checkperiod: 0 })
+    const userDevicesCache = new NodeCache({ stdTTL: 0, checkperiod: 0 })
+
     sock = makeWASocket({
       version,
       logger: pino({ level: process.env.BAILEYS_LOG || 'silent' }),
       printQRInTerminal: false,
       browser: config.connection.browser,
-      auth: state,
+      auth: {
+        creds: state.creds,
+        keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
+      },
       markOnlineOnConnect: config.connection.markOnlineOnConnect,
       syncFullHistory: config.connection.syncFullHistory,
       generateHighQualityLinkPreview: true,
       connectTimeoutMs: config.connection.connectTimeoutMs,
       qrTimeout: config.connection.qrTimeout,
-      defaultQueryTimeoutMs: 60000,
-      keepAliveIntervalMs: 25000,
-      retryRequestDelayMs: 2000
+      defaultQueryTimeoutMs: 30000,
+      keepAliveIntervalMs: 30000,
+      retryRequestDelayMs: 2000,
+      msgRetryCounterCache,
+      userDevicesCache,
+      cachedGroupMetadata: (jid) => metadataCache.get(jid)?.data
     })
 
     hookRstc(sock)
